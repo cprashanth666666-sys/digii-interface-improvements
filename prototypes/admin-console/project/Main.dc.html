@@ -74,17 +74,22 @@ mark{background:#FFE08A;color:inherit;border-radius:2px;padding:0 1px}
         <label for="q" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Find a module</label>
         <div style="position: relative">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 13px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          <input id="q" type="search" value="{{q}}" onChange="{{onSearch}}" placeholder="Try fees, exam, attendance, staff" autocomplete="off" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #C9CDD3; border-radius: 10px; padding: 0 92px 0 42px; font-size: 15px; background: #FFFFFF; color: #1F2328">
+          <input id="q" type="text" value="{{q}}" onChange="{{onSearch}}" placeholder="Try fees, exam, attendance, staff" autocomplete="off" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #C9CDD3; border-radius: 10px; padding: 0 92px 0 42px; font-size: 15px; background: #FFFFFF; color: #1F2328">
           <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
             <button type="button" class="ghost" onClick="{{clearSearch}}" style="position: absolute; right: 6px; top: 6px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #1F4E9C; font-size: 13px; font-weight: 600; padding: 0 10px">Clear</button>
           </sc-if>
         </div>
         <p role="status" style="margin: 6px 0 0; font-size: 12px; color: #57606A">{{resultText}}</p>
+        <sc-if value="{{hasHidden}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 4px 0 0; font-size: 12px; color: #57606A; display: flex; flex-wrap: wrap; gap: 6px; align-items: center">{{hiddenText}}
+            <button type="button" class="ghost" onClick="{{showLockedNow}}" style="height: 28px; border: 0; border-radius: 6px; background: transparent; color: #1F4E9C; font-size: 12px; font-weight: 600; padding: 0 6px">Show them</button>
+          </p>
+        </sc-if>
       </div>
     </div>
 
     <sc-if value="{{hasOpened}}" hint-placeholder-val="{{ false }}">
-      <div role="status" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8F0FD; border: 1px solid #B9CCF2; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; color: #163A75">
+      <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); box-sizing: border-box; z-index: 20; box-shadow: 0 8px 24px rgba(16,24,40,.16); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8F0FD; border: 1px solid #B9CCF2; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #163A75">
         <div>
           <strong style="font-weight: 600">{{openedName}} opens here, in this tab.</strong>
           <span> Breadcrumb on the module page: Admin Console / {{openedGroup}} / {{openedName}}</span>
@@ -94,7 +99,7 @@ mark{background:#FFE08A;color:inherit;border-radius:2px;padding:0 1px}
     </sc-if>
 
     <sc-if value="{{hasNotice}}" hint-placeholder-val="{{ false }}">
-      <div role="status" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8F5EC; border: 1px solid #B5DCC1; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; color: #1E6B3A">
+      <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); box-sizing: border-box; z-index: 20; box-shadow: 0 8px 24px rgba(16,24,40,.16); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8F5EC; border: 1px solid #B5DCC1; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #1E6B3A">
         <span>{{notice}}</span>
         <button type="button" class="ghost" onClick="{{dismiss}}" style="height: 36px; border: 1px solid #B5DCC1; border-radius: 8px; background: #FFFFFF; color: #1E6B3A; padding: 0 12px; font-weight: 600">Dismiss</button>
       </div>
@@ -167,7 +172,7 @@ mark{background:#FFE08A;color:inherit;border-radius:2px;padding:0 1px}
                     <button type="button" onClick="{{m.open}}" style="display: flex; gap: 12px; align-items: flex-start; width: 100%; height: 100%; text-align: left; background: transparent; border: 0; border-radius: 10px; padding: 14px 52px 14px 14px; min-height: 92px; color: #1F2328">
                       <span aria-hidden="true" style="{{m.monoStyle}}">{{m.mono}}</span>
                       <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
-                        <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{m.pre}}<mark>{{m.mid}}</mark>{{m.post}}</span>
+                        <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{m.pre}}<sc-if value="{{m.hasMid}}" hint-placeholder-val="{{ false }}"><mark>{{m.mid}}</mark></sc-if>{{m.post}}</span>
                         <span style="font-size: 13px; line-height: 1.4; color: #57606A">{{m.desc}}</span>
                         <sc-if value="{{m.hasWas}}" hint-placeholder-val="{{ false }}">
                           <span style="font-size: 12px; color: #6A737D">Formerly “{{m.was}}”</span>
@@ -376,6 +381,7 @@ class Component extends DCLogic {
         id: m.id, name: m.name, desc: m.desc, was: m.was, hasWas: !!m.was,
         pre: nameHit ? m.name.slice(0, i) : m.name,
         mid: nameHit ? m.name.slice(i, i + q.length) : '',
+        hasMid: nameHit,
         post: nameHit ? m.name.slice(i + q.length) : '',
         note: note, hasNote: !!note,
         mono: monogram(m.name), monoStyle: monoStyle(m, 40), monoSmall: monoStyle(m, 30),
@@ -399,9 +405,11 @@ class Component extends DCLogic {
       return mods.some(function (m) { return m.g === gid && (m.access || s.showLocked); });
     });
 
-    var cats = [{ key: 'all', label: 'All areas', count: s.showLocked ? mods.length : accessible.length }].concat(
+    var accessibleAreas = GROUPS.filter(function (g) { return accessible.some(function (m) { return m.g === g[0]; }); }).length;
+    function countable(m) { return (m.access || s.showLocked) && matches(m); }
+    var cats = [{ key: 'all', label: 'All areas', count: mods.filter(countable).length }].concat(
       areaIds.map(function (gid) {
-        var n = mods.filter(function (m) { return m.g === gid && (m.access || s.showLocked); }).length;
+        var n = mods.filter(function (m) { return m.g === gid && countable(m); }).length;
         return { key: gid, label: gmap[gid].name, count: n };
       })
     ).map(function (c) {
@@ -416,7 +424,7 @@ class Component extends DCLogic {
     var shownTotal = 0;
     var groups = areaIds.filter(function (gid) { return s.cat === 'all' || s.cat === gid; }).map(function (gid) {
       var inGroup = mods.filter(function (m) { return m.g === gid && (m.access || s.showLocked); });
-      var items = inGroup.filter(matches);
+      var items = inGroup.filter(matches).sort(function (a, b) { return (b.access ? 1 : 0) - (a.access ? 1 : 0); });
       shownTotal += items.length;
       var total = inGroup.length;
       return {
@@ -429,11 +437,15 @@ class Component extends DCLogic {
     var pinned = s.pins.map(function (id) { return byId[id]; }).filter(function (m) { return m && m.access; }).map(card);
     var recent = s.recent.map(function (id) { return byId[id]; }).filter(function (m) { return m && m.access; }).map(card);
     var opened = s.opened ? byId[s.opened] : null;
+    var hidden = (q && !s.showLocked) ? mods.filter(function (m) { return !m.access && matches(m) && (s.cat === 'all' || s.cat === m.g); }).length : 0;
 
     return {
       q: s.q, role: s.role, showLocked: s.showLocked,
       hasQuery: !!q,
-      summary: accessible.length + ' modules you can open, across ' + areaIds.length + ' areas',
+      summary: accessible.length + ' modules you can open, across ' + accessibleAreas + ' areas',
+      hasHidden: hidden > 0,
+      hiddenText: hidden + (hidden === 1 ? ' more module matches' : ' more modules match') + ', but you don’t have access.',
+      showLockedNow: function () { self.setState({ showLocked: true }); },
       resultText: q ? (shownTotal + (shownTotal === 1 ? ' module matches' : ' modules match') + ' “' + s.q.trim() + '”') : 'Search looks at names, descriptions and old names.',
       cats: cats, groups: groups,
       isEmpty: !!q && shownTotal === 0,
