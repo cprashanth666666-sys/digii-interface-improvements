@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digii Admin Console — redesign prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#1F4E9C}a:hover{color:#163A75}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1F4E9C;outline-offset:2px}
+.tile:hover{border-color:#B8BEC6;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.cat:hover{background:#ECEEF1}
+.chip:hover{border-color:#B8BEC6;background:#FFFFFF}
+.ghost:hover{background:#ECEEF1}
+mark{background:#FFE08A;color:inherit;border-radius:2px;padding:0 1px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1F2328; background: #F6F7F9; min-height: 100vh">
+
+  <div style="background: #FFF6DB; border-bottom: 1px solid #EBD58F; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #5C4A00">
+    <strong style="font-weight: 600">Prototype controls</strong>
+    <span>(not part of the product)</span>
+    <label for="role" style="display: flex; gap: 8px; align-items: center">Preview as
+      <select id="role" value="{{role}}" onChange="{{setRole}}" style="height: 32px; border: 1px solid #C9B46A; border-radius: 6px; background: #FFFFFF; padding: 0 8px; color: #1F2328">
+        <option value="inst">Institution admin</option>
+        <option value="exam">Examinations office</option>
+        <option value="hr">HR admin</option>
+      </select>
+    </label>
+    <label for="locked" style="display: flex; gap: 8px; align-items: center">
+      <input id="locked" type="checkbox" checked="{{showLocked}}" onChange="{{toggleLocked}}" style="width: 18px; height: 18px">
+      Show modules I can't open
+    </label>
+  </div>
+
+  <header style="background: #C62828; color: #FFFFFF">
+    <div style="max-width: 1320px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+      <a href="#main" style="background: #FFFFFF; color: #C62828; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; padding: 4px 10px; border-radius: 6px; text-decoration: none">Digii</a>
+      <label for="global" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search Digii</label>
+      <input id="global" type="search" placeholder="Search people, posts and modules" style="flex: 1 1 280px; max-width: 520px; height: 40px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 14px; color: #1F2328">
+      <div style="margin-left: auto; display: flex; gap: 12px; align-items: center">
+        <button type="button" aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,.14); color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        </button>
+        <button type="button" aria-label="Account menu for Prashant C" style="height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; gap: 10px; align-items: center; padding: 0 4px">
+          <span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 17px; background: #FFFFFF; color: #C62828; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">PC</span>
+          <span style="font-weight: 600; font-size: 14px">Prashant C</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" style="max-width: 1320px; margin: 0 auto; padding: 20px 24px 64px">
+    <nav aria-label="Breadcrumb" style="font-size: 13px; color: #57606A; margin-bottom: 12px">
+      <a href="#main">Home</a>
+      <span aria-hidden="true" style="padding: 0 6px">/</span>
+      <span aria-current="page">Admin Console</span>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px">
+      <div>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Admin Console</h1>
+        <p style="margin: 6px 0 0; font-size: 14px; color: #57606A">{{summary}}</p>
+      </div>
+      <div style="flex: 0 1 480px; min-width: 260px">
+        <label for="q" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Find a module</label>
+        <div style="position: relative">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 13px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="q" type="search" value="{{q}}" onChange="{{onSearch}}" placeholder="Try fees, exam, attendance, staff" autocomplete="off" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #C9CDD3; border-radius: 10px; padding: 0 92px 0 42px; font-size: 15px; background: #FFFFFF; color: #1F2328">
+          <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="ghost" onClick="{{clearSearch}}" style="position: absolute; right: 6px; top: 6px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #1F4E9C; font-size: 13px; font-weight: 600; padding: 0 10px">Clear</button>
+          </sc-if>
+        </div>
+        <p role="status" style="margin: 6px 0 0; font-size: 12px; color: #57606A">{{resultText}}</p>
+      </div>
+    </div>
+
+    <sc-if value="{{hasOpened}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8F0FD; border: 1px solid #B9CCF2; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; color: #163A75">
+        <div>
+          <strong style="font-weight: 600">{{openedName}} opens here, in this tab.</strong>
+          <span> Breadcrumb on the module page: Admin Console / {{openedGroup}} / {{openedName}}</span>
+        </div>
+        <button type="button" class="ghost" onClick="{{dismiss}}" style="height: 36px; border: 1px solid #B9CCF2; border-radius: 8px; background: #FFFFFF; color: #163A75; padding: 0 12px; font-weight: 600">Back to console</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{hasNotice}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8F5EC; border: 1px solid #B5DCC1; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; color: #1E6B3A">
+        <span>{{notice}}</span>
+        <button type="button" class="ghost" onClick="{{dismiss}}" style="height: 36px; border: 1px solid #B5DCC1; border-radius: 8px; background: #FFFFFF; color: #1E6B3A; padding: 0 12px; font-weight: 600">Dismiss</button>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <nav aria-label="Module areas" style="flex: 1 1 220px; max-width: 260px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 12px; padding: 8px">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="10">
+          <button type="button" class="cat" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">
+            <span>{{c.label}}</span>
+            <span style="font-size: 12px; color: #57606A; font-weight: 500">{{c.count}}</span>
+          </button>
+        </sc-for>
+      </nav>
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+
+        <sc-if value="{{showQuick}}" hint-placeholder-val="{{ true }}">
+          <section aria-labelledby="pinned-h">
+            <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px">
+              <h2 id="pinned-h" style="margin: 0; font-size: 16px; font-weight: 600">Pinned</h2>
+              <span style="font-size: 13px; color: #57606A">Use the star on any module to pin it here</span>
+            </div>
+            <sc-if value="{{hasPins}}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px">
+                <sc-for list="{{pinned}}" as="m" hint-placeholder-count="3">
+                  <div class="tile" style="position: relative; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px">
+                    <button type="button" onClick="{{m.open}}" style="display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 10px; padding: 12px 52px 12px 12px; min-height: 64px; color: #1F2328">
+                      <span aria-hidden="true" style="{{m.monoStyle}}">{{m.mono}}</span>
+                      <span style="font-size: 15px; font-weight: 600">{{m.name}}</span>
+                    </button>
+                    <button type="button" aria-label="{{m.pinLabel}}" aria-pressed="{{m.pinned}}" onClick="{{m.togglePin}}" style="position: absolute; top: 10px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #B7791F; display: flex; align-items: center; justify-content: center">
+                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{m.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>
+                    </button>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{noPins}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 14px; color: #57606A">Nothing pinned yet.</p>
+            </sc-if>
+          </section>
+
+          <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ true }}">
+            <section aria-labelledby="recent-h">
+              <h2 id="recent-h" style="margin: 0 0 10px; font-size: 16px; font-weight: 600">Recently used</h2>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{recent}}" as="m" hint-placeholder-count="3">
+                  <button type="button" class="chip" onClick="{{m.open}}" style="display: flex; gap: 8px; align-items: center; height: 44px; border: 1px solid #E3E5E8; border-radius: 22px; background: #FBFBFC; padding: 0 16px 0 6px; font-size: 14px; color: #1F2328">
+                    <span aria-hidden="true" style="{{m.monoSmall}}">{{m.mono}}</span>
+                    {{m.name}}
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+        </sc-if>
+
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <section aria-labelledby="{{g.hid}}">
+            <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid #E3E5E8; padding-bottom: 8px">
+              <h2 id="{{g.hid}}" style="margin: 0; font-size: 16px; font-weight: 600">{{g.name}}</h2>
+              <span style="font-size: 13px; color: #57606A">{{g.countText}}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px">
+              <sc-for list="{{g.items}}" as="m" hint-placeholder-count="4">
+                <div class="tile" style="{{m.tileStyle}}">
+                  <sc-if value="{{m.canOpen}}" hint-placeholder-val="{{ true }}">
+                    <button type="button" onClick="{{m.open}}" style="display: flex; gap: 12px; align-items: flex-start; width: 100%; height: 100%; text-align: left; background: transparent; border: 0; border-radius: 10px; padding: 14px 52px 14px 14px; min-height: 92px; color: #1F2328">
+                      <span aria-hidden="true" style="{{m.monoStyle}}">{{m.mono}}</span>
+                      <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                        <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{m.pre}}<mark>{{m.mid}}</mark>{{m.post}}</span>
+                        <span style="font-size: 13px; line-height: 1.4; color: #57606A">{{m.desc}}</span>
+                        <sc-if value="{{m.hasWas}}" hint-placeholder-val="{{ false }}">
+                          <span style="font-size: 12px; color: #6A737D">Formerly “{{m.was}}”</span>
+                        </sc-if>
+                        <sc-if value="{{m.hasNote}}" hint-placeholder-val="{{ false }}">
+                          <span style="font-size: 12px; color: #6A737D">{{m.note}}</span>
+                        </sc-if>
+                      </span>
+                    </button>
+                    <button type="button" aria-label="{{m.pinLabel}}" aria-pressed="{{m.pinned}}" onClick="{{m.togglePin}}" style="position: absolute; top: 6px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #B7791F; display: flex; align-items: center; justify-content: center">
+                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{m.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>
+                    </button>
+                  </sc-if>
+                  <sc-if value="{{m.locked}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; min-height: 92px; box-sizing: border-box">
+                      <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 8px; background: #EEF0F2; color: #57606A; display: flex; align-items: center; justify-content: center">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                      </span>
+                      <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                        <span style="font-size: 15px; font-weight: 600; line-height: 1.3; color: #3F4650">{{m.name}}</span>
+                        <span style="font-size: 13px; color: #57606A">You don't have access to this module.</span>
+                        <button type="button" onClick="{{m.request}}" style="align-self: flex-start; margin-top: 4px; height: 36px; border: 1px solid #C9CDD3; border-radius: 8px; background: #FFFFFF; color: #1F4E9C; font-size: 13px; font-weight: 600; padding: 0 12px">Request access</button>
+                      </span>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+
+        <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border: 1px dashed #C9CDD3; border-radius: 12px; padding: 40px 24px; text-align: center">
+            <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">No modules match “{{q}}”</h2>
+            <p style="margin: 0 0 16px; font-size: 14px; color: #57606A">Try a broader word like fees, exam, staff or attendance, or look in all areas.</p>
+            <button type="button" onClick="{{resetAll}}" style="height: 44px; border: 0; border-radius: 8px; background: #C62828; color: #FFFFFF; font-weight: 600; padding: 0 18px">Show all modules</button>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+var TINTS = {
+  red: ['#FDECEC', '#9F1D20'], orange: ['#FDF0E6', '#8A4510'], amber: ['#FBF3DB', '#6B4F00'],
+  green: ['#E6F4EA', '#1E6B3A'], teal: ['#E2F3F2', '#14625E'], blue: ['#E8F0FD', '#1F4E9C'],
+  indigo: ['#EEEDFD', '#4338A0'], pink: ['#FCEBF3', '#9B2463'], gray: ['#EEF0F2', '#3F4650']
+};
+var GROUPS = [
+  ['adm', 'Admissions', 'orange'], ['core', 'Core data', 'blue'], ['dues', 'Dues & scholarships', 'green'],
+  ['exam', 'Examinations', 'indigo'], ['fin', 'Finance', 'green'], ['hr', 'HR', 'pink'],
+  ['hostel', 'Hostel', 'amber'], ['int', 'Integrations', 'gray'], ['ai', 'Intelligence', 'teal'],
+  ['obe', 'Outcome-based education', 'blue'], ['priv', 'Privileges & permissions', 'red'],
+  ['proc', 'Procurement', 'amber'], ['naac', 'Ranking & accreditation', 'teal'],
+  ['logs', 'Reports & logs', 'gray'], ['users', 'User records', 'orange'], ['wf', 'Workflows', 'indigo']
+];
+// [id, name, group, description, extra search words, formerly]
+var MODULES = [
+  ['admissionManagement', 'Admission Management', 'adm', 'Set up admission cycles, forms and seat matrices.', 'intake', ''],
+  ['enquiries', 'Admission Enquiries', 'adm', 'Track prospective-student enquiries and follow-ups.', 'leads', ''],
+  ['applications', 'Admission Applications', 'adm', 'Review, shortlist and approve applications.', 'applicants', ''],
+  ['structure', 'Institution Structure', 'core', 'Schools, departments and the programme hierarchy.', 'hierarchy', 'Structure'],
+  ['calendar', 'Institutional Calendar', 'core', 'Holidays, exam windows and events for everyone.', 'holidays events', ''],
+  ['academic', 'Academic Management', 'core', 'Class schedules, sections and course offerings.', 'timetable schedule', ''],
+  ['infra', 'Infrastructure', 'core', 'Buildings, rooms and venues with capacities.', 'rooms buildings', 'Infrastructure Management'],
+  ['curriculum', 'Curriculum', 'core', 'Programme structures, courses and credits.', 'syllabus', ''],
+  ['cms', 'Content Management', 'core', 'Pages and content shown in the app.', 'cms', 'Content Management System'],
+  ['pathway', 'Learning Pathways', 'core', 'Sequenced learning tracks for students.', '', 'Learning Pathway Management'],
+  ['notif', 'Notification Templates', 'core', 'Email and in-app message templates.', 'email sms', 'Notification Template Management'],
+  ['masterdata', 'Academic Master Data', 'core', 'Reference lists such as terms, grades and categories.', '', ''],
+  ['dues', 'Dues', 'dues', 'Create dues and track what students owe.', 'fees payments', 'Dues Management'],
+  ['duesReports', 'Dues Reports', 'dues', 'Collections and outstanding-dues reports.', 'fees', 'Reports'],
+  ['scholarship', 'Scholarships', 'dues', 'Scholarship schemes and awards.', 'fees waiver', 'Scholarship'],
+  ['planner', 'Examination Planner', 'exam', 'Plan exams, schemes, seating and moderation.', 'exam schedule', ''],
+  ['qpCreate', 'Question Paper Creation', 'exam', 'Set question papers for assigned exams.', 'exam', ''],
+  ['qpReview', 'Question Paper Review', 'exam', 'Review and approve submitted question papers.', 'exam', ''],
+  ['evaluate', 'Answer Sheet Evaluation', 'exam', 'Evaluate answer sheets and enter marks.', 'exam marking', 'Evaluate Answer Sheets'],
+  ['answerSheets', 'Answer Sheet Management', 'exam', 'Track answer-sheet scanning and allocation.', 'exam', ''],
+  ['marks', 'Marks Entry', 'exam', 'Enter and verify internal and exam marks.', 'exam grades', 'Marks Entering'],
+  ['backlog', 'Backlog Management', 'exam', 'Manage supplementary and backlog exams.', 'exam arrears', ''],
+  ['certificates', 'Certificates', 'exam', 'Design and issue certificates.', '', ''],
+  ['yearResults', 'Year Results', 'exam', 'Compile year-end results.', 'exam', ''],
+  ['transcripts', 'Transcripts', 'exam', 'Generate student transcripts.', 'student records', 'Transcript Management'],
+  ['resultDecl', 'Result Declaration', 'exam', 'Publish exam results to students.', 'exam publish', ''],
+  ['qbank', 'Question Bank', 'exam', 'Reusable questions tagged by course and outcome.', 'exam', ''],
+  ['finConfig', 'Finance Configuration', 'fin', 'Fee heads, payment gateways and ledgers.', 'fees', 'Configuration'],
+  ['finReports', 'Finance Reports', 'fin', 'Collections, refunds and reconciliation reports.', 'fees', 'Reports'],
+  ['accounting', 'Accounting Integration', 'fin', 'Export vouchers to your accounting system.', 'tally vouchers', ''],
+  ['staff', 'Staff Management', 'hr', 'Staff records, departments and logins.', 'faculty employees', ''],
+  ['staffAtt', 'Staff Attendance', 'hr', 'Daily staff attendance and reports.', 'attendance biometric', 'Attendance Management V1 and V2'],
+  ['leave', 'Leave Management', 'hr', 'Leave register, types and policies.', 'leave holiday', ''],
+  ['hrMaster', 'HR Master Data', 'hr', 'Designations, grades and HR reference lists.', '', 'Master Data'],
+  ['appraisal', 'Appraisals', 'hr', 'Run staff appraisal cycles.', 'performance review', 'Appraisal Management'],
+  ['recruit', 'Faculty Recruitment', 'hr', 'Job openings, applicants and hiring.', 'hiring jobs', ''],
+  ['allot', 'Hostel Allotment', 'hostel', 'Allot rooms and beds to residents.', 'rooms', ''],
+  ['hostelAtt', 'Hostel Attendance', 'hostel', 'Night roll-call and resident attendance.', 'attendance', ''],
+  ['hostelFee', 'Hostel Fees', 'hostel', 'Hostel fee plans and dues.', 'fees', 'Hostel Fee'],
+  ['zoom', 'Zoom Configuration', 'int', 'Connect Zoom for online classes.', 'online video', ''],
+  ['seb', 'Safe Exam Browser', 'int', 'Lock-down browser settings for online exams.', 'seb exam proctoring', 'SEB Configuration'],
+  ['aiCredits', 'AI Credits', 'ai', 'Allot and track AI usage credits per faculty member.', 'digii ai', 'Digii AI'],
+  ['timetable', 'Timetable Automation', 'ai', 'Generate timetables from constraints.', 'schedule', ''],
+  ['courseCat', 'Course Catalogue', 'obe', 'Courses with outcomes and mappings.', 'courses', ''],
+  ['obeDash', 'OBE Dashboard', 'obe', 'Vision, mission and outcome attainment.', 'outcomes attainment', ''],
+  ['obeAccess', 'OBE Access Settings', 'obe', 'Who can edit outcome mappings.', 'permissions', 'Access Settings'],
+  ['adminPriv', 'Admin Privileges', 'priv', 'Grant admin rights to users.', 'permissions', ''],
+  ['instSettings', 'Institution Settings', 'priv', 'Name, logo, labels and global preferences.', 'settings branding', ''],
+  ['roles', 'Roles & Privileges', 'priv', 'Create roles and assign privileges.', 'permissions rbac', ''],
+  ['sso', 'Single Sign-On', 'priv', 'Microsoft, Google and SAML sign-in.', 'sso login', 'SSO Configuration'],
+  ['indents', 'Indents', 'proc', 'Raise and approve indents.', 'requests', 'Indent Management'],
+  ['procurement', 'Procurement', 'proc', 'Vendors, quotes and purchase orders.', 'purchase vendors', 'Procurement Management'],
+  ['procReq', 'Procurement Requests', 'proc', 'Requests waiting for procurement action.', 'purchase', 'Procurement Request'],
+  ['naac', 'NAAC Accreditation', 'naac', 'Collect evidence and reports for NAAC.', 'accreditation ssr', 'NAAC'],
+  ['audit', 'Audit Logs', 'logs', 'Who changed what, and when.', 'history logs', ''],
+  ['feedback', 'Feedback', 'logs', 'Course and faculty feedback results.', 'survey', ''],
+  ['surveys', 'Surveys', 'logs', 'Build and send surveys.', 'forms', 'Survey Management'],
+  ['drive', 'Drive', 'logs', 'Storage usage and shared drive folders.', 'files storage', 'Drive Management'],
+  ['biometric', 'Biometric Logs', 'logs', 'Raw punches from biometric devices.', 'attendance devices', 'Biometric Management'],
+  ['analytics', 'Analytics', 'logs', 'Reports across admissions, finance and academics.', 'reports dashboard', ''],
+  ['students', 'Student Management', 'users', 'Student records, status and ID cards.', 'students records', ''],
+  ['alumni', 'Alumni Management', 'users', 'Alumni records and engagement.', 'graduates', ''],
+  ['booths', 'Booths', 'wf', 'Groups for posts and discussions.', 'communities', 'Booths Management'],
+  ['examResults', 'Exam Results', 'wf', 'View and correct individual student results.', 'grades marks', ''],
+  ['studentAtt', 'Student Attendance', 'wf', 'Attendance reports by class and student.', 'attendance', 'Attendance Console'],
+  ['venues', 'Venue Booking', 'wf', 'Approve and manage venue bookings.', 'rooms booking', 'Venue Administration'],
+  ['mess', 'Mess Management', 'wf', 'Menus, mess cards and billing.', 'food canteen', ''],
+  ['gatepass', 'Gate Pass', 'wf', 'Approve student exit and entry passes.', 'outpass', 'Gate Pass Management'],
+  ['assets', 'Asset Management', 'wf', 'Asset register, issue and return.', 'inventory', ''],
+  ['audiences', 'Audiences', 'wf', 'Saved groups of users for targeting notices.', 'groups targeting', 'Audience Management'],
+  ['access', 'Access Management', 'wf', 'Door and facility access rules.', 'permissions', ''],
+  ['committees', 'Committees & Meetings', 'wf', 'Committees, agendas and minutes.', 'meetings', 'Committee and Meeting Management'],
+  ['helpdesk', 'Campus Help Centre', 'wf', 'Categories and routing for help tickets.', 'tickets support', 'Campus Help Centre Configuration'],
+  ['feedSettings', 'Feed Settings', 'wf', 'Report reasons and moderation for the feed.', 'moderation', ''],
+  ['visitors', 'Visitor Management', 'wf', 'Pre-register and log campus visitors.', 'guests', '']
+];
+var EXAM_EXTRA = ['calendar', 'masterdata', 'students', 'examResults', 'analytics', 'seb', 'timetable'];
+var HR_EXTRA = ['audit', 'analytics', 'biometric', 'surveys'];
+
+function canAccess(role, m) {
+  if (role === 'inst') return m.id !== 'staffAtt' && m.id !== 'gatepass';
+  if (role === 'exam') return m.g === 'exam' || EXAM_EXTRA.indexOf(m.id) !== -1;
+  if (role === 'hr') return m.g === 'hr' || HR_EXTRA.indexOf(m.id) !== -1;
+  return false;
+}
+
+function monogram(name) {
+  var w = name.replace(/[()&,-]/g, ' ').split(/\s+/).filter(Boolean);
+  var a = w[0] ? w[0].charAt(0) : '?';
+  var b = w[1] ? w[1].charAt(0) : (w[0] ? w[0].charAt(1) : '');
+  return (a + b).toUpperCase();
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      q: '', role: 'inst', cat: 'all', showLocked: false,
+      pins: ['students', 'planner', 'leave'],
+      recent: ['audit', 'staff', 'dues'],
+      opened: null, notice: null
+    };
+  }
+
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var q = (s.q || '').trim().toLowerCase();
+    var gmap = {};
+    GROUPS.forEach(function (g) { gmap[g[0]] = { id: g[0], name: g[1], tint: TINTS[g[2]] }; });
+    var mods = MODULES.map(function (r) {
+      return { id: r[0], name: r[1], g: r[2], desc: r[3], words: r[4], was: r[5], access: false };
+    });
+    mods.forEach(function (m) { m.access = canAccess(s.role, m); });
+    var byId = {};
+    mods.forEach(function (m) { byId[m.id] = m; });
+
+    function open(m) {
+      return function () {
+        var rec = [m.id].concat(s.recent.filter(function (x) { return x !== m.id; })).slice(0, 5);
+        self.setState({ opened: m.id, recent: rec, notice: null });
+      };
+    }
+    function togglePin(m) {
+      return function () {
+        var on = s.pins.indexOf(m.id) !== -1;
+        self.setState({ pins: on ? s.pins.filter(function (x) { return x !== m.id; }) : s.pins.concat([m.id]) });
+      };
+    }
+    function monoStyle(m, size) {
+      var t = gmap[m.g].tint;
+      var px = size || 40;
+      return 'width: ' + px + 'px; height: ' + px + 'px; flex: none; border-radius: ' + (px > 32 ? 8 : px / 2) + 'px; background: ' + t[0] + '; color: ' + t[1] + '; font-weight: 700; font-size: ' + (px > 32 ? 14 : 11) + 'px; display: flex; align-items: center; justify-content: center; letter-spacing: 0.02em';
+    }
+    function card(m) {
+      var pinned = s.pins.indexOf(m.id) !== -1;
+      var i = q ? m.name.toLowerCase().indexOf(q) : -1;
+      var nameHit = i !== -1;
+      var note = '';
+      if (q && !nameHit) {
+        if (m.desc.toLowerCase().indexOf(q) !== -1) note = 'Matched in description';
+        else if (m.was.toLowerCase().indexOf(q) !== -1) note = 'Matched old name';
+        else note = 'Matched related term';
+      }
+      return {
+        id: m.id, name: m.name, desc: m.desc, was: m.was, hasWas: !!m.was,
+        pre: nameHit ? m.name.slice(0, i) : m.name,
+        mid: nameHit ? m.name.slice(i, i + q.length) : '',
+        post: nameHit ? m.name.slice(i + q.length) : '',
+        note: note, hasNote: !!note,
+        mono: monogram(m.name), monoStyle: monoStyle(m, 40), monoSmall: monoStyle(m, 30),
+        canOpen: m.access, locked: !m.access,
+        tileStyle: 'position: relative; background: ' + (m.access ? '#FFFFFF' : '#FAFAFB') + '; border: 1px ' + (m.access ? 'solid' : 'dashed') + ' #E3E5E8; border-radius: 10px',
+        pinned: pinned ? 'true' : 'false',
+        pinFill: pinned ? 'currentColor' : 'none',
+        pinLabel: (pinned ? 'Unpin ' : 'Pin ') + m.name,
+        open: open(m), togglePin: togglePin(m),
+        request: function () { self.setState({ notice: 'Access request for ' + m.name + ' sent to your institution admin. You will get a notification when it is approved.', opened: null }); }
+      };
+    }
+    function matches(m) {
+      if (!q) return true;
+      var hay = (m.name + ' ' + m.desc + ' ' + m.words + ' ' + m.was).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    }
+
+    var accessible = mods.filter(function (m) { return m.access; });
+    var areaIds = GROUPS.map(function (g) { return g[0]; }).filter(function (gid) {
+      return mods.some(function (m) { return m.g === gid && (m.access || s.showLocked); });
+    });
+
+    var cats = [{ key: 'all', label: 'All areas', count: s.showLocked ? mods.length : accessible.length }].concat(
+      areaIds.map(function (gid) {
+        var n = mods.filter(function (m) { return m.g === gid && (m.access || s.showLocked); }).length;
+        return { key: gid, label: gmap[gid].name, count: n };
+      })
+    ).map(function (c) {
+      var on = s.cat === c.key;
+      return {
+        label: c.label, count: c.count, pressed: on ? 'true' : 'false',
+        pick: function () { self.setState({ cat: c.key }); },
+        style: 'display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 40px; border: 0; border-radius: 8px; padding: 0 12px; text-align: left; font-size: 14px; ' + (on ? 'background: #FDECEC; color: #9F1D20; font-weight: 600' : 'background: transparent; color: #1F2328; font-weight: 500')
+      };
+    });
+
+    var shownTotal = 0;
+    var groups = areaIds.filter(function (gid) { return s.cat === 'all' || s.cat === gid; }).map(function (gid) {
+      var inGroup = mods.filter(function (m) { return m.g === gid && (m.access || s.showLocked); });
+      var items = inGroup.filter(matches);
+      shownTotal += items.length;
+      var total = inGroup.length;
+      return {
+        hid: 'g-' + gid, name: gmap[gid].name,
+        countText: q ? items.length + ' of ' + total : total + (total === 1 ? ' module' : ' modules'),
+        items: items.map(card)
+      };
+    }).filter(function (g) { return g.items.length > 0; });
+
+    var pinned = s.pins.map(function (id) { return byId[id]; }).filter(function (m) { return m && m.access; }).map(card);
+    var recent = s.recent.map(function (id) { return byId[id]; }).filter(function (m) { return m && m.access; }).map(card);
+    var opened = s.opened ? byId[s.opened] : null;
+
+    return {
+      q: s.q, role: s.role, showLocked: s.showLocked,
+      hasQuery: !!q,
+      summary: accessible.length + ' modules you can open, across ' + areaIds.length + ' areas',
+      resultText: q ? (shownTotal + (shownTotal === 1 ? ' module matches' : ' modules match') + ' “' + s.q.trim() + '”') : 'Search looks at names, descriptions and old names.',
+      cats: cats, groups: groups,
+      isEmpty: !!q && shownTotal === 0,
+      showQuick: !q && s.cat === 'all',
+      pinned: pinned, hasPins: pinned.length > 0, noPins: pinned.length === 0,
+      recent: recent, hasRecent: recent.length > 0,
+      hasOpened: !!opened, openedName: opened ? opened.name : '', openedGroup: opened ? gmap[opened.g].name : '',
+      hasNotice: !!s.notice, notice: s.notice || '',
+      onSearch: function (e) { self.setState({ q: e.target.value, opened: null }); },
+      clearSearch: function () { self.setState({ q: '' }); },
+      resetAll: function () { self.setState({ q: '', cat: 'all' }); },
+      setRole: function (e) { self.setState({ role: e.target.value, cat: 'all', opened: null, notice: null }); },
+      toggleLocked: function (e) { self.setState({ showLocked: e.target.checked }); },
+      dismiss: function () { self.setState({ opened: null, notice: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

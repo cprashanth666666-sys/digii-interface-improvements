@@ -54,7 +54,9 @@ Administrators work across two different products stitched together: a legacy An
 
 ## 6. Requirements
 
-Priority: **P0** must ship first, **P1** next, **P2** later. Lane: **A** = admin configuration, **B** = vendor code, **C** = prototype. Status: `Proposed` → `Approved` → `In progress` → `In pilot` → `Done` / `Rejected`.
+Priority: **P0** must ship first, **P1** next, **P2** later. Lane: **A** = admin configuration, **B** = vendor code, **C** = prototype. Status: `Proposed` → `Prototyped` → `Approved` → `In progress` → `In pilot` → `Done` / `Rejected`.
+
+Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) (source in `prototypes/admin-console/`).
 
 ### 6.1 Security & privacy (P0)
 | ID | Requirement | Acceptance criteria | Lane | Status |
@@ -74,17 +76,17 @@ Priority: **P0** must ship first, **P1** next, **P2** later. Lane: **A** = admin
 |---|---|---|---|---|
 | A11Y-01 | `<html lang>` set; alt text on images; labels on icon-only buttons | Baseline counts in section 5 reach 0 | B | Proposed |
 | A11Y-02 | Modals are proper dialogs (role, `aria-modal`, focus trap, Esc) | axe reports no dialog violations | B | Proposed |
-| A11Y-03 | Whole console tile (icon + label) is the click target | Clicking the label opens the module | B | Proposed |
+| A11Y-03 | Whole console tile (icon + label) is the click target | Clicking the label opens the module | B | Prototyped |
 
 ### 6.3 Navigation & information architecture (P1)
 | ID | Requirement | Acceptance criteria | Lane | Status |
 |---|---|---|---|---|
-| NAV-01 | Console tiles built from the same privilege check as module routes | Zero tiles lead to a 403 for any test role | A (interim: Roles & Privileges) / B | Proposed |
-| NAV-02 | Pinned and Recently used rows, per-tile descriptions, unique icons | Prototype approved, then shipped | C → B | Proposed |
-| NAV-03 | Merge Attendance V1/V2; rename duplicate "Reports"; rename "Digii AI" to "AI Credits" | No "V1/V2" in tile names | B | Proposed |
-| NAV-04 | Search shows per-group match counts and highlights; `Ctrl+K` command palette | "HR Management · 2 of 7" shown for "attend" | B | Proposed |
-| NAV-05 | One no-access page with a "Request access" action | Legacy and V2 show the same page | B | Proposed |
-| NAV-06 | Modules open in the same tab, with breadcrumbs | Console → module → back stays in one tab | B | Proposed |
+| NAV-01 | Console tiles built from the same privilege check as module routes | Zero tiles lead to a 403 for any test role | A (interim: Roles & Privileges) / B | Prototyped |
+| NAV-02 | Pinned and Recently used rows, per-tile descriptions, unique icons | Prototype approved, then shipped | C → B | Prototyped |
+| NAV-03 | Merge Attendance V1/V2; rename duplicate "Reports"; rename "Digii AI" to "AI Credits" | No "V1/V2" in tile names | B | Prototyped |
+| NAV-04 | Search shows per-group match counts and highlights; `Ctrl+K` command palette | "HR Management · 2 of 7" shown for "attend" | B | Prototyped |
+| NAV-05 | One no-access page with a "Request access" action | Legacy and V2 show the same page | B | Prototyped |
+| NAV-06 | Modules open in the same tab, with breadcrumbs | Console → module → back stays in one tab | B | Prototyped |
 
 ### 6.4 Consistency & content (P1–P2)
 | ID | Requirement | Acceptance criteria | Lane | Status |
@@ -131,3 +133,4 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-11-14 | Prashant C (drafted with Claude) | First draft from the interface review and risk analysis |
+| 1.1 | 2026-11-14 | Prashant C (with Claude) | NAV-01–06 and A11Y-03 set to Prototyped; added prototype link and `Prototyped` status |

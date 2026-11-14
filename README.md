@@ -9,6 +9,7 @@ A private working repository for reviewing and improving the Digii (Digiicampus)
 | [PRD.md](PRD.md) | What to change and why: 31 requirements with acceptance criteria, baselines and status, plus its own revision history |
 | [CHANGELOG.md](CHANGELOG.md) | Log of every interface change and feature added (date, PRD ID, module, before → after, rollback) |
 | [docs/SAFE-CHANGE-PROCESS.md](docs/SAFE-CHANGE-PROCESS.md) | How to make changes safely: three lanes and 10 gated steps |
+| [Admin Console prototype](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) | Clickable redesign (Lane C); source in `prototypes/admin-console/` |
 | [Interface review](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) | Evidence: UI/UX review, module sweep, front-end and backend-surface inspection, risk register |
 
 ## Workflow in one line

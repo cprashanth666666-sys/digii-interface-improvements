@@ -1,0 +1,15 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-14T10:00:00Z"},
+  "title": "Digii Admin Console Prototype",
+  "launch": {"view": "focused", "file": "Main.dc.html"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 2700, "title": "Admin Console (redesign)", "expand": "fill", "is_interactive": true}
+  },
+  "order": ["Main.dc.html"],
+  "notes": {
+    "changes": {"x": 1520, "y": 0, "w": 420, "size": "m", "fill": "orange", "text": "What changed vs today\n\n1. Tiles are trimmed by role (NAV-01). Use 'Preview as' to switch.\n2. Pinned + Recently used rows (NAV-02).\n3. Every tile has a one-line description; whole tile is the click target (A11Y-03).\n4. Search shows '2 of 7' per group, highlights matches, says when it matched the description (NAV-04).\n5. Attendance V1/V2 merged into Staff Attendance; Digii AI renamed AI Credits; both Reports renamed (NAV-03). Renamed tiles show 'formerly'.\n6. Locked modules show Request access instead of a 403 (NAV-05).\n7. Modules open in the same tab with a breadcrumb (NAV-06)."}
+  },
+  "designSystems": []
+}
