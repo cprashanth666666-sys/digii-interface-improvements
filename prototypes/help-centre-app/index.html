@@ -1,0 +1,624 @@
+<title>Digii Help Centre Workbench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: workbench — decisions strip on top, three live portal panes below (stack on narrow screens). Tokens from docs/design/DESIGN.md */
+:root{
+  --bg:#FAFAFA; --surface:#FFFFFF; --ink:#18181B; --ink-2:#3F3F46; --muted:#71717A; --line:#E4E4E7; --fog:#F4F4F5;
+  --accent:#B42318; --accent-ink:#B42318; --on-accent:#FFFFFF; --chrome:#18181B; --on-chrome:#FAFAFA; --chrome-line:#3F3F46;
+  --amber-bg:#FEF3C7; --amber:#92400E; --blue-bg:#E3EDF9; --blue:#1D4E89; --sage-bg:#E3F1E6; --sage:#1F6B3B; --clay-bg:#FBEBDD; --clay:#8A4B0F; --gray-bg:#F1F1F2; --gray:#52525B;
+  --font:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace; --sign:'Caveat','Segoe Script','Bradley Hand',cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111113; --surface:#18181B; --ink:#F4F4F5; --ink-2:#D4D4D8; --muted:#A1A1AA; --line:#2E2E33; --fog:#232328;
+  --accent:#B42318; --accent-ink:#FF8A7A; --on-accent:#FFFFFF; --chrome:#09090B; --on-chrome:#FAFAFA; --chrome-line:#3F3F46;
+  --amber-bg:#3A2A0B; --amber:#F5C46B; --blue-bg:#14263F; --blue:#8FB8EE; --sage-bg:#13301F; --sage:#86D3A2; --clay-bg:#3A2414; --clay:#F0A86B; --gray-bg:#26262B; --gray:#C4C4CC;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111113; --surface:#18181B; --ink:#F4F4F5; --ink-2:#D4D4D8; --muted:#A1A1AA; --line:#2E2E33; --fog:#232328;
+  --accent:#B42318; --accent-ink:#FF8A7A; --on-accent:#FFFFFF; --chrome:#09090B; --on-chrome:#FAFAFA; --chrome-line:#3F3F46;
+  --amber-bg:#3A2A0B; --amber:#F5C46B; --blue-bg:#14263F; --blue:#8FB8EE; --sage-bg:#13301F; --sage:#86D3A2; --clay-bg:#3A2414; --clay:#F0A86B; --gray-bg:#26262B; --gray:#C4C4CC;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+.wrap{max-width:1480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+.muted{color:var(--muted)}
+/* top bar */
+.top{background:var(--chrome);color:var(--on-chrome)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:12px}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.03em;color:#FF8A7A}
+.top h1{font-size:15px;font-weight:600}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--chrome-line);border-radius:10px}
+.seg button{min-height:36px;border:0;border-radius:7px;background:transparent;color:inherit;padding:0 12px;font-size:13px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--on-chrome);color:var(--chrome)}
+.ghost-chrome{margin-left:auto;min-height:36px;border:1px solid var(--chrome-line);border-radius:8px;background:transparent;color:var(--on-chrome);padding:0 12px;font-size:13px}
+/* decisions */
+.decide{border-bottom:1px solid var(--line);background:var(--surface)}
+.decide .wrap{padding-block:16px}
+.decide-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.decide-head h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px 20px}
+.dgroup{min-width:0}
+.dgroup .q{font-size:13px;font-weight:600;margin-bottom:2px}
+.dgroup .where{font-size:12px;color:var(--muted);margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--fog);padding:0 14px;font-size:13px;font-weight:500}
+.opt[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.save-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:14px}
+.save-row label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.save-row textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 12px;resize:vertical}
+.notes{flex:1 1 360px;min-width:0}
+/* buttons */
+.btn{min-height:44px;border-radius:8px;padding:0 16px;font-weight:600;border:1px solid transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--accent);color:var(--on-accent)}
+.btn-s{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:500}
+.btn-t{background:transparent;color:var(--accent-ink);padding:0 8px}
+.btn-ok{background:var(--surface);border-color:var(--sage);color:var(--sage)}
+.status-line{font-size:13px;color:var(--muted)}
+/* portals */
+.board{display:grid;gap:16px;padding-block:16px 48px}
+.board.all{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1180px){.board.all{grid-template-columns:minmax(0,1fr)}}
+.portal{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0}
+.board.all .portal{max-height:min(860px,calc(100vh - 32px))}
+@media (max-width:1180px){.board.all .portal{max-height:none}}
+.p-head{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.p-tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.p-name{font-weight:600;font-size:14px;line-height:1.2}
+.p-sub{font-size:12px;color:var(--muted)}
+.avatar{width:36px;height:36px;border-radius:18px;background:var(--fog);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:var(--ink-2);flex:none}
+.bell{margin-left:auto;position:relative;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center}
+.count{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.p-body{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.toast{background:var(--chrome);color:var(--on-chrome);border-radius:8px;padding:10px 12px;font-size:13px}
+.inbox{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.inbox h3{font-size:12px;font-weight:600;color:var(--ink-2);padding:8px 12px;background:var(--fog)}
+.inbox button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--surface);padding:10px 12px;min-height:44px;font-size:13px}
+.inbox .empty{padding:10px 12px;font-size:13px;color:var(--muted)}
+.sec-t{font-size:12px;font-weight:600;color:var(--ink-2);display:flex;gap:6px;align-items:baseline;margin-bottom:6px}
+.list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--surface);padding:12px}
+.row:first-child{border-top:0}
+.row:hover{background:var(--fog)}
+.row .l1{display:flex;gap:8px;align-items:center;width:100%}
+.row .t{font-weight:600;font-size:14px;line-height:1.35}
+.row .m{font-size:12px;color:var(--muted)}
+.bar{display:flex;gap:8px;align-items:center;width:100%}
+.track{flex:1;height:4px;border-radius:2px;background:var(--fog);overflow:hidden}
+.fill{display:block;height:100%;background:var(--ink-2)}
+.fill.ok{background:var(--sage)}
+.pill{margin-left:auto;display:inline-flex;gap:6px;align-items:center;height:22px;border-radius:999px;padding:0 9px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:3px;background:currentColor}
+.amber{background:var(--amber-bg);color:var(--amber)} .blue{background:var(--blue-bg);color:var(--blue)} .sage{background:var(--sage-bg);color:var(--sage)} .clay{background:var(--clay-bg);color:var(--clay)} .gray{background:var(--gray-bg);color:var(--gray)}
+.urgent{font-size:10px;font-weight:700;color:var(--accent-ink);border:1px solid currentColor;border-radius:999px;padding:0 7px;letter-spacing:.02em}
+.back{align-self:flex-start;min-height:36px;border:0;background:transparent;color:var(--accent-ink);font-weight:600;padding:0}
+.det h3{font-size:17px;font-weight:600;line-height:1.3;margin:4px 0 10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 14px;margin:0}
+.facts dt{font-size:11px;color:var(--muted)} .facts dd{margin:0;font-weight:500;font-size:13px}
+.desc{color:var(--ink-2);margin:10px 0 0;max-width:65ch}
+.chip-photo{display:inline-block;margin-top:8px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--fog)}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px}
+.box h4{font-size:13px;font-weight:600;margin-bottom:8px}
+.lbl{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+.inp{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 12px}
+textarea.inp{padding:8px 12px;min-height:64px;resize:vertical}
+.err{color:var(--accent-ink);font-size:12px;font-weight:500;margin:4px 0 0}
+.help{font-size:12px;color:var(--muted);margin:4px 0 0}
+.stack{display:flex;flex-direction:column;gap:10px}
+.rowflex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--fog);padding:0 13px;font-weight:500;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{width:20px;height:20px;margin:1px 0 0;flex:none}
+.notice{border-radius:10px;padding:10px 12px;font-size:13px}
+/* journey: timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px}
+.rail{display:flex;flex-direction:column;align-items:center;width:20px;flex:none}
+.node{width:20px;height:20px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+.node.done{background:var(--sage)} .node.block{background:var(--gray)}
+.node.cur{background:var(--surface);box-shadow:inset 0 0 0 3px var(--accent)}
+.node.up{background:var(--fog);box-shadow:inset 0 0 0 1px var(--line)}
+.node.cur::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--accent);animation:pulse 1.8s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.45}to{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.node.cur::after{animation:none;opacity:0}}
+.line{width:2px;flex:1;min-height:12px;background:var(--line);margin:3px 0}
+.tl .c{padding-bottom:14px;min-width:0}
+.tl .tt{font-weight:600} .tl .tt.up{color:var(--muted)}
+.tl .st{font-size:11px;color:var(--muted);margin-left:6px;font-weight:500}
+.tl .w{font-size:12px;color:var(--muted)}
+.tl .x{margin:3px 0 0;color:var(--ink-2)}
+.sig{margin-top:6px;display:inline-flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;padding:4px 12px 6px;background:var(--fog)}
+.sig .n{font-family:var(--sign);font-size:26px;line-height:1.1;color:var(--ink)}
+.sig img{display:block;max-width:220px;height:auto;background:#FFFFFF;border-radius:4px}
+.sig small{font-size:11px;color:var(--muted)}
+/* journey: stepper */
+.stepper{overflow-x:auto}
+.steps{display:flex;gap:0;min-width:max-content;padding:4px 2px 2px}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;text-align:center;position:relative}
+.step:not(:last-child)::before{content:"";position:absolute;top:10px;left:52px;width:64px;height:2px;background:var(--line)}
+.step.done:not(:last-child)::before{background:var(--sage)}
+.step .lab{font-size:11px;font-weight:600;line-height:1.25}
+.step.up .lab{color:var(--muted)}
+.latest{background:var(--fog);border-radius:10px;padding:10px 12px}
+/* summary */
+.sum-status{font-size:16px;font-weight:600;line-height:1.35}
+details summary{cursor:pointer;color:var(--accent-ink);font-weight:600;min-height:36px;display:flex;align-items:center}
+/* sig pad */
+.pad{width:100%;height:130px;border:1px dashed var(--muted);border-radius:8px;background:#FFFFFF;touch-action:none;display:block}
+.rating{display:flex;gap:6px}
+.rating button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-family:var(--mono)}
+.rating button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.foot{font-size:12px;color:var(--muted);padding-block:0 32px}
+</style>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Digii</span>
+  <h1>Help Centre workbench</h1>
+  <div class="seg" role="group" aria-label="Which portals to show" id="layoutSeg"></div>
+  <div class="seg" role="group" aria-label="Colour theme" id="themeSeg"></div>
+  <button class="ghost-chrome" data-act="reset" type="button">Reset demo</button>
+</div></div>
+
+<section class="decide" aria-labelledby="decide-h"><div class="wrap" id="decide"></div></section>
+
+<main class="wrap"><div id="board" class="board all" aria-live="polite"></div></main>
+<div class="wrap foot">Prototype with sample data. There is no sign-in: the three panes stand in for three people on their own devices. Every action updates the other panes straight away.</div>
+
+<script>
+(function(){
+'use strict';
+var TEAM='Kaveri Facility Services';
+var PEOPLE={
+  student:{name:'Ananya Rao',sub:'B.Com, Year 2 · Hostel B, Room 214',ini:'AR',tag:'Student portal'},
+  faculty:{name:'Dr. Meera Iyer',sub:'Facilities approver · Warden, Hostel B',ini:'MI',tag:'Faculty portal'},
+  maint:{name:'Ravi Kumar',sub:TEAM,ini:'RK',tag:'Maintenance portal'}
+};
+var CATS=[['electrical','Electrical'],['plumbing','Plumbing'],['furniture','Furniture'],['wifi','Wi-Fi & IT'],['cleaning','Cleanliness'],['av','Classroom AV'],['room','Room change'],['other','Other']];
+var LOCS=['Hostel B · Room 214','Hostel B · 2nd floor washroom','Library · Reading room','Lecture hall LH-3','Canteen','Sports complex'];
+var STATUS={awaiting_approval:['Needs approval','amber'],needs_info:['Details requested','amber'],assigned:['Assigned','blue'],accepted:['Accepted','blue'],in_progress:['In progress','blue'],on_hold:['On hold','clay'],resolved:['Fixed','sage'],closed:['Closed','gray'],rejected:['Declined','gray']};
+var KIND={raised:'Complaint raised',routed:'Routed',approved:'Approved',declined:'Declined',info_req:'Details requested',info_added:'Details added',accepted:'Job accepted',quote:'Quote sent for approval',started:'Work started',update:'Progress update',hold:'Put on hold',resumed:'Work resumed',resolved:'Marked as fixed',confirmed:'Closed',reopened:'Reopened: still not fixed',followed:'Another student reported this'};
+var DECISIONS=[
+  {k:'approval',q:'How faculty approve',where:'Faculty portal',opts:[['typed','Typed-name signature'],['draw','Drawn signature'],['tap','One tap + confirm']]},
+  {k:'routing',q:'Which complaints need approval',where:'Routing for new complaints',opts:[['rules','Furniture, room change, quotes'],['quotes','Only vendor quotes'],['all','Every complaint']]},
+  {k:'journey',q:'How students see progress',where:'Student portal',opts:[['timeline','Vertical timeline'],['stepper','Horizontal stepper'],['summary','Status card + history']]},
+  {k:'update',q:'How vendors report progress',where:'Maintenance portal',opts:[['chips','Quick-update chips'],['percent','Percent-done slider'],['note','Free-text note']]},
+  {k:'close',q:'Who closes a fixed ticket',where:'After maintenance marks it fixed',opts:[['student','Student confirms'],['faculty','Faculty verifies'],['auto','Closes when fixed']]},
+  {k:'alerts',q:'How people are notified',where:'All portals',opts:[['badge','Bell badge + inbox'],['toast','Pop-up message'],['both','Both']]}
+];
+var DEFAULTS={approval:'typed',routing:'rules',journey:'timeline',update:'chips',close:'student',alerts:'both'};
+
+function ev(kind,who,t,text,extra){var e={kind:kind,who:who,t:t,text:text||''};if(extra){for(var k in extra){e[k]=extra[k];}}return e;}
+function routedText(needs,label){return needs?label+' needs faculty approval. Sent to Dr. Meera Iyer.':'Sent straight to '+TEAM+'. Dr. Meera Iyer informed.';}
+function seed(){return [
+  {id:'HC-1045',title:'Projector flickering in LH-3',desc:'The projector flickers every few seconds during lectures and switches off after about 20 minutes.',cat:'av',loc:'Lecture hall LH-3',urgent:false,photo:false,raisedBy:'fatima',raisedByName:'Fatima Khan',reporters:['fatima'],status:'awaiting_approval',needsApproval:true,quote:4500,eta:'Within 3 days',hold:'',ask:'',pct:0,
+   events:[ev('raised','Fatima Khan','12 Nov, 11:00','The projector flickers every few seconds during lectures.'),ev('routed','Digii routing','12 Nov, 11:00',routedText(false)),ev('accepted','Ravi Kumar','12 Nov, 14:00','Accepted · ETA Within 3 days'),ev('quote','Ravi Kumar','13 Nov, 10:15','Quote ₹4,500: replacement lamp. Needs faculty approval.')]},
+  {id:'HC-1044',title:'Tap leaking continuously',desc:'The second tap from the door leaks non-stop and the floor stays wet.',cat:'plumbing',loc:'Hostel B · 2nd floor washroom',urgent:true,photo:true,raisedBy:'karthik',raisedByName:'Karthik S',reporters:['karthik'],status:'assigned',needsApproval:false,quote:null,eta:'',hold:'',ask:'',pct:0,
+   events:[ev('raised','Karthik S','14 Nov, 07:30','The second tap from the door leaks non-stop.'),ev('routed','Digii routing','14 Nov, 07:30',routedText(false))]},
+  {id:'HC-1043',title:'Study chair broken: backrest snapped',desc:'The backrest of my study chair snapped at the joint. It cannot be used safely.',cat:'furniture',loc:'Hostel B · Room 214',urgent:false,photo:true,raisedBy:'ananya',raisedByName:'Ananya Rao',reporters:['ananya'],status:'awaiting_approval',needsApproval:true,quote:null,eta:'',hold:'',ask:'',pct:0,
+   events:[ev('raised','Ananya Rao','14 Nov, 08:12','The backrest snapped at the joint.'),ev('routed','Digii routing','14 Nov, 08:12',routedText(true,'Furniture replacement'))]},
+  {id:'HC-1041',title:'Ceiling fan not working',desc:'The ceiling fan hums but does not spin. It started last night.',cat:'electrical',loc:'Hostel B · Room 214',urgent:false,photo:false,raisedBy:'ananya',raisedByName:'Ananya Rao',reporters:['ananya'],status:'in_progress',needsApproval:false,quote:null,eta:'Today by 6 pm',hold:'',ask:'',pct:40,
+   events:[ev('raised','Ananya Rao','13 Nov, 21:14','The fan hums but does not spin.'),ev('routed','Digii routing','13 Nov, 21:14',routedText(false)),ev('accepted','Ravi Kumar','14 Nov, 08:50','Accepted · ETA Today by 6 pm'),ev('started','Ravi Kumar','14 Nov, 10:05',''),ev('update','Ravi Kumar','14 Nov, 10:40','Inspected: the capacitor is burnt out. Replacing it now.')]},
+  {id:'HC-1038',title:'Wi-Fi keeps dropping in the reading room',desc:'Wi-Fi disconnects every few minutes near the window bay of the reading room.',cat:'wifi',loc:'Library · Reading room',urgent:false,photo:false,raisedBy:'ananya',raisedByName:'Ananya Rao',reporters:['ananya'],status:'resolved',needsApproval:false,quote:null,eta:'Tomorrow',hold:'',ask:'',pct:100,
+   events:[ev('raised','Ananya Rao','10 Nov, 18:20','Disconnects every few minutes near the window bay.'),ev('routed','Digii routing','10 Nov, 18:20',routedText(false)),ev('accepted','Ravi Kumar','11 Nov, 09:05','Accepted · ETA Tomorrow'),ev('started','Ravi Kumar','11 Nov, 10:30',''),ev('resolved','Ravi Kumar','11 Nov, 15:40','Fixed: new access point installed near the window bay and tested for 30 minutes.')]}
+];}
+function blankForm(){return {cat:'',loc:LOCS[0],urgent:false,photo:false,desc:'',tried:false};}
+function blankDraft(){return {signName:'',signOk:false,sigImg:'',tapAsk:false,reason:'Not a maintenance issue',ask:'',reply:'',eta:'Today by 6 pm',quote:'',quoteNote:'',chip:'',upd:'',pct:'',hold:'Waiting for parts',fix:'',reopen:'',rating:0,err:''};}
+function fresh(){return {
+  layout:'all', tickets:seed(), nextId:1046,
+  p:{student:{view:'list',sel:null,inbox:false},faculty:{view:'list',sel:null,inbox:false},maint:{view:'list',sel:null,inbox:false}},
+  unread:{student:1,faculty:2,maint:1},
+  inbox:{student:[{text:'HC-1038 was marked fixed. Please confirm it works.',id:'HC-1038'}],faculty:[{text:'Quote ₹4,500 for HC-1045 needs your approval',id:'HC-1045'},{text:'New approval request HC-1043: study chair broken',id:'HC-1043'}],maint:[{text:'New urgent job HC-1044: tap leaking continuously',id:'HC-1044'}]},
+  toast:{student:null,faculty:null,maint:null},
+  d:{student:blankDraft(),faculty:blankDraft(),maint:blankDraft()},
+  form:blankForm()
+};}
+
+var S=fresh();
+var D=Object.assign({},DEFAULTS), notes='', dirty=false, saveMsg='Choices are applied live. Save them when you are happy.', saved=null, db=null;
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function now(){var d=new Date();var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];return d.getDate()+' '+m+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function rupees(n){return '₹'+Number(n).toLocaleString('en-IN');}
+function catLabel(k){for(var i=0;i<CATS.length;i++){if(CATS[i][0]===k)return CATS[i][1];}return k;}
+function has(t,k){return t.events.some(function(e){return e.kind===k;});}
+function isOpen(t){return t.status!=='closed'&&t.status!=='rejected';}
+function byId(id){for(var i=0;i<S.tickets.length;i++){if(S.tickets[i].id===id)return S.tickets[i];}return null;}
+function visibleToStudent(t){return t.raisedBy==='ananya'||t.reporters.indexOf('ananya')!==-1;}
+function needsApprovalFor(cat){if(D.routing==='all')return true;if(D.routing==='quotes')return false;return cat==='furniture'||cat==='room';}
+function pill(st){var s=STATUS[st];return '<span class="pill '+s[1]+'"><i aria-hidden="true"></i>'+s[0]+'</span>';}
+
+function currentStep(t,role){
+  var follower=role==='student'&&t.reporters.indexOf('ananya')!==-1;
+  switch(t.status){
+    case 'awaiting_approval':return {title:'Faculty approval',who:role==='faculty'?'Waiting on you':'Waiting on Dr. Meera Iyer'+(t.quote?' · quote '+rupees(t.quote):'')};
+    case 'needs_info':return {title:'Details from the student',who:(role==='student'&&t.raisedBy==='ananya')?'Waiting on you':'Waiting on '+t.raisedByName};
+    case 'assigned':return {title:'Team accepts the job',who:role==='maint'?'Waiting on you':'Waiting on '+TEAM};
+    case 'accepted':return {title:'Work starts',who:(role==='maint'?'You':'Ravi Kumar')+' · ETA '+(t.eta||'to be set')};
+    case 'in_progress':return {title:'Fix completed',who:(role==='maint'?'You are':'Ravi Kumar is')+' working on it'+(D.update==='percent'&&t.pct?' · '+t.pct+'% done':'')+(t.eta?' · ETA '+t.eta:'')};
+    case 'on_hold':return {title:'Work resumes',who:'On hold: '+t.hold};
+    case 'resolved':
+      if(D.close==='faculty')return {title:'Verified by faculty',who:role==='faculty'?'Waiting on you':'Waiting on Dr. Meera Iyer'};
+      return {title:'Fix confirmed',who:follower?'Waiting on you':'Waiting on '+t.raisedByName};
+    default:return null;
+  }
+}
+function finalSteps(){return D.close==='faculty'?['Verified by faculty']:D.close==='auto'?[]:['Fix confirmed'];}
+function upcoming(t){
+  var fin=finalSteps();
+  var tail=has(t,'started')?['Fix completed'].concat(fin):has(t,'accepted')?['Work starts','Fix completed'].concat(fin):['Team accepts the job','Work starts','Fix completed'].concat(fin);
+  switch(t.status){
+    case 'awaiting_approval':return tail;
+    case 'needs_info':return ['Faculty approval'].concat(tail);
+    case 'assigned':return ['Work starts','Fix completed'].concat(fin);
+    case 'accepted':return ['Fix completed'].concat(fin);
+    case 'in_progress':return fin;
+    case 'on_hold':return ['Fix completed'].concat(fin);
+    default:return [];
+  }
+}
+function stages(t){
+  var st=[['raised','Raised'],['routed','Routed']];
+  if(t.needsApproval)st.push(['approved','Approved']);
+  st.push(['accepted','Accepted'],['started','Work started'],['resolved','Fixed']);
+  if(D.close!=='auto')st.push(['confirmed',D.close==='faculty'?'Verified':'Confirmed']);
+  var fixedNow=t.status==='resolved'||t.status==='closed';
+  return st.map(function(s){return {k:s[0],label:s[1],done:has(t,s[0])&&(fixedNow||(s[0]!=='resolved'&&s[0]!=='confirmed'))};});
+}
+function progress(t){var st=stages(t);var done=st.filter(function(s){return s.done;}).length;return {done:done,total:st.length,pct:t.status==='rejected'?0:Math.round(100*done/st.length)};}
+
+/* ---------- notifications ---------- */
+function notify(role,text,id,actor){
+  if(role===actor)return;
+  var t=byId(id);
+  if(role==='student'&&t&&!visibleToStudent(t))return;
+  S.inbox[role]=[{text:text,id:id}].concat(S.inbox[role]).slice(0,8);
+  if(D.alerts!=='toast')S.unread[role]++;
+  if(D.alerts!=='badge')flash(role,text);
+}
+function flash(role,text){
+  S.toast[role]=text;
+  // Remove only the message node, so a click in progress elsewhere is never swallowed by a full re-render.
+  setTimeout(function(){if(S.toast[role]===text){S.toast[role]=null;var el=document.getElementById('toast-'+role);if(el)el.remove();}},4500);
+}
+/* ---------- theme ---------- */
+var theme='light';
+try{theme=localStorage.getItem('hc-theme')||'light';}catch(e){}
+function applyTheme(){
+  if(theme==='system')document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',theme);
+  var T=[['light','Light'],['dark','Dark'],['system','System']];
+  document.getElementById('themeSeg').innerHTML=T.map(function(x){return '<button type="button" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(theme===x[0])+'">'+x[1]+'</button>';}).join('');
+}
+
+/* ---------- lists ---------- */
+function sections(role){
+  var T=S.tickets;
+  if(role==='student'){
+    var mine=T.filter(visibleToStudent);
+    var me=function(t){return (t.status==='resolved'&&D.close!=='faculty'&&t.reporters.indexOf('ananya')!==-1)||(t.status==='needs_info'&&t.raisedBy==='ananya');};
+    return [['Needs your action',mine.filter(me)],['Open',mine.filter(function(t){return isOpen(t)&&!me(t);})],['Closed',mine.filter(function(t){return !isOpen(t);})]];
+  }
+  if(role==='faculty'){
+    var verify=function(t){return t.status==='resolved'&&D.close==='faculty';};
+    return [['Needs your approval',T.filter(function(t){return t.status==='awaiting_approval';})],['Fixes to verify',T.filter(verify)],['Waiting on the student',T.filter(function(t){return t.status==='needs_info';})],['Informed: no action needed',T.filter(function(t){return t.status!=='awaiting_approval'&&t.status!=='needs_info'&&!verify(t);})]];
+  }
+  var vend=T.filter(function(t){return t.status!=='rejected'&&((t.status!=='awaiting_approval'&&t.status!=='needs_info')||has(t,'accepted')||t.quote);});
+  return [['New jobs',vend.filter(function(t){return t.status==='assigned';})],['In progress',vend.filter(function(t){return t.status==='accepted'||t.status==='in_progress';})],['On hold',vend.filter(function(t){return t.status==='on_hold';})],['Waiting for approval',vend.filter(function(t){return t.status==='awaiting_approval'||t.status==='needs_info';})],['Done',vend.filter(function(t){return t.status==='resolved'||t.status==='closed';})]];
+}
+function inList(role,id){return sections(role).some(function(s){return s[1].some(function(t){return t.id===id;});});}
+
+/* ---------- render: decisions ---------- */
+function renderDecide(){
+  var h='<div class="decide-head"><h2 id="decide-h">Decide the interaction</h2><span class="status-line" id="saveMsg">'+esc(saveMsg)+'</span></div><div class="dgrid">';
+  DECISIONS.forEach(function(g){
+    h+='<div class="dgroup" role="group" aria-labelledby="q-'+g.k+'"><div class="q" id="q-'+g.k+'">'+g.q+'</div><div class="where">'+g.where+(saved&&saved[g.k]&&saved[g.k]!==D[g.k]?' · saved: '+esc(optLabel(g,saved[g.k])):'')+'</div><div class="opts">';
+    g.opts.forEach(function(o){h+='<button type="button" class="opt" data-act="decide" data-k="'+g.k+'" data-v="'+o[0]+'" aria-pressed="'+(D[g.k]===o[0])+'">'+o[1]+'</button>';});
+    h+='</div></div>';
+  });
+  h+='</div><div class="save-row"><div class="notes"><label for="dnotes">Notes for the build (optional)</label><textarea id="dnotes" data-notes rows="2" placeholder="For example: wardens want to approve from their phone, so prefer one-tap.">'+esc(notes)+'</textarea></div>'+
+     '<button type="button" class="btn btn-p" data-act="save" id="saveBtn">Save decisions</button><button type="button" class="btn btn-s" data-act="defaults">Back to defaults</button></div>';
+  document.getElementById('decide').innerHTML=h;
+}
+function optLabel(g,v){for(var i=0;i<g.opts.length;i++){if(g.opts[i][0]===v)return g.opts[i][1];}return v;}
+function renderLayout(){
+  var L=[['all','All three'],['student','Student'],['faculty','Faculty'],['maint','Maintenance']];
+  document.getElementById('layoutSeg').innerHTML=L.map(function(l){var n=l[0]!=='all'&&D.alerts!=='toast'?S.unread[l[0]]:0;return '<button type="button" data-act="layout" data-v="'+l[0]+'" aria-pressed="'+(S.layout===l[0])+'">'+l[1]+(n?' · '+n:'')+'</button>';}).join('');
+}
+
+/* ---------- render: portals ---------- */
+function renderBoard(){
+  renderLayout();
+  var b=document.getElementById('board');
+  b.className='board '+(S.layout==='all'?'all':'one');
+  var roles=S.layout==='all'?['student','faculty','maint']:[S.layout];
+  var keep={};
+  roles.forEach(function(r){var el=document.getElementById('pb-'+r);if(el)keep[r]=el.scrollTop;});
+  b.innerHTML=roles.map(renderPortal).join('');
+  roles.forEach(function(r){var el=document.getElementById('pb-'+r);if(el&&keep[r]!=null)el.scrollTop=keep[r];});
+  bindPads();
+}
+function renderPortal(role){
+  var P=PEOPLE[role], st=S.p[role];
+  var bell=D.alerts!=='toast'?'<button type="button" class="bell" data-act="inbox" data-portal="'+role+'" aria-expanded="'+st.inbox+'" aria-label="Notifications, '+S.unread[role]+' new"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'+(S.unread[role]?'<span class="count">'+S.unread[role]+'</span>':'')+'</button>':'';
+  var h='<section class="portal" aria-label="'+P.tag+'"><div class="p-head"><span class="avatar" aria-hidden="true">'+P.ini+'</span><div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+P.name+'</div><div class="p-sub">'+P.sub+'</div></div>'+bell+'</div><div class="p-body" id="pb-'+role+'">';
+  if(S.toast[role])h+='<div class="toast" role="status" id="toast-'+role+'">'+esc(S.toast[role])+'</div>';
+  if(st.inbox&&D.alerts!=='toast'){
+    h+='<div class="inbox"><h3>Notifications</h3>'+(S.inbox[role].length?S.inbox[role].map(function(n){return '<button type="button" data-act="open" data-portal="'+role+'" data-id="'+n.id+'">'+esc(n.text)+'</button>';}).join(''):'<div class="empty">Nothing new.</div>')+'</div>';
+  }
+  if(st.view==='raise')h+=renderRaise();
+  else if(st.view==='detail'&&byId(st.sel))h+=renderDetail(role,byId(st.sel));
+  else h+=renderList(role);
+  h+='</div></section>';
+  return h;
+}
+function renderList(role){
+  var h='';
+  if(role==='student')h+='<button type="button" class="btn btn-p" data-act="raise" data-portal="student">Raise a complaint</button>';
+  if(role==='faculty')h+='<p class="help" style="margin:0">'+(D.routing==='rules'?'You approve furniture replacement, room changes and vendor quotes. Everything else goes straight to maintenance.':D.routing==='quotes'?'You approve vendor quotes only. Complaints go straight to maintenance.':'Every new complaint waits for your approval before maintenance starts.')+'</p>';
+  var any=false;
+  sections(role).forEach(function(s){
+    if(!s[1].length)return; any=true;
+    h+='<div><div class="sec-t">'+s[0]+' <span class="mono muted">'+s[1].length+'</span></div><div class="list">';
+    s[1].forEach(function(t){
+      var p=progress(t), last=t.events[t.events.length-1];
+      h+='<button type="button" class="row" data-act="open" data-portal="'+role+'" data-id="'+t.id+'"><span class="l1"><span class="mono muted" style="font-size:12px">'+t.id+'</span>'+(t.urgent&&isOpen(t)?'<span class="urgent">URGENT</span>':'')+pill(t.status)+'</span><span class="t">'+esc(t.title)+'</span><span class="m">'+esc(t.loc)+' · '+esc(last.t)+(t.reporters.length>1?' · '+t.reporters.length+' students':'')+'</span><span class="bar"><span class="track" aria-hidden="true"><span class="fill'+(t.status==='closed'||t.status==='resolved'?' ok':'')+'" style="width:'+p.pct+'%"></span></span><span class="mono muted" style="font-size:11px">'+(t.status==='rejected'?'Stopped':p.done+' of '+p.total)+'</span></span></button>';
+    });
+    h+='</div></div>';
+  });
+  if(!any)h+='<p class="muted">Nothing here yet.</p>';
+  return h;
+}
+function renderRaise(){
+  var f=S.form, dup=null, own=null;
+  if(f.cat){S.tickets.forEach(function(t){if(!isOpen(t)||t.cat!==f.cat||t.loc!==f.loc)return;if(t.reporters.indexOf('ananya')!==-1){if(!own)own=t;}else if(!dup)dup=t;});}
+  var needs=f.cat?needsApprovalFor(f.cat):false;
+  var h='<button type="button" class="back" data-act="back" data-portal="student">← My complaints</button><div class="stack"><h3 style="font-size:17px;font-weight:600">Raise a complaint</h3>';
+  h+='<fieldset style="border:0;margin:0;padding:0"><legend class="lbl">Category</legend><div class="rowflex">'+CATS.map(function(c){return '<button type="button" class="chip" data-act="fcat" data-v="'+c[0]+'" aria-pressed="'+(f.cat===c[0])+'">'+c[1]+'</button>';}).join('')+'</div>'+(f.cat?'<p class="help">'+(needs?'This needs faculty approval before maintenance starts.':'This goes straight to maintenance.')+'</p>':'')+(f.tried&&!f.cat?'<p class="err">Choose a category.</p>':'')+'</fieldset>';
+  h+='<div><label class="lbl" for="floc">Where is it?</label><select id="floc" class="inp" data-form="loc">'+LOCS.map(function(l){return '<option'+(l===f.loc?' selected':'')+'>'+esc(l)+'</option>';}).join('')+'</select></div>';
+  h+='<fieldset style="border:0;margin:0;padding:0"><legend class="lbl">How urgent?</legend><div class="rowflex"><button type="button" class="chip" data-act="furg" data-v="0" aria-pressed="'+!f.urgent+'">Normal</button><button type="button" class="chip" data-act="furg" data-v="1" aria-pressed="'+f.urgent+'">Urgent</button></div><p class="help">Urgent means a safety risk, a water leak or no power.</p></fieldset>';
+  if(dup)h+='<div class="notice amber"><strong>Already reported.</strong> <span class="mono">'+dup.id+'</span> “'+esc(dup.title)+'” is open here ('+dup.reporters.length+' affected). Following it gets you the same updates.<div style="margin-top:8px"><button type="button" class="btn btn-s" data-act="follow" data-id="'+dup.id+'">Follow '+dup.id+'</button></div></div>';
+  if(own)h+='<div class="notice blue"><strong>You already reported this.</strong> <span class="mono">'+own.id+'</span> “'+esc(own.title)+'” is still open.<div style="margin-top:8px"><button type="button" class="btn btn-s" data-act="open" data-portal="student" data-id="'+own.id+'">View '+own.id+'</button></div></div>';
+  h+='<div><label class="lbl" for="fdesc">What is wrong?</label><textarea id="fdesc" class="inp" data-form="desc" rows="3" placeholder="For example: the fan makes a burning smell and stops after a minute.">'+esc(f.desc)+'</textarea><p class="help">At least 10 characters.</p>'+(f.tried&&f.desc.trim().length<10?'<p class="err">Describe the problem in at least 10 characters.</p>':'')+'</div>';
+  h+='<div class="rowflex">'+(f.photo?'<span class="chip-photo"><span class="mono">photo_1.jpg</span> (sample)</span><button type="button" class="btn btn-t" data-act="fphoto">Remove photo</button>':'<button type="button" class="btn btn-s" data-act="fphoto">Add a photo (optional)</button>')+'</div>';
+  h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="submit">Submit complaint</button><button type="button" class="btn btn-s" data-act="back" data-portal="student">Cancel</button></div></div>';
+  return h;
+}
+function renderDetail(role,t){
+  var facts=[['Category',catLabel(t.cat)],['Location',t.loc],['Reported by',t.raisedByName+(t.reporters.length>1?' + '+(t.reporters.length-1)+' more':'')],['Raised',t.events[0].t],['Maintenance',TEAM]];
+  if(t.eta)facts.push(['Promised by',t.eta]);
+  if(t.quote)facts.push(['Quote',rupees(t.quote)]);
+  var h='<button type="button" class="back" data-act="back" data-portal="'+role+'">← Back to list</button><article class="det"><div class="rowflex"><span class="mono muted" style="font-size:12px">'+t.id+'</span>'+(t.urgent&&isOpen(t)?'<span class="urgent">URGENT</span>':'')+pill(t.status)+'</div><h3>'+esc(t.title)+'</h3><dl class="facts">'+facts.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+esc(f[1])+'</dd></div>';}).join('')+'</dl><p class="desc">'+esc(t.desc)+'</p>'+(t.photo?'<span class="chip-photo"><span class="mono">photo_1.jpg</span> attached (sample)</span>':'')+'</article>';
+  var style=role==='student'?D.journey:'timeline';
+  h+='<section aria-label="Ticket journey"><div class="sec-t">Ticket journey</div>'+(style==='stepper'?stepper(t,role):style==='summary'?summary(t,role):timeline(t,role))+'</section>';
+  h+='<section aria-label="Actions"><div class="sec-t">What you can do</div>'+actions(role,t)+'</section>';
+  return h;
+}
+function sigHtml(e){
+  if(e.sigImg)return '<div class="sig"><img src="'+e.sigImg+'" alt="Drawn signature of '+esc(e.who)+'"><small>Drawn signature · <span class="mono">'+esc(e.t)+'</span></small></div>';
+  if(e.sign)return '<div class="sig"><span class="n">'+esc(e.sign)+'</span><small>Typed signature · <span class="mono">'+esc(e.t)+'</span></small></div>';
+  if(e.tap)return '<div class="sig"><small>Approved with one tap and a confirmation · <span class="mono">'+esc(e.t)+'</span></small></div>';
+  return '';
+}
+function timeline(t,role){
+  var items=t.events.map(function(e){return {title:KIND[e.kind]+(e.kind==='confirmed'&&e.closedBy?': '+e.closedBy:''),who:e.who+' · ',t:e.t,text:e.text,e:e,cls:e.kind==='declined'?'block':'done',state:e.kind==='declined'?'Stopped':''};});
+  var cur=currentStep(t,role);
+  if(cur)items.push({title:cur.title,who:cur.who,t:'',text:'',cls:'cur',state:'Current step'});
+  upcoming(t).forEach(function(u){items.push({title:u,who:'',t:'',text:'',cls:'up',state:'Upcoming'});});
+  return '<ol class="tl">'+items.map(function(it,i){
+    var icon=it.cls==='done'?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>':it.cls==='block'?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>':'';
+    return '<li><div class="rail"><span class="node '+it.cls+'" aria-hidden="true">'+icon+'</span>'+(i<items.length-1?'<span class="line" aria-hidden="true"></span>':'')+'</div><div class="c"><div><span class="tt'+(it.cls==='up'?' up':'')+'">'+esc(it.title)+'</span>'+(it.state?'<span class="st">'+it.state+'</span>':'')+'</div>'+(it.who||it.t?'<div class="w">'+esc(it.who)+(it.t?'<span class="mono">'+esc(it.t)+'</span>':'')+'</div>':'')+(it.text?'<p class="x">'+esc(it.text)+'</p>':'')+(it.e?sigHtml(it.e):'')+'</div></li>';
+  }).join('')+'</ol>';
+}
+function latestCard(t,role){
+  var last=t.events[t.events.length-1], cur=currentStep(t,role);
+  return '<div class="latest"><div class="w muted" style="font-size:12px">Latest · <span class="mono">'+esc(last.t)+'</span> · '+esc(last.who)+'</div><div style="font-weight:600">'+esc(KIND[last.kind])+'</div>'+(last.text?'<div style="color:var(--ink-2)">'+esc(last.text)+'</div>':'')+sigHtml(last)+(cur?'<div style="margin-top:6px;font-size:13px"><strong>Now:</strong> '+esc(cur.title)+' · '+esc(cur.who)+'</div>':'')+'</div>';
+}
+function stepper(t,role){
+  var st=stages(t), firstUndone=-1;
+  st.forEach(function(s,i){if(!s.done&&firstUndone<0)firstUndone=i;});
+  var blocked=t.status==='rejected';
+  var h='<div class="stepper"><ol class="steps" style="list-style:none;margin:0">'+st.map(function(s,i){
+    var cls=s.done?'done':(i===firstUndone&&isOpen(t)?'cur':'up');
+    if(blocked&&!s.done&&i===firstUndone)cls='block';
+    return '<li class="step '+cls+'"><span class="node '+(cls==='block'?'block':cls)+'" aria-hidden="true">'+(cls==='done'?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>':'')+'</span><span class="lab">'+s.label+'<span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> ('+(cls==='done'?'done':cls==='cur'?'current':cls==='block'?'stopped':'upcoming')+')</span></span></li>';
+  }).join('')+'</ol></div>';
+  return h+'<div style="margin-top:10px">'+latestCard(t,role)+'</div>';
+}
+function summary(t,role){
+  var p=progress(t), cur=currentStep(t,role);
+  var line=t.status==='closed'?'Closed. The fix was confirmed.':t.status==='rejected'?'Declined. The reason is in the history below.':cur?cur.title+': '+cur.who:STATUS[t.status][0];
+  return '<div class="stack"><div class="sum-status">'+esc(line)+'</div><div class="bar"><span class="track" aria-hidden="true" style="height:8px;border-radius:4px"><span class="fill'+(t.status==='closed'||t.status==='resolved'?' ok':'')+'" style="width:'+p.pct+'%"></span></span><span class="mono muted" style="font-size:12px">'+(t.status==='rejected'?'Stopped':p.done+' of '+p.total+' steps')+'</span></div>'+latestCard(t,role)+'<details><summary>Show full history</summary>'+timeline(t,role)+'</details></div>';
+}
+
+function actions(role,t){
+  var d=S.d[role], err=d.err?'<p class="err" role="alert">'+esc(d.err)+'</p>':'';
+  var mine=t.raisedBy==='ananya', follower=t.reporters.indexOf('ananya')!==-1;
+  if(role==='student'){
+    if(t.status==='resolved'&&D.close!=='faculty'&&follower){
+      return err+'<div class="stack"><div><p style="margin:0 0 6px">Is it working now? Rate the fix (optional).</p><div class="rating" role="group" aria-label="Rating">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-act="rate" data-portal="student" data-v="'+n+'" aria-pressed="'+(d.rating===n)+'" aria-label="Rate '+n+' out of 5">'+n+'</button>';}).join('')+'</div></div><button type="button" class="btn btn-p" data-act="confirm" data-id="'+t.id+'">Yes, it is fixed</button>'+reopenBox(d,t)+'</div>';
+    }
+    if(t.status==='closed'&&D.close==='auto'&&follower&&!has(t,'confirmed')){
+      return err+'<p class="help" style="margin:0 0 8px">This closed as soon as maintenance marked it fixed.</p>'+reopenBox(d,t);
+    }
+    if(t.status==='needs_info'&&mine){
+      return err+'<div class="stack"><div class="notice amber"><strong>Dr. Meera Iyer asks:</strong> '+esc(t.ask)+'</div><div><label class="lbl" for="reply-'+t.id+'">Your answer</label><textarea id="reply-'+t.id+'" class="inp" data-draft="reply" data-portal="student">'+esc(d.reply)+'</textarea></div><button type="button" class="btn btn-p" data-act="reply" data-id="'+t.id+'">Send details</button></div>';
+    }
+    var idle=t.status==='closed'?'Closed. Thanks for confirming.':t.status==='rejected'?'This complaint was declined. The reason is in the journey above.':t.status==='resolved'&&D.close==='faculty'?'Dr. Meera Iyer will check the fix and close the ticket.':!mine?'You are following this complaint and get every update.':'Nothing needed from you right now. You will be notified at each step.';
+    return '<p class="muted" style="margin:0">'+idle+'</p>';
+  }
+  if(role==='faculty'){
+    if(t.status==='awaiting_approval'){
+      var what=t.quote?'this work and the expense of '+rupees(t.quote):'this '+catLabel(t.cat).toLowerCase()+' request';
+      var appr='';
+      if(D.approval==='typed')appr='<div><label class="lbl" for="sign-'+t.id+'">Type your full name to sign</label><input id="sign-'+t.id+'" class="inp" data-draft="signName" data-portal="faculty" value="'+esc(d.signName)+'" autocomplete="off"></div><label class="check"><input type="checkbox" data-draft="signOk" data-portal="faculty"'+(d.signOk?' checked':'')+'><span>I approve '+what+'.</span></label><button type="button" class="btn btn-p" data-act="approve" data-id="'+t.id+'">Approve and sign</button>';
+      else if(D.approval==='draw')appr='<div><span class="lbl" id="padl-'+t.id+'">Sign with your finger or mouse</span><canvas class="pad" data-pad width="640" height="260" role="img" aria-labelledby="padl-'+t.id+'"></canvas><div class="rowflex" style="margin-top:4px"><button type="button" class="btn btn-t" data-act="padclear">Clear signature</button></div></div><label class="check"><input type="checkbox" data-draft="signOk" data-portal="faculty"'+(d.signOk?' checked':'')+'><span>I approve '+what+'.</span></label><button type="button" class="btn btn-p" data-act="approve" data-id="'+t.id+'">Approve and sign</button>';
+      else appr=d.tapAsk?'<div class="notice amber">Approve '+what+' for '+esc(t.raisedByName)+'? It is recorded with your name and the time.</div><div class="rowflex"><button type="button" class="btn btn-p" data-act="approve" data-id="'+t.id+'">Confirm approval</button><button type="button" class="btn btn-s" data-act="tapcancel">Cancel</button></div>':'<button type="button" class="btn btn-p" data-act="tapask">Approve</button>';
+      var h=err+'<div class="stack"><div class="box"><h4>Approve</h4><div class="stack">'+appr+'</div></div><div class="box"><h4>Decline</h4><div class="stack"><div><label class="lbl" for="reason-'+t.id+'">Reason the student will see</label><select id="reason-'+t.id+'" class="inp" data-draft="reason" data-portal="faculty">'+['Not a maintenance issue','Duplicate of another ticket','Cost not justified — a cheaper fix is possible','Outside campus responsibility'].map(function(r){return '<option'+(d.reason===r?' selected':'')+'>'+r+'</option>';}).join('')+'</select></div><button type="button" class="btn btn-s" data-act="decline" data-id="'+t.id+'">Decline</button></div></div>';
+      if(mine)h+='<div class="box"><h4>Ask for details</h4><div class="stack"><div><label class="lbl" for="ask-'+t.id+'">Question for the student</label><textarea id="ask-'+t.id+'" class="inp" data-draft="ask" data-portal="faculty">'+esc(d.ask)+'</textarea></div><button type="button" class="btn btn-s" data-act="ask" data-id="'+t.id+'">Send question</button></div></div>';
+      return h+'</div>';
+    }
+    if(t.status==='resolved'&&D.close==='faculty')return '<div class="stack"><p style="margin:0">Maintenance marked this fixed. Check it, then close the ticket.</p><button type="button" class="btn btn-p" data-act="verify" data-id="'+t.id+'">Verified, close ticket</button></div>';
+    if(t.status==='resolved')return '<div class="stack"><p class="muted" style="margin:0">Waiting for the student to confirm the fix.</p><button type="button" class="btn btn-s" data-act="verify" data-id="'+t.id+'">Close on the student’s behalf</button></div>';
+    return '<p class="muted" style="margin:0">'+(t.status==='needs_info'?'Waiting for '+esc(t.raisedByName)+' to answer your question.':'No action needed. You are kept informed of every step.')+'</p>';
+  }
+  // maintenance
+  var etaSel=function(id){return '<div><label class="lbl" for="'+id+'">When will it be fixed?</label><select id="'+id+'" class="inp" data-draft="eta" data-portal="maint">'+['Today by 6 pm','Tomorrow','Within 3 days'].map(function(o){return '<option'+(d.eta===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>';};
+  var quoteBox='<div class="box"><h4>Needs a purchase?</h4><div class="stack"><p class="help" style="margin:0">A quote goes to the faculty approver before work continues.</p><div><label class="lbl" for="q-'+t.id+'">Amount (₹)</label><input id="q-'+t.id+'" class="inp mono" type="number" min="1" inputmode="numeric" data-draft="quote" data-portal="maint" value="'+esc(d.quote)+'"></div><div><label class="lbl" for="qn-'+t.id+'">What is needed</label><input id="qn-'+t.id+'" class="inp" data-draft="quoteNote" data-portal="maint" value="'+esc(d.quoteNote)+'"></div><button type="button" class="btn btn-s" data-act="quote" data-id="'+t.id+'">Send quote for approval</button></div></div>';
+  if(t.status==='assigned')return err+'<div class="stack"><div class="box"><h4>Accept the job</h4><div class="stack">'+etaSel('eta-'+t.id)+'<button type="button" class="btn btn-p" data-act="accept" data-id="'+t.id+'">Accept job</button></div></div>'+quoteBox+'</div>';
+  if(t.status==='accepted')return err+'<div class="stack">'+(t.eta?'<p style="margin:0">You promised: <strong>'+esc(t.eta)+'</strong>.</p>':etaSel('eta2-'+t.id))+'<button type="button" class="btn btn-p" data-act="start" data-id="'+t.id+'">Start work</button></div>';
+  if(t.status==='in_progress'){
+    var upd='';
+    if(D.update==='chips')upd='<div class="rowflex" role="group" aria-label="Quick update">'+['Inspected','Parts arranged','Work in progress','Testing'].map(function(c){return '<button type="button" class="chip" data-act="chip" data-v="'+c+'" aria-pressed="'+(d.chip===c)+'">'+c+'</button>';}).join('')+'</div><div><label class="lbl" for="u-'+t.id+'">Note for the student (optional)</label><input id="u-'+t.id+'" class="inp" data-draft="upd" data-portal="maint" value="'+esc(d.upd)+'"></div>';
+    else if(D.update==='percent'){var pv=d.pct!==''?d.pct:(t.pct||0);upd='<div><label class="lbl" for="pct-'+t.id+'">How much is done? <output class="mono" id="pcto">'+pv+'%</output></label><input id="pct-'+t.id+'" type="range" min="0" max="100" step="10" value="'+pv+'" data-draft="pct" data-portal="maint"></div><div><label class="lbl" for="u-'+t.id+'">Note for the student (optional)</label><input id="u-'+t.id+'" class="inp" data-draft="upd" data-portal="maint" value="'+esc(d.upd)+'"></div>';}
+    else upd='<div><label class="lbl" for="u-'+t.id+'">What has happened since the last update?</label><textarea id="u-'+t.id+'" class="inp" data-draft="upd" data-portal="maint">'+esc(d.upd)+'</textarea></div>';
+    return err+'<div class="stack"><div class="box"><h4>Post a progress update</h4><div class="stack">'+upd+'<button type="button" class="btn btn-p" data-act="update" data-id="'+t.id+'">Post update</button></div></div>'+
+      '<div class="box"><h4>Mark as fixed</h4><div class="stack"><div><label class="lbl" for="fx-'+t.id+'">What did you do?</label><input id="fx-'+t.id+'" class="inp" data-draft="fix" data-portal="maint" value="'+esc(d.fix)+'"></div><button type="button" class="btn btn-ok" data-act="fixed" data-id="'+t.id+'">Mark as fixed</button></div></div>'+
+      '<div class="box"><h4>Put on hold</h4><div class="stack"><div><label class="lbl" for="h-'+t.id+'">Reason</label><select id="h-'+t.id+'" class="inp" data-draft="hold" data-portal="maint">'+['Waiting for parts','Room locked — need access','Needs another trade'].map(function(o){return '<option'+(d.hold===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div><button type="button" class="btn btn-s" data-act="hold" data-id="'+t.id+'">Put on hold</button></div></div>'+quoteBox+'</div>';
+  }
+  if(t.status==='on_hold')return '<div class="stack"><p style="margin:0">On hold: '+esc(t.hold)+'.</p><button type="button" class="btn btn-p" data-act="resume" data-id="'+t.id+'">Resume work</button></div>';
+  return '<p class="muted" style="margin:0">'+(t.status==='awaiting_approval'?'Waiting for Dr. Meera Iyer to approve.':t.status==='needs_info'?'The approver asked the student for details.':t.status==='resolved'?(D.close==='faculty'?'Waiting for faculty to verify the fix.':'Waiting for the student to confirm the fix.'):'Closed.')+'</p>';
+}
+function reopenBox(d,t){return '<div class="box"><h4>Still not fixed?</h4><div class="stack"><div><label class="lbl" for="ro-'+t.id+'">Tell the team what is wrong</label><textarea id="ro-'+t.id+'" class="inp" data-draft="reopen" data-portal="student">'+esc(d.reopen)+'</textarea></div><button type="button" class="btn btn-s" data-act="reopen" data-id="'+t.id+'">Reopen ticket</button></div></div>';}
+
+/* ---------- signature pad ---------- */
+function bindPads(){
+  document.querySelectorAll('canvas[data-pad]').forEach(function(c){
+    var ctx=c.getContext('2d'), drawing=false, last=null;
+    ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#18181B';
+    if(S.d.faculty.sigImg){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0);};im.src=S.d.faculty.sigImg;}
+    function pt(e){var r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};}
+    c.addEventListener('pointerdown',function(e){drawing=true;last=pt(e);c.setPointerCapture(e.pointerId);});
+    c.addEventListener('pointermove',function(e){if(!drawing)return;var p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+    function end(){if(!drawing)return;drawing=false;S.d.faculty.sigImg=c.toDataURL('image/png');S.d.faculty.err='';}
+    c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  });
+}
+
+/* ---------- mutations ---------- */
+function change(id,role,fn,notes,msg){
+  var t=byId(id); if(!t)return;
+  fn(t);
+  (notes||[]).forEach(function(n){notify(n[0],n[1],id,role);});
+  S.d[role]=blankDraft();
+  if(msg)flash(role,msg);
+  renderBoard();
+}
+function fail(role,msg){S.d[role].err=msg;renderBoard();}
+
+var A={
+  layout:function(el){S.layout=el.dataset.v;if(S.layout!=='all'&&D.alerts!=='toast'){S.unread[S.layout]=0;}renderBoard();},
+  reset:function(){S=fresh();renderBoard();},
+  theme:function(el){theme=el.dataset.v;try{localStorage.setItem('hc-theme',theme);}catch(e){}applyTheme();},
+  decide:function(el){D[el.dataset.k]=el.dataset.v;dirty=true;saveMsg='Unsaved changes. The prototype below already uses them.';renderDecide();renderBoard();},
+  defaults:function(){D=Object.assign({},DEFAULTS);dirty=true;saveMsg='Back to defaults. Save to keep this.';renderDecide();renderBoard();},
+  save:function(){saveDecisions();},
+  inbox:function(el){var r=el.dataset.portal;S.p[r].inbox=!S.p[r].inbox;if(S.p[r].inbox)S.unread[r]=0;renderBoard();},
+  open:function(el){var r=el.dataset.portal,id=el.dataset.id;if(!inList(r,id)){flash(r,id+' is not in your list any more.');renderBoard();return;}S.p[r].view='detail';S.p[r].sel=id;S.p[r].inbox=false;S.d[r]=blankDraft();renderBoard();var b=document.getElementById('pb-'+r);if(b)b.scrollTop=0;},
+  back:function(el){var r=el.dataset.portal;S.p[r].view='list';S.d[r]=blankDraft();renderBoard();},
+  raise:function(){S.p.student.view='raise';S.form=blankForm();renderBoard();},
+  fcat:function(el){S.form.cat=el.dataset.v;renderBoard();},
+  furg:function(el){S.form.urgent=el.dataset.v==='1';renderBoard();},
+  fphoto:function(){S.form.photo=!S.form.photo;renderBoard();},
+  submit:function(){
+    var f=S.form;
+    if(!f.cat||f.desc.trim().length<10){f.tried=true;renderBoard();return;}
+    var needs=needsApprovalFor(f.cat), id='HC-'+S.nextId, desc=f.desc.trim(), first=desc.split(/[.!?]/)[0].trim();
+    var title=first?(first.length>60?first.slice(0,57)+'…':first):catLabel(f.cat)+' problem';
+    var t0=now(), label=f.cat==='furniture'?'Furniture replacement':catLabel(f.cat);
+    S.tickets.unshift({id:id,title:title,desc:desc,cat:f.cat,loc:f.loc,urgent:f.urgent,photo:f.photo,raisedBy:'ananya',raisedByName:'Ananya Rao',reporters:['ananya'],status:needs?'awaiting_approval':'assigned',needsApproval:needs,quote:null,eta:'',hold:'',ask:'',pct:0,
+      events:[ev('raised','Ananya Rao',t0,desc),ev('routed','Digii routing',t0,needs&&D.routing==='all'?'All complaints need faculty approval. Sent to Dr. Meera Iyer.':routedText(needs,label))]});
+    S.nextId++;
+    if(needs)notify('faculty','New approval request '+id+': '+title,id,'student');
+    else{notify('maint',(f.urgent?'New urgent job ':'New job ')+id+': '+title,id,'student');notify('faculty','Informed: '+id+' sent to maintenance',id,'student');}
+    S.form=blankForm();S.p.student.view='detail';S.p.student.sel=id;flash('student','Complaint '+id+' raised. You can follow every step here.');renderBoard();
+  },
+  follow:function(el){var id=el.dataset.id;change(id,'student',function(t){t.reporters.push('ananya');t.events.push(ev('followed','Ananya Rao',now(),'Same problem reported. '+t.reporters.length+' students affected.'));},[['maint','Another student reported '+id],['faculty','Another student reported '+id]],'You are following '+id+'.');S.form=blankForm();S.p.student.view='detail';S.p.student.sel=id;renderBoard();},
+  rate:function(el){var n=+el.dataset.v;S.d.student.rating=S.d.student.rating===n?0:n;renderBoard();},
+  confirm:function(el){var id=el.dataset.id,r=S.d.student.rating;change(id,'student',function(t){t.status='closed';t.events.push(ev('confirmed','Ananya Rao',now(),r?'Fix confirmed. Rated '+r+' out of 5.':'Fix confirmed.'));},[['maint','Ananya Rao confirmed the fix on '+id],['faculty',id+' closed: fix confirmed']],'Thanks. The ticket is closed.');},
+  reopen:function(el){var id=el.dataset.id,n=S.d.student.reopen.trim();if(!n){fail('student','Tell the team what is still wrong.');return;}change(id,'student',function(t){t.status='in_progress';t.pct=0;t.events.push(ev('reopened','Ananya Rao',now(),n));},[['maint',id+' was reopened: '+n],['faculty',id+' was reopened by the student']],'Reopened. Maintenance has been told.');},
+  reply:function(el){var id=el.dataset.id,n=S.d.student.reply.trim();if(!n){fail('student','Write your answer first.');return;}change(id,'student',function(t){t.status='awaiting_approval';t.events.push(ev('info_added','Ananya Rao',now(),n));},[['faculty','Ananya Rao answered your question on '+id]],'Details sent. Back with the approver.');},
+  tapask:function(){S.d.faculty.tapAsk=true;renderBoard();},
+  tapcancel:function(){S.d.faculty.tapAsk=false;renderBoard();},
+  padclear:function(){S.d.faculty.sigImg='';renderBoard();},
+  approve:function(el){
+    var id=el.dataset.id,d=S.d.faculty,t=byId(id),extra={};
+    if(D.approval==='typed'){if(!d.signName.trim()||!d.signOk){fail('faculty','Type your full name and tick the confirmation to sign.');return;}extra.sign=d.signName.trim();}
+    else if(D.approval==='draw'){if(!d.sigImg||!d.signOk){fail('faculty','Draw your signature and tick the confirmation.');return;}extra.sigImg=d.sigImg;}
+    else extra.tap=true;
+    var started=has(t,'started'),acc=has(t,'accepted');
+    change(id,'faculty',function(t){t.status=started?'in_progress':acc?'accepted':'assigned';t.events.push(ev('approved','Dr. Meera Iyer',now(),(t.quote?'Expense of '+rupees(t.quote)+' approved.':'Approved.'),extra));},[['student',id+' was approved by Dr. Meera Iyer'],['maint',id+' approved: ready to '+(started?'continue':acc?'start':'accept')]],'Approved. The student and maintenance are notified.');
+  },
+  decline:function(el){var id=el.dataset.id,r=S.d.faculty.reason,t=byId(id),vend=has(t,'accepted')||!!t.quote;change(id,'faculty',function(t){t.status='rejected';t.events.push(ev('declined','Dr. Meera Iyer',now(),'Reason: '+r+'.'));},[['student',id+' was declined: '+r]].concat(vend?[['maint',id+' was declined by the approver']]:[]),'Declined. The student can see the reason.');},
+  ask:function(el){var id=el.dataset.id,q=S.d.faculty.ask.trim();if(!q){fail('faculty','Write the question for the student.');return;}change(id,'faculty',function(t){t.status='needs_info';t.ask=q;t.events.push(ev('info_req','Dr. Meera Iyer',now(),q));},[['student','Dr. Meera Iyer asked for details on '+id]],'Question sent to the student.');},
+  verify:function(el){var id=el.dataset.id;change(id,'faculty',function(t){t.status='closed';t.events.push(ev('confirmed','Dr. Meera Iyer',now(),'Fix checked and ticket closed.',{closedBy:'verified by faculty'}));},[['student',id+' was verified and closed by Dr. Meera Iyer'],['maint',id+' verified and closed']],'Verified and closed.');},
+  accept:function(el){var id=el.dataset.id,eta=S.d.maint.eta;change(id,'maint',function(t){t.status='accepted';t.eta=eta;t.events.push(ev('accepted','Ravi Kumar',now(),'Accepted · ETA '+eta));},[['student',id+' accepted · ETA '+eta]],'Job accepted. The student can see your ETA.');},
+  start:function(el){var id=el.dataset.id,eta=S.d.maint.eta;change(id,'maint',function(t){if(!t.eta)t.eta=eta;t.status='in_progress';t.events.push(ev('started','Ravi Kumar',now(),'ETA '+t.eta));},[['student','Work started on '+id]],'Work started.');},
+  chip:function(el){var v=el.dataset.v;S.d.maint.chip=S.d.maint.chip===v?'':v;S.d.maint.err='';renderBoard();},
+  update:function(el){
+    var id=el.dataset.id,d=S.d.maint,note=d.upd.trim(),text='',pct=null,t=byId(id);
+    if(D.update==='chips'){if(!d.chip&&!note){fail('maint','Pick a quick update or write a note.');return;}text=(d.chip||'Update')+(note?': '+note:'');}
+    else if(D.update==='percent'){pct=d.pct!==''?+d.pct:(t.pct||0);text='Work '+pct+'% done'+(note?': '+note:'');}
+    else{if(!note){fail('maint','Write what has happened.');return;}text=note;}
+    change(id,'maint',function(t){if(pct!==null)t.pct=pct;t.events.push(ev('update','Ravi Kumar',now(),text));},[['student',id+' update: '+text]],'Update sent to the student.');
+  },
+  fixed:function(el){var id=el.dataset.id,n=S.d.maint.fix.trim();if(!n){fail('maint','Say what you did, so the student knows what changed.');return;}
+    var auto=D.close==='auto';
+    change(id,'maint',function(t){t.pct=100;t.status=auto?'closed':'resolved';t.events.push(ev('resolved','Ravi Kumar',now(),'Fixed: '+n));},
+      auto?[['student',id+' was fixed and closed. Reopen it if it is not working.'],['faculty',id+' fixed and closed']]:D.close==='faculty'?[['faculty',id+' was marked fixed. Please verify.'],['student',id+' was marked fixed. Faculty will verify it.']]:[['student',id+' was marked fixed. Please confirm.'],['faculty',id+' was marked fixed']],
+      auto?'Fixed and closed.':'Marked fixed.');},
+  hold:function(el){var id=el.dataset.id,r=S.d.maint.hold;change(id,'maint',function(t){t.status='on_hold';t.hold=r;t.events.push(ev('hold','Ravi Kumar',now(),'On hold: '+r));},[['student',id+' is on hold: '+r],['faculty',id+' is on hold: '+r]],'Put on hold.');},
+  resume:function(el){var id=el.dataset.id;change(id,'maint',function(t){t.status='in_progress';t.hold='';t.events.push(ev('resumed','Ravi Kumar',now(),''));},[['student','Work resumed on '+id]],'Work resumed.');},
+  quote:function(el){var id=el.dataset.id,d=S.d.maint,amt=parseInt(d.quote,10),note=d.quoteNote.trim(),eta=d.eta;if(!(amt>0)){fail('maint','Enter the quote amount in rupees.');return;}
+    change(id,'maint',function(t){if(!has(t,'accepted')){t.eta=eta;t.events.push(ev('accepted','Ravi Kumar',now(),'Inspected · purchase needed · ETA '+eta));}t.status='awaiting_approval';t.needsApproval=true;t.quote=amt;t.events.push(ev('quote','Ravi Kumar',now(),'Quote '+rupees(amt)+(note?': '+note:'')+'. Needs faculty approval.'));},[['faculty','Quote '+rupees(amt)+' for '+id+' needs your approval'],['student',id+': a quote was sent for approval']],'Quote sent for approval.');}
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var f=A[el.dataset.act];if(f){e.preventDefault();f(el);}});
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.matches('[data-notes]')){notes=el.value;dirty=true;var m=document.getElementById('saveMsg');if(m)m.textContent='Unsaved changes.';return;}
+  if(el.dataset.form){S.form[el.dataset.form]=el.value;return;}
+  if(el.dataset.draft){var r=el.dataset.portal;S.d[r][el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;S.d[r].err='';if(el.type==='range'){var o=document.getElementById('pcto');if(o)o.textContent=el.value+'%';}}
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.dataset.form==='loc'){S.form.loc=el.value;renderBoard();return;}
+  if(el.dataset.draft){var r=el.dataset.portal;S.d[r][el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;}
+});
+
+/* ---------- saved decisions (db) ---------- */
+function applySaved(data){
+  if(!data)return;
+  saved=data;
+  if(!dirty){DECISIONS.forEach(function(g){if(data[g.k])D[g.k]=data[g.k];});notes=data.notes||'';}
+  var when=data.savedAt?new Date(data.savedAt):null;
+  saveMsg='Saved'+(when&&!isNaN(when)?' '+when.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(dirty?'. You have unsaved changes.':'.');
+}
+function saveDecisions(){
+  if(!db){saveMsg='Saving is not available in this view. Your choices still work on this page.';renderDecide();return;}
+  var body={notes:notes,savedAt:new Date().toISOString()};
+  DECISIONS.forEach(function(g){body[g.k]=D[g.k];});
+  saveMsg='Saving…';renderDecide();
+  db.doc('decisions/current').set(body).then(function(){dirty=false;applySaved(body);renderDecide();},function(err){saveMsg='Could not save ('+(err&&err.code||'error')+'). Try again in a moment.';renderDecide();});
+}
+function initDb(){
+  if(!window.claude||!window.claude.use)return;
+  window.claude.use('db').then(function(x){
+    db=x; if(!db){return;}
+    db.doc('decisions/current').onSnapshot(function(snap){if(snap.exists){applySaved(snap.data());renderDecide();renderBoard();}},function(){});
+  },function(){});
+}
+
+applyTheme();renderDecide();renderBoard();initDb();
+})();
+</script>

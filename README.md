@@ -11,6 +11,7 @@ A private working repository for reviewing and improving the Digii (Digiicampus)
 | [docs/SAFE-CHANGE-PROCESS.md](docs/SAFE-CHANGE-PROCESS.md) | How to make changes safely: three lanes and 10 gated steps |
 | [Admin Console prototype](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) | Clickable redesign (Lane C); source in `prototypes/admin-console/` |
 | [Campus Help Centre prototype](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) | 3 role portals (Student, Faculty, Maintenance) for complaint tickets; second artboard on the same canvas |
+| [Help Centre workbench](https://claude.ai/artifact/RnJWcs9cTRKsJ6SLPdH5sp) | Working 3-portal prototype, no sign-in, with switchable interaction options you can save; source in `prototypes/help-centre-app/` |
 | [docs/design/DESIGN.md](docs/design/DESIGN.md) | Design system for new screens (Geist, Zinc + Signal Red, status tints, components, anti-patterns) |
 | [Interface review](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) | Evidence: UI/UX review, module sweep, front-end and backend-surface inspection, risk register |
 

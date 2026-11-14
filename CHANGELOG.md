@@ -37,6 +37,14 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.4.0] - 2026-11-14
+#### Added
+- Help Centre workbench (`prototypes/help-centre-app/index.html`, [live page](https://claude.ai/artifact/RnJWcs9cTRKsJ6SLPdH5sp)): Student, Faculty and Maintenance portals side by side with no sign-in, all live.
+- "Decide the interaction" panel with 6 decisions × 3 working alternatives (approval method, approval routing, student journey style, vendor progress input, who closes a fixed ticket, notification style). Choices save to the page's database (`decisions/current`), so Claude can read them back.
+- Light / Dark / System theme switch (defaults to Light).
+#### Fixed
+- A pop-up message clearing itself re-rendered every pane and could swallow a click in progress; it now removes only the message.
+
 ### [0.3.0] - 2026-11-14
 #### Added
 - Campus Help Centre prototype: Student, Faculty and Maintenance portals in one artboard (`prototypes/admin-console/project/HelpCentre.dc.html`).
