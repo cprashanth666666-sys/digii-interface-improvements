@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digii Campus Help Centre — three-portal prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAFA}
+a{color:#B42318}a:hover{color:#8F1C13}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;transition:background-color .16s cubic-bezier(.2,.8,.2,1),border-color .16s,transform .16s}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #B42318;outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.row:hover{background:#F4F4F5}
+.ghost:hover{background:#F4F4F5}
+.pulse{position:absolute;inset:-3px;border-radius:50%;border:3px solid #B42318;animation:pulse 1.8s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.45}to{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #18181B; background: #FAFAFA; min-height: 100vh; font-size: 14px; line-height: 1.55">
+
+  <div style="background: #18181B; color: #FAFAFA; padding: 8px 24px">
+    <div style="max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <span style="font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #A1A1AA; margin-right: 8px">Prototype · switch portal</span>
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{tb.pressed}}" onClick="{{tb.go}}" style="{{tb.style}}">
+          <span>{{tb.label}}</span>
+          <sc-if value="{{tb.hasUnread}}" hint-placeholder-val="{{ false }}">
+            <span aria-label="{{tb.unreadLabel}}" style="min-width: 20px; height: 20px; border-radius: 10px; background: #B42318; color: #FFFFFF; font-family: 'Geist Mono', monospace; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px">{{tb.unread}}</span>
+          </sc-if>
+        </button>
+      </sc-for>
+      <button type="button" onClick="{{reset}}" style="margin-left: auto; height: 36px; border: 1px solid #3F3F46; border-radius: 8px; background: transparent; color: #E4E4E7; padding: 0 12px; font-size: 13px">Reset demo</button>
+    </div>
+  </div>
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E4E7">
+    <div style="max-width: 1320px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center">
+      <span style="color: #B42318; font-weight: 700; font-size: 22px; letter-spacing: -0.03em">Digii</span>
+      <span aria-hidden="true" style="width: 1px; height: 24px; background: #E4E4E7"></span>
+      <span style="font-weight: 600; font-size: 15px">Help Centre</span>
+      <span style="background: #F4F4F5; border: 1px solid #E4E4E7; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 500; color: #3F3F46">{{me.portal}}</span>
+      <div style="margin-left: auto; display: flex; gap: 12px; align-items: center">
+        <div style="text-align: right">
+          <div style="font-weight: 600; font-size: 14px">{{me.name}}</div>
+          <div style="font-size: 12px; color: #71717A">{{me.sub}}</div>
+        </div>
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #F4F4F5; border: 1px solid #E4E4E7; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: #3F3F46">{{me.ini}}</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1320px; margin: 0 auto; padding: 24px 24px 96px; box-sizing: border-box">
+
+    <sc-if value="{{hasShown}}" hint-placeholder-val="{{ false }}">
+      <section aria-labelledby="new-h" style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px">
+        <h2 id="new-h" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #3F3F46">New for you</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+          <sc-for list="{{shown}}" as="n" hint-placeholder-count="2">
+            <li style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-top: 1px solid #F4F4F5; padding: 4px 0">
+              <span>{{n.text}}</span>
+              <button type="button" class="ghost" onClick="{{n.open}}" style="height: 36px; border: 0; border-radius: 8px; background: transparent; color: #B42318; font-weight: 600; padding: 0 10px">View {{n.id}}</button>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px">
+      <div>
+        <h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">{{pageTitle}}</h1>
+        <p style="margin: 4px 0 0; color: #71717A; max-width: 65ch">{{pageSub}}</p>
+      </div>
+      <sc-if value="{{isStudent}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{openRaise}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px; display: flex; gap: 8px; align-items: center">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          Raise a complaint
+        </button>
+      </sc-if>
+    </div>
+
+    <div class="split">
+
+      <section aria-label="{{listLabel}}" style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px; overflow: hidden">
+        <sc-if value="{{isFaculty}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 12px 16px; background: #FAFAFA; border-bottom: 1px solid #E4E4E7; font-size: 13px; color: #3F3F46">You approve only furniture replacement, room changes and vendor quotes. Everything else goes straight to maintenance, and you are kept informed.</p>
+        </sc-if>
+        <sc-for list="{{sections}}" as="sec" hint-placeholder-count="2">
+          <div>
+            <h2 style="margin: 0; padding: 14px 16px 8px; font-size: 13px; font-weight: 600; color: #3F3F46; display: flex; gap: 8px; align-items: baseline">{{sec.title}} <span style="font-family: 'Geist Mono', monospace; font-weight: 500; color: #71717A">{{sec.count}}</span></h2>
+            <ul style="list-style: none; margin: 0; padding: 0">
+              <sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="3">
+                <li style="border-top: 1px solid #E4E4E7">
+                  <button type="button" class="row" aria-current="{{r.current}}" onClick="{{r.pick}}" style="{{r.style}}">
+                    <span style="display: flex; gap: 8px; align-items: center; width: 100%">
+                      <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #71717A">{{r.id}}</span>
+                      <sc-if value="{{r.urgent}}" hint-placeholder-val="{{ false }}">
+                        <span style="font-size: 11px; font-weight: 600; color: #B42318; border: 1px solid #F1C8C4; border-radius: 999px; padding: 0 8px">Urgent</span>
+                      </sc-if>
+                      <span style="{{r.pillStyle}}"><span aria-hidden="true" style="{{r.dotStyle}}"></span>{{r.pillLabel}}</span>
+                    </span>
+                    <span style="font-size: 15px; font-weight: 600; line-height: 1.35">{{r.title}}</span>
+                    <span style="font-size: 13px; color: #71717A">{{r.meta}}</span>
+                    <span style="display: flex; gap: 10px; align-items: center; width: 100%">
+                      <span aria-hidden="true" style="flex: 1; height: 4px; border-radius: 2px; background: #F4F4F5; overflow: hidden"><span style="{{r.barStyle}}"></span></span>
+                      <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #71717A">{{r.stepText}}</span>
+                    </span>
+                  </button>
+                </li>
+              </sc-for>
+            </ul>
+          </div>
+        </sc-for>
+        <sc-if value="{{listEmpty}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 32px 16px; color: #71717A; text-align: center">{{emptyText}}</p>
+        </sc-if>
+      </section>
+
+      <div style="min-width: 0">
+
+        <sc-if value="{{showRaise}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="raise-h" style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px; padding: 20px">
+            <h2 id="raise-h" style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Raise a complaint</h2>
+            <p style="margin: 4px 0 20px; color: #71717A">Tell us what is wrong and where. You will see every step until it is fixed.</p>
+
+            <fieldset style="border: 0; margin: 0 0 18px; padding: 0">
+              <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0">Category</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+                  <button type="button" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{catHint}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 8px 0 0; font-size: 13px; color: #71717A">{{catHintText}}</p>
+              </sc-if>
+              <sc-if value="{{catErr}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 8px 0 0; font-size: 13px; color: #B42318">Choose a category.</p>
+              </sc-if>
+            </fieldset>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 18px">
+              <div style="flex: 1 1 240px">
+                <label for="loc" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Where is it?</label>
+                <select id="loc" value="{{form.loc}}" onChange="{{setLoc}}" style="width: 100%; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 10px">
+                  <sc-for list="{{locs}}" as="l" hint-placeholder-count="6">
+                    <option value="{{l}}">{{l}}</option>
+                  </sc-for>
+                </select>
+              </div>
+              <fieldset style="flex: 1 1 240px; border: 0; margin: 0; padding: 0">
+                <legend style="font-size: 13px; font-weight: 600; margin-bottom: 6px; padding: 0">How urgent?</legend>
+                <div style="display: flex; gap: 8px">
+                  <button type="button" aria-pressed="{{normalPressed}}" onClick="{{setNormal}}" style="{{normalStyle}}">Normal</button>
+                  <button type="button" aria-pressed="{{urgentPressed}}" onClick="{{setUrgent}}" style="{{urgentStyle}}">Urgent</button>
+                </div>
+                <p style="margin: 6px 0 0; font-size: 12px; color: #71717A">Urgent means a safety risk, a water leak or no power.</p>
+              </fieldset>
+            </div>
+
+            <sc-if value="{{hasDup}}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="background: #FEF3C7; border: 1px solid #F3DC8B; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; color: #92400E">
+                <p style="margin: 0 0 8px"><strong style="font-weight: 600">Already reported.</strong> <span style="font-family: 'Geist Mono', monospace">{{dup.id}}</span> “{{dup.title}}” is open for {{dup.loc}} ({{dup.reporters}}). Following it gets you the same updates and tells the team more students are affected.</p>
+                <button type="button" onClick="{{followDup}}" style="height: 40px; border: 1px solid #92400E; border-radius: 8px; background: #FFFFFF; color: #92400E; font-weight: 600; padding: 0 14px">Follow {{dup.id}} instead</button>
+              </div>
+            </sc-if>
+
+            <div style="margin-bottom: 18px">
+              <label for="desc" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">What is wrong?</label>
+              <textarea id="desc" rows="4" value="{{form.desc}}" onChange="{{setDesc}}" aria-invalid="{{descInvalid}}" aria-describedby="desc-help" placeholder="For example: the ceiling fan makes a burning smell and stops after a minute." style="width: 100%; box-sizing: border-box; border: 1px solid #E4E4E7; border-radius: 8px; padding: 10px 12px; resize: vertical; background: #FFFFFF"></textarea>
+              <p id="desc-help" style="margin: 4px 0 0; font-size: 12px; color: #71717A">At least 10 characters. What happens, since when, and anything you have tried.</p>
+              <sc-if value="{{descErr}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 4px 0 0; font-size: 13px; color: #B42318">Describe the problem in at least 10 characters.</p>
+              </sc-if>
+            </div>
+
+            <div style="margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <sc-if value="{{noPhoto}}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="ghost" onClick="{{togglePhoto}}" style="height: 40px; border: 1px dashed #A1A1AA; border-radius: 8px; background: #FFFFFF; padding: 0 14px; display: flex; gap: 8px; align-items: center; color: #3F3F46">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg>
+                  Add a photo (optional)
+                </button>
+              </sc-if>
+              <sc-if value="{{form.photo}}" hint-placeholder-val="{{ false }}">
+                <span style="display: inline-flex; gap: 8px; align-items: center; height: 36px; border: 1px solid #E4E4E7; border-radius: 999px; padding: 0 6px 0 12px; font-size: 13px; background: #F4F4F5">
+                  <span style="font-family: 'Geist Mono', monospace">photo_1.jpg</span> (sample)
+                  <button type="button" aria-label="Remove photo" onClick="{{togglePhoto}}" style="width: 28px; height: 28px; border: 0; border-radius: 14px; background: transparent; display: flex; align-items: center; justify-content: center">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
+                </span>
+              </sc-if>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" onClick="{{submit}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 20px">Submit complaint</button>
+              <button type="button" class="ghost" onClick="{{cancelRaise}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Cancel</button>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{showDetail}}" hint-placeholder-val="{{ true }}">
+          <article aria-labelledby="det-h" style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px">
+            <div style="padding: 20px 20px 16px; border-bottom: 1px solid #E4E4E7">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px">
+                <span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #71717A">{{det.id}}</span>
+                <sc-if value="{{det.urgent}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 11px; font-weight: 600; color: #B42318; border: 1px solid #F1C8C4; border-radius: 999px; padding: 0 8px">Urgent</span>
+                </sc-if>
+                <span style="{{det.pillStyle}}"><span aria-hidden="true" style="{{det.dotStyle}}"></span>{{det.pillLabel}}</span>
+              </div>
+              <h2 id="det-h" style="margin: 0 0 14px; font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em">{{det.title}}</h2>
+              <dl style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 16px; margin: 0">
+                <sc-for list="{{det.facts}}" as="f" hint-placeholder-count="6">
+                  <div>
+                    <dt style="font-size: 12px; color: #71717A">{{f.k}}</dt>
+                    <dd style="margin: 0; font-weight: 500">{{f.v}}</dd>
+                  </div>
+                </sc-for>
+              </dl>
+              <p style="margin: 14px 0 0; max-width: 65ch; color: #3F3F46">{{det.desc}}</p>
+              <sc-if value="{{det.photo}}" hint-placeholder-val="{{ false }}">
+                <span style="display: inline-block; margin-top: 10px; font-size: 13px; border: 1px solid #E4E4E7; border-radius: 999px; padding: 4px 12px; background: #F4F4F5"><span style="font-family: 'Geist Mono', monospace">photo_1.jpg</span> attached (sample)</span>
+              </sc-if>
+            </div>
+
+            <section aria-labelledby="j-h" style="padding: 18px 20px; border-bottom: 1px solid #E4E4E7">
+              <h3 id="j-h" style="margin: 0 0 14px; font-size: 15px; font-weight: 600">Ticket journey</h3>
+              <ol style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{det.steps}}" as="st" hint-placeholder-count="5">
+                  <li style="display: flex; gap: 14px">
+                    <div style="display: flex; flex-direction: column; align-items: center; width: 22px; flex: none">
+                      <sc-if value="{{st.done}}" hint-placeholder-val="{{ true }}">
+                        <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: #1F6B3B; display: flex; align-items: center; justify-content: center; flex: none">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>
+                        </span>
+                      </sc-if>
+                      <sc-if value="{{st.current}}" hint-placeholder-val="{{ false }}">
+                        <span aria-hidden="true" style="position: relative; width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF; box-shadow: inset 0 0 0 3px #B42318; flex: none"><span class="pulse"></span></span>
+                      </sc-if>
+                      <sc-if value="{{st.upcoming}}" hint-placeholder-val="{{ false }}">
+                        <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: #F4F4F5; box-shadow: inset 0 0 0 1px #D4D4D8; flex: none"></span>
+                      </sc-if>
+                      <sc-if value="{{st.blocked}}" hint-placeholder-val="{{ false }}">
+                        <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: #52525B; display: flex; align-items: center; justify-content: center; flex: none">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                        </span>
+                      </sc-if>
+                      <sc-if value="{{st.notLast}}" hint-placeholder-val="{{ true }}">
+                        <span aria-hidden="true" style="width: 2px; flex: 1; min-height: 14px; background: #E4E4E7; margin: 4px 0"></span>
+                      </sc-if>
+                    </div>
+                    <div style="padding-bottom: 16px; min-width: 0">
+                      <div style="display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline">
+                        <span style="{{st.titleStyle}}">{{st.title}}</span>
+                        <span style="font-size: 12px; color: #71717A">{{st.state}}</span>
+                      </div>
+                      <div style="font-size: 12px; color: #71717A"><span>{{st.who}}</span><sc-if value="{{st.hasTime}}" hint-placeholder-val="{{ true }}"> · <span style="font-family: 'Geist Mono', monospace">{{st.t}}</span></sc-if></div>
+                      <sc-if value="{{st.hasText}}" hint-placeholder-val="{{ false }}">
+                        <p style="margin: 4px 0 0; max-width: 60ch; color: #3F3F46">{{st.text}}</p>
+                      </sc-if>
+                      <sc-if value="{{st.hasSign}}" hint-placeholder-val="{{ false }}">
+                        <div style="margin-top: 6px; display: inline-flex; flex-direction: column; border: 1px solid #E4E4E7; border-radius: 8px; padding: 4px 14px 6px; background: #FAFAFA">
+                          <span style="font-family: Caveat, cursive; font-size: 26px; line-height: 1.1; color: #18181B">{{st.sign}}</span>
+                          <span style="font-size: 11px; color: #71717A">Digital signature · <span style="font-family: 'Geist Mono', monospace">{{st.t}}</span></span>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </li>
+                </sc-for>
+              </ol>
+            </section>
+
+            <section aria-labelledby="act-h" style="padding: 18px 20px 22px">
+              <h3 id="act-h" style="margin: 0 0 12px; font-size: 15px; font-weight: 600">What you can do</h3>
+              <sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}">
+                <p role="alert" style="margin: 0 0 12px; color: #B42318; font-size: 13px; font-weight: 500">{{d.err}}</p>
+              </sc-if>
+
+              <sc-if value="{{a.idle}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; color: #71717A">{{a.idleText}}</p>
+              </sc-if>
+
+              <sc-if value="{{a.studentConfirm}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 16px">
+                  <div>
+                    <p style="margin: 0 0 8px">Is it working now? Rate the fix (optional).</p>
+                    <div role="group" aria-label="Rating" style="display: flex; gap: 6px; margin-bottom: 10px">
+                      <sc-for list="{{rates}}" as="rt" hint-placeholder-count="5">
+                        <button type="button" aria-label="{{rt.label}}" aria-pressed="{{rt.pressed}}" onClick="{{rt.pick}}" style="{{rt.style}}">{{rt.n}}</button>
+                      </sc-for>
+                    </div>
+                    <button type="button" onClick="{{confirmFix}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Yes, it is fixed</button>
+                  </div>
+                  <div style="border-top: 1px solid #E4E4E7; padding-top: 14px">
+                    <label for="reopen" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Still not fixed? Tell the team what is wrong</label>
+                    <textarea id="reopen" rows="2" value="{{d.reopen}}" onChange="{{setReopen}}" style="width: 100%; box-sizing: border-box; border: 1px solid #E4E4E7; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px"></textarea>
+                    <button type="button" class="ghost" onClick="{{reopen}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Reopen ticket</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.studentReply}}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <p style="margin: 0 0 8px; background: #FEF3C7; color: #92400E; border-radius: 8px; padding: 10px 12px"><strong style="font-weight: 600">Dr. Meera Iyer asks:</strong> {{det.ask}}</p>
+                  <label for="reply" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Your answer</label>
+                  <textarea id="reply" rows="3" value="{{d.reply}}" onChange="{{setReply}}" style="width: 100%; box-sizing: border-box; border: 1px solid #E4E4E7; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px"></textarea>
+                  <button type="button" onClick="{{sendReply}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Send details</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.facApprove}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 18px">
+                  <div style="border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                    <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Approve with your signature</h4>
+                    <label for="sign" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Type your full name to sign</label>
+                    <input id="sign" type="text" value="{{d.signName}}" onChange="{{setSign}}" autocomplete="off" style="width: 100%; max-width: 360px; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 8px">
+                    <sc-if value="{{hasSignPreview}}" hint-placeholder-val="{{ false }}">
+                      <div aria-hidden="true" style="font-family: Caveat, cursive; font-size: 28px; line-height: 1.1; margin-bottom: 8px">{{d.signName}}</div>
+                    </sc-if>
+                    <label for="signok" style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; cursor: pointer">
+                      <input id="signok" type="checkbox" checked="{{d.signOk}}" onChange="{{setSignOk}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex: none">
+                      <span>{{a.approveText}}</span>
+                    </label>
+                    <button type="button" onClick="{{approve}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Approve and sign</button>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                    <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                      <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Decline</h4>
+                      <label for="reason" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Reason the student will see</label>
+                      <select id="reason" value="{{d.reason}}" onChange="{{setReason}}" style="width: 100%; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 10px; margin-bottom: 10px">
+                        <option value="Not a maintenance issue">Not a maintenance issue</option>
+                        <option value="Duplicate of another ticket">Duplicate of another ticket</option>
+                        <option value="Cost not justified — a cheaper fix is possible">Cost not justified — a cheaper fix is possible</option>
+                        <option value="Outside campus responsibility">Outside campus responsibility</option>
+                      </select>
+                      <button type="button" class="ghost" onClick="{{decline}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Decline</button>
+                    </div>
+                    <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                      <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Ask for details</h4>
+                      <label for="ask" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Question for the student</label>
+                      <textarea id="ask" rows="2" value="{{d.ask}}" onChange="{{setAsk}}" style="width: 100%; box-sizing: border-box; border: 1px solid #E4E4E7; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px"></textarea>
+                      <button type="button" class="ghost" onClick="{{askInfo}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Send question</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.mAssigned}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                  <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                    <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Accept the job</h4>
+                    <label for="eta" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">When will it be fixed?</label>
+                    <select id="eta" value="{{d.eta}}" onChange="{{setEta}}" style="width: 100%; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 10px; margin-bottom: 10px">
+                      <option value="Today by 6 pm">Today by 6 pm</option>
+                      <option value="Tomorrow">Tomorrow</option>
+                      <option value="Within 3 days">Within 3 days</option>
+                    </select>
+                    <button type="button" onClick="{{accept}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Accept job</button>
+                  </div>
+                  <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                    <h4 style="margin: 0 0 4px; font-size: 14px; font-weight: 600">Needs a purchase?</h4>
+                    <p style="margin: 0 0 10px; font-size: 13px; color: #71717A">A quote goes to the faculty approver before work starts.</p>
+                    <label for="quote" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Amount (₹)</label>
+                    <input id="quote" type="number" inputmode="numeric" min="1" value="{{d.quote}}" onChange="{{setQuote}}" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 8px; font-family: 'Geist Mono', monospace">
+                    <label for="quoteNote" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">What is needed</label>
+                    <input id="quoteNote" type="text" value="{{d.quoteNote}}" onChange="{{setQuoteNote}}" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 10px">
+                    <button type="button" class="ghost" onClick="{{sendQuote}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Send quote for approval</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.mAccepted}}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <p style="margin: 0 0 10px; color: #3F3F46">You promised: <strong style="font-weight: 600">{{det.eta}}</strong>. Start when you are on site, so the student sees it.</p>
+                  <button type="button" onClick="{{start}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Start work</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.mProgress}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 16px">
+                  <div style="border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                    <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Post a progress update</h4>
+                    <div role="group" aria-label="Quick update" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px">
+                      <sc-for list="{{chips}}" as="ch" hint-placeholder-count="4">
+                        <button type="button" aria-pressed="{{ch.pressed}}" onClick="{{ch.pick}}" style="{{ch.style}}">{{ch.label}}</button>
+                      </sc-for>
+                    </div>
+                    <label for="upd" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Note for the student (optional)</label>
+                    <input id="upd" type="text" value="{{d.upd}}" onChange="{{setUpd}}" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 10px">
+                    <button type="button" onClick="{{postUpdate}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Post update</button>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                    <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                      <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Mark as fixed</h4>
+                      <label for="fix" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">What did you do?</label>
+                      <input id="fix" type="text" value="{{d.fix}}" onChange="{{setFix}}" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 10px">
+                      <button type="button" class="ghost" onClick="{{markFixed}}" style="height: 44px; border: 1px solid #1F6B3B; border-radius: 8px; background: #FFFFFF; color: #1F6B3B; padding: 0 16px; font-weight: 600">Mark as fixed</button>
+                    </div>
+                    <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                      <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Put on hold</h4>
+                      <label for="hold" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Reason</label>
+                      <select id="hold" value="{{d.hold}}" onChange="{{setHold}}" style="width: 100%; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 10px; margin-bottom: 10px">
+                        <option value="Waiting for parts">Waiting for parts</option>
+                        <option value="Room locked — need access">Room locked — need access</option>
+                        <option value="Needs another trade">Needs another trade</option>
+                      </select>
+                      <button type="button" class="ghost" onClick="{{putHold}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Put on hold</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.mHold}}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <p style="margin: 0 0 10px; color: #3F3F46">On hold: {{det.hold}}.</p>
+                  <button type="button" onClick="{{resume}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Resume work</button>
+                </div>
+              </sc-if>
+            </section>
+          </article>
+        </sc-if>
+
+        <sc-if value="{{noDetail}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border: 1px dashed #D4D4D8; border-radius: 12px; padding: 40px 24px; text-align: center; color: #71717A">Select a ticket to see its journey.</div>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); box-sizing: border-box; z-index: 30; background: #18181B; color: #FAFAFA; border-radius: 10px; padding: 10px 10px 10px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px rgba(24,24,27,.18)">
+      <span>{{toast}}</span>
+      <button type="button" onClick="{{dismissToast}}" style="height: 36px; border: 1px solid #3F3F46; border-radius: 8px; background: transparent; color: #FAFAFA; padding: 0 12px">Dismiss</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+var TEAM = 'Kaveri Facility Services';
+var PEOPLE = {
+  student: { name: 'Ananya Rao', sub: 'B.Com, Year 2 · Hostel B, Room 214', ini: 'AR', portal: 'Student portal' },
+  faculty: { name: 'Dr. Meera Iyer', sub: 'Facilities approver · Warden, Hostel B', ini: 'MI', portal: 'Faculty portal' },
+  maint: { name: 'Ravi Kumar', sub: TEAM + ' · Electrical and general', ini: 'RK', portal: 'Maintenance portal' }
+};
+var CATS = [
+  { k: 'electrical', label: 'Electrical' }, { k: 'plumbing', label: 'Plumbing' },
+  { k: 'furniture', label: 'Furniture', approval: true }, { k: 'wifi', label: 'Wi-Fi & IT' },
+  { k: 'cleaning', label: 'Cleanliness' }, { k: 'av', label: 'Classroom AV' },
+  { k: 'room', label: 'Room change', approval: true }, { k: 'other', label: 'Other' }
+];
+var LOCS = ['Hostel B · Room 214', 'Hostel B · 2nd floor washroom', 'Library · Reading room', 'Lecture hall LH-3', 'Canteen', 'Sports complex'];
+var STATUS = {
+  awaiting_approval: ['Needs approval', 'amber'], needs_info: ['Details requested', 'amber'],
+  assigned: ['Assigned', 'blue'], accepted: ['Accepted', 'blue'], in_progress: ['In progress', 'blue'],
+  on_hold: ['On hold', 'clay'], resolved: ['Fixed', 'sage'], closed: ['Closed', 'gray'], rejected: ['Declined', 'gray']
+};
+var TINT = { amber: ['#FEF3C7', '#92400E'], blue: ['#E3EDF9', '#1D4E89'], sage: ['#E3F1E6', '#1F6B3B'], clay: ['#FBEBDD', '#8A4B0F'], gray: ['#F1F1F2', '#52525B'] };
+var KIND = {
+  raised: 'Complaint raised', routed: 'Routed', approved: 'Approved and signed', declined: 'Declined',
+  info_req: 'Details requested', info_added: 'Details added', accepted: 'Job accepted', quote: 'Quote sent for approval',
+  started: 'Work started', update: 'Progress update', hold: 'Put on hold', resumed: 'Work resumed',
+  resolved: 'Marked as fixed', confirmed: 'Fix confirmed', reopened: 'Reopened: still not fixed', followed: 'Another student reported this'
+};
+var CHIPS = ['Inspected', 'Parts arranged', 'Work in progress', 'Testing'];
+
+function ev(kind, who, t, text, extra) {
+  var e = { kind: kind, who: who, t: t, text: text || '' };
+  if (extra) { for (var k in extra) { e[k] = extra[k]; } }
+  return e;
+}
+function routedText(needs, catLabel) {
+  return needs ? catLabel + ' needs faculty approval. Sent to Dr. Meera Iyer.' : 'Sent straight to ' + TEAM + '. Dr. Meera Iyer informed.';
+}
+function seed() {
+  return [
+    { id: 'HC-1045', title: 'Projector flickering in LH-3', desc: 'The projector flickers every few seconds during lectures and switches off after about 20 minutes.', cat: 'av', loc: 'Lecture hall LH-3', urgent: false, photo: false, raisedBy: 'fatima', raisedByName: 'Fatima Khan', reporters: ['fatima'], status: 'awaiting_approval', needsApproval: true, quote: 4500, eta: '', hold: '', ask: '', rating: 0,
+      events: [ev('raised', 'Fatima Khan', '12 Nov, 11:00', 'The projector flickers every few seconds during lectures.'), ev('routed', 'Digii routing', '12 Nov, 11:00', routedText(false)), ev('accepted', TEAM, '12 Nov, 14:00', 'Accepted · inspecting'), ev('quote', 'Ravi Kumar', '13 Nov, 10:15', 'Quote ₹4,500: replacement lamp needed. Needs faculty approval.')] },
+    { id: 'HC-1044', title: 'Tap leaking continuously', desc: 'The second tap from the door leaks non-stop and the floor stays wet.', cat: 'plumbing', loc: 'Hostel B · 2nd floor washroom', urgent: true, photo: true, raisedBy: 'karthik', raisedByName: 'Karthik S', reporters: ['karthik'], status: 'assigned', needsApproval: false, quote: null, eta: '', hold: '', ask: '', rating: 0,
+      events: [ev('raised', 'Karthik S', '14 Nov, 07:30', 'The second tap from the door leaks non-stop.'), ev('routed', 'Digii routing', '14 Nov, 07:30', routedText(false))] },
+    { id: 'HC-1043', title: 'Study chair broken: backrest snapped', desc: 'The backrest of my study chair snapped at the joint. It cannot be used safely.', cat: 'furniture', loc: 'Hostel B · Room 214', urgent: false, photo: true, raisedBy: 'ananya', raisedByName: 'Ananya Rao', reporters: ['ananya'], status: 'awaiting_approval', needsApproval: true, quote: null, eta: '', hold: '', ask: '', rating: 0,
+      events: [ev('raised', 'Ananya Rao', '14 Nov, 08:12', 'The backrest snapped at the joint.'), ev('routed', 'Digii routing', '14 Nov, 08:12', routedText(true, 'Furniture replacement'))] },
+    { id: 'HC-1041', title: 'Ceiling fan not working', desc: 'The ceiling fan hums but does not spin. It started last night.', cat: 'electrical', loc: 'Hostel B · Room 214', urgent: false, photo: false, raisedBy: 'ananya', raisedByName: 'Ananya Rao', reporters: ['ananya'], status: 'in_progress', needsApproval: false, quote: null, eta: 'Today by 6 pm', hold: '', ask: '', rating: 0,
+      events: [ev('raised', 'Ananya Rao', '13 Nov, 21:14', 'The fan hums but does not spin.'), ev('routed', 'Digii routing', '13 Nov, 21:14', routedText(false)), ev('accepted', 'Ravi Kumar', '14 Nov, 08:50', 'Accepted · ETA Today by 6 pm'), ev('started', 'Ravi Kumar', '14 Nov, 10:05', ''), ev('update', 'Ravi Kumar', '14 Nov, 10:40', 'Inspected: the capacitor is burnt out. Replacing it now.')] },
+    { id: 'HC-1038', title: 'Wi-Fi keeps dropping in the reading room', desc: 'Wi-Fi disconnects every few minutes near the window bay of the reading room.', cat: 'wifi', loc: 'Library · Reading room', urgent: false, photo: false, raisedBy: 'ananya', raisedByName: 'Ananya Rao', reporters: ['ananya'], status: 'resolved', needsApproval: false, quote: null, eta: 'Tomorrow', hold: '', ask: '', rating: 0,
+      events: [ev('raised', 'Ananya Rao', '10 Nov, 18:20', 'Disconnects every few minutes near the window bay.'), ev('routed', 'Digii routing', '10 Nov, 18:20', routedText(false)), ev('accepted', 'Ravi Kumar', '11 Nov, 09:05', 'Accepted · ETA Tomorrow'), ev('started', 'Ravi Kumar', '11 Nov, 10:30', ''), ev('resolved', 'Ravi Kumar', '11 Nov, 15:40', 'Fixed: new access point installed near the window bay and tested for 30 minutes.')] }
+  ];
+}
+function blankForm() { return { cat: '', loc: LOCS[0], urgent: false, photo: false, desc: '', tried: false }; }
+function blankDrafts() { return { signName: '', signOk: false, reason: 'Not a maintenance issue', ask: '', reply: '', eta: 'Today by 6 pm', quote: '', quoteNote: '', chip: '', upd: '', hold: 'Waiting for parts', fix: '', reopen: '', rating: 0, err: '' }; }
+function initialState() {
+  return {
+    role: 'student', tickets: seed(), nextId: 1046,
+    sel: { student: 'HC-1041', faculty: 'HC-1043', maint: 'HC-1044' },
+    sview: 'ticket', form: blankForm(), d: blankDrafts(), toast: null,
+    unread: { student: 0, faculty: 2, maint: 1 },
+    news: { student: [], faculty: [{ text: 'New approval request HC-1043: study chair broken', id: 'HC-1043' }, { text: 'Quote ₹4,500 for HC-1045 needs your approval', id: 'HC-1045' }], maint: [{ text: 'New urgent job HC-1044: tap leaking continuously', id: 'HC-1044' }] },
+    shown: [{ text: 'HC-1038 was marked fixed. Please confirm it works.', id: 'HC-1038' }]
+  };
+}
+function now() {
+  var d = new Date();
+  var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+  var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+  return d.getDate() + ' ' + m + ', ' + hh + ':' + mm;
+}
+function rupees(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+function catLabel(k) { for (var i = 0; i < CATS.length; i++) { if (CATS[i].k === k) return CATS[i].label; } return k; }
+function hasKind(tk, k) { return tk.events.some(function (e) { return e.kind === k; }); }
+function isOpen(tk) { return tk.status !== 'closed' && tk.status !== 'rejected'; }
+function pillStyle(status) {
+  var t = TINT[STATUS[status][1]];
+  return 'display: inline-flex; gap: 6px; align-items: center; height: 24px; border-radius: 999px; padding: 0 10px; font-size: 12px; font-weight: 600; background: ' + t[0] + '; color: ' + t[1] + '; margin-left: auto';
+}
+function dotStyle(status) { return 'width: 6px; height: 6px; border-radius: 3px; background: ' + TINT[STATUS[status][1]][1]; }
+
+function currentStep(tk, role) {
+  var mine = role === 'student' && tk.raisedBy === 'ananya';
+  switch (tk.status) {
+    case 'awaiting_approval': return { title: 'Faculty approval', who: role === 'faculty' ? 'Waiting on you' : 'Waiting on Dr. Meera Iyer' };
+    case 'needs_info': return { title: 'Details from the student', who: mine ? 'Waiting on you' : 'Waiting on ' + tk.raisedByName };
+    case 'assigned': return { title: 'Team accepts the job', who: role === 'maint' ? 'Waiting on you' : 'Waiting on ' + TEAM };
+    case 'accepted': return { title: 'Work starts', who: (role === 'maint' ? 'You' : 'Ravi Kumar') + ' · ETA ' + (tk.eta || 'to be set') };
+    case 'in_progress': return { title: 'Fix completed', who: (role === 'maint' ? 'You are' : 'Ravi Kumar is') + ' working on it' + (tk.eta ? ' · ETA ' + tk.eta : '') };
+    case 'on_hold': return { title: 'Work resumes', who: 'On hold: ' + tk.hold };
+    case 'resolved': return { title: 'Fix confirmed', who: mine ? 'Waiting on you' : 'Waiting on ' + tk.raisedByName };
+    default: return null;
+  }
+}
+function upcomingSteps(tk) {
+  var tail = hasKind(tk, 'accepted') ? ['Work starts', 'Fix completed', 'Fix confirmed'] : ['Team accepts the job', 'Work starts', 'Fix completed', 'Fix confirmed'];
+  switch (tk.status) {
+    case 'awaiting_approval': return tail;
+    case 'needs_info': return ['Faculty approval'].concat(tail);
+    case 'assigned': return ['Work starts', 'Fix completed', 'Fix confirmed'];
+    case 'accepted': return ['Fix completed', 'Fix confirmed'];
+    case 'in_progress': return ['Fix confirmed'];
+    case 'on_hold': return ['Fix completed', 'Fix confirmed'];
+    default: return [];
+  }
+}
+function journey(tk, role) {
+  var out = tk.events.map(function (e) {
+    var blocked = e.kind === 'declined';
+    return { title: KIND[e.kind], state: blocked ? 'Stopped' : '', who: e.who, t: e.t, hasTime: true, text: e.text, hasText: !!e.text, sign: e.sign || '', hasSign: !!e.sign, done: !blocked, blocked: blocked, current: false, upcoming: false };
+  });
+  var cur = currentStep(tk, role);
+  if (cur) { out.push({ title: cur.title, state: 'Current step', who: cur.who, t: '', hasTime: false, text: '', hasText: false, sign: '', hasSign: false, done: false, blocked: false, current: true, upcoming: false }); }
+  upcomingSteps(tk).forEach(function (title) { out.push({ title: title, state: 'Upcoming', who: '', t: '', hasTime: false, text: '', hasText: false, sign: '', hasSign: false, done: false, blocked: false, current: false, upcoming: true }); });
+  out.forEach(function (s, i) {
+    s.notLast = i < out.length - 1;
+    s.titleStyle = 'font-weight: 600; color: ' + (s.upcoming ? '#71717A' : '#18181B');
+  });
+  return out;
+}
+function progress(tk) {
+  var done = tk.events.length;
+  var total = done + (currentStep(tk, 'student') ? 1 : 0) + upcomingSteps(tk).length;
+  return { done: done, total: total, pct: Math.round(100 * done / total) };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = initialState();
+  }
+
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var role = s.role;
+    var me = PEOPLE[role];
+    var d = s.d;
+
+    function byId(id) { for (var i = 0; i < s.tickets.length; i++) { if (s.tickets[i].id === id) return s.tickets[i]; } return null; }
+    function toastLater(msg) { setTimeout(function () { if (self.state.toast === msg) self.setState({ toast: null }); }, 4500); }
+    function notify(unread, news, notes, id) {
+      (notes || []).forEach(function (n) {
+        if (n[0] === role) return;
+        unread[n[0]] = unread[n[0]] + 1;
+        news[n[0]] = [{ text: n[1], id: id }].concat(news[n[0]]).slice(0, 6);
+      });
+    }
+    function cloneNews() { return { student: s.news.student.slice(), faculty: s.news.faculty.slice(), maint: s.news.maint.slice() }; }
+    function commit(id, fn, notes, msg, extra) {
+      var tickets = s.tickets.map(function (t) {
+        if (t.id !== id) return t;
+        var c = JSON.parse(JSON.stringify(t));
+        fn(c);
+        return c;
+      });
+      var unread = Object.assign({}, s.unread), news = cloneNews();
+      notify(unread, news, notes, id);
+      self.setState(Object.assign({ tickets: tickets, unread: unread, news: news, toast: msg, d: blankDrafts() }, extra || {}));
+      toastLater(msg);
+    }
+    function fail(msg) { self.setState({ d: Object.assign({}, d, { err: msg }) }); }
+    function setD(key) {
+      return function (e) {
+        var v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+        var patch = {}; patch[key] = v; patch.err = '';
+        self.setState({ d: Object.assign({}, self.state.d, patch) });
+      };
+    }
+    function setF(patch) { self.setState({ form: Object.assign({}, self.state.form, patch) }); }
+    function select(id) {
+      var sel = Object.assign({}, s.sel); sel[role] = id;
+      self.setState({ sel: sel, sview: 'ticket', d: blankDrafts() });
+    }
+
+    // ---- role lists ----
+    var mineFilter = function (t) { return t.raisedBy === 'ananya' || t.reporters.indexOf('ananya') !== -1; };
+    var defs;
+    if (role === 'student') {
+      var mine = s.tickets.filter(mineFilter);
+      defs = [
+        ['Needs your action', mine.filter(function (t) { return t.raisedBy === 'ananya' && (t.status === 'resolved' || t.status === 'needs_info'); })],
+        ['Open', mine.filter(function (t) { return isOpen(t) && !(t.raisedBy === 'ananya' && (t.status === 'resolved' || t.status === 'needs_info')); })],
+        ['Closed', mine.filter(function (t) { return !isOpen(t); })]
+      ];
+    } else if (role === 'faculty') {
+      defs = [
+        ['Needs your approval', s.tickets.filter(function (t) { return t.status === 'awaiting_approval'; })],
+        ['Waiting on the student', s.tickets.filter(function (t) { return t.status === 'needs_info'; })],
+        ['Informed: no action needed', s.tickets.filter(function (t) { return t.status !== 'awaiting_approval' && t.status !== 'needs_info'; })]
+      ];
+    } else {
+      var vend = s.tickets.filter(function (t) { return t.status !== 'rejected' && (t.status !== 'awaiting_approval' && t.status !== 'needs_info' || hasKind(t, 'accepted') || t.quote); });
+      defs = [
+        ['New jobs', vend.filter(function (t) { return t.status === 'assigned'; })],
+        ['In progress', vend.filter(function (t) { return t.status === 'accepted' || t.status === 'in_progress'; })],
+        ['On hold', vend.filter(function (t) { return t.status === 'on_hold'; })],
+        ['Waiting for approval', vend.filter(function (t) { return t.status === 'awaiting_approval' || t.status === 'needs_info'; })],
+        ['Fixed', vend.filter(function (t) { return t.status === 'resolved' || t.status === 'closed'; })]
+      ];
+    }
+    var all = [];
+    defs.forEach(function (x) { all = all.concat(x[1]); });
+    var selId = s.sel[role];
+    var selTk = null;
+    all.forEach(function (t) { if (t.id === selId) selTk = t; });
+    if (!selTk && all.length) selTk = all[0];
+
+    var sections = defs.filter(function (x) { return x[1].length > 0; }).map(function (x) {
+      return {
+        title: x[0], count: String(x[1].length),
+        rows: x[1].map(function (t) {
+          var on = selTk && t.id === selTk.id && s.sview === 'ticket';
+          var p = progress(t);
+          var last = t.events[t.events.length - 1];
+          return {
+            id: t.id, title: t.title, urgent: t.urgent && isOpen(t),
+            meta: t.loc + ' · updated ' + last.t + (t.reporters.length > 1 ? ' · ' + t.reporters.length + ' students' : ''),
+            pillLabel: STATUS[t.status][0], pillStyle: pillStyle(t.status), dotStyle: dotStyle(t.status),
+            barStyle: 'display: block; height: 100%; width: ' + p.pct + '%; background: ' + (t.status === 'closed' || t.status === 'resolved' ? '#1F6B3B' : '#3F3F46'),
+            stepText: t.status === 'rejected' ? 'Stopped' : p.done + ' of ' + p.total,
+            current: on ? 'true' : 'false',
+            style: 'display: flex; flex-direction: column; gap: 4px; align-items: flex-start; width: 100%; text-align: left; border: 0; padding: 14px 16px; ' + (on ? 'background: #F4F4F5; box-shadow: inset 3px 0 0 #B42318' : 'background: #FFFFFF'),
+            pick: function () { select(t.id); }
+          };
+        })
+      };
+    });
+
+    // ---- detail ----
+    var det = null, a = { idle: false, idleText: '', studentConfirm: false, studentReply: false, facApprove: false, mAssigned: false, mAccepted: false, mProgress: false, mHold: false, approveText: '' };
+    if (selTk) {
+      var t = selTk;
+      var facts = [
+        { k: 'Category', v: catLabel(t.cat) }, { k: 'Location', v: t.loc },
+        { k: 'Reported by', v: t.raisedByName + (t.reporters.length > 1 ? ' + ' + (t.reporters.length - 1) + ' more' : '') },
+        { k: 'Raised', v: t.events[0].t },
+        { k: 'Maintenance', v: TEAM }
+      ];
+      if (t.eta) facts.push({ k: 'Promised by', v: t.eta });
+      if (t.quote) facts.push({ k: 'Quote', v: rupees(t.quote) });
+      det = { id: t.id, title: t.title, urgent: t.urgent && isOpen(t), pillLabel: STATUS[t.status][0], pillStyle: pillStyle(t.status).replace('; margin-left: auto', ''), dotStyle: dotStyle(t.status), facts: facts, desc: t.desc, photo: !!t.photo, steps: journey(t, role), ask: t.ask, eta: t.eta, hold: t.hold };
+      var mineT = t.raisedBy === 'ananya';
+      if (role === 'student') {
+        if (mineT && t.status === 'resolved') a.studentConfirm = true;
+        else if (mineT && t.status === 'needs_info') a.studentReply = true;
+        else { a.idle = true; a.idleText = t.status === 'closed' ? 'Closed. Thanks for confirming.' : t.status === 'rejected' ? 'This complaint was declined. The reason is in the journey above. You can raise a new complaint if the problem continues.' : !mineT ? 'You are following this complaint. ' + t.raisedByName + ' will confirm the fix; you get every update.' : 'Nothing needed from you right now. You will be notified at each step.'; }
+      } else if (role === 'faculty') {
+        if (t.status === 'awaiting_approval') { a.facApprove = true; a.approveText = t.quote ? 'I approve this work and the expense of ' + rupees(t.quote) + '.' : 'I approve this ' + catLabel(t.cat).toLowerCase() + ' request.'; }
+        else { a.idle = true; a.idleText = t.status === 'needs_info' ? 'Waiting for ' + t.raisedByName + ' to answer your question.' : 'No action needed. You are kept informed of every step.'; }
+      } else {
+        if (t.status === 'assigned') a.mAssigned = true;
+        else if (t.status === 'accepted') a.mAccepted = true;
+        else if (t.status === 'in_progress') a.mProgress = true;
+        else if (t.status === 'on_hold') a.mHold = true;
+        else { a.idle = true; a.idleText = t.status === 'awaiting_approval' ? 'Waiting for Dr. Meera Iyer to approve. You will be notified.' : t.status === 'needs_info' ? 'The approver asked the student for details. Waiting.' : t.status === 'resolved' ? 'Waiting for the student to confirm the fix.' : 'Closed' + (t.rating ? '. Student rated the fix ' + t.rating + ' out of 5.' : '.'); }
+      }
+    }
+
+    // ---- actions on the selected ticket ----
+    var id = selTk ? selTk.id : null;
+    var title = selTk ? selTk.title : '';
+    var actions = {
+      approve: function () {
+        if (!d.signName.trim() || !d.signOk) { fail('Type your full name and tick the confirmation to sign.'); return; }
+        var acc = hasKind(selTk, 'accepted');
+        commit(id, function (c) {
+          c.status = acc ? 'accepted' : 'assigned';
+          c.events.push(ev('approved', PEOPLE.faculty.name, now(), (c.quote ? 'Expense of ' + rupees(c.quote) + ' approved. ' : '') + 'Signed digitally.', { sign: d.signName.trim() }));
+        }, [['student', id + ' was approved by Dr. Meera Iyer'], ['maint', id + ' approved: ready to ' + (acc ? 'start' : 'accept')]], 'Approved and signed. The student and maintenance are notified.');
+      },
+      decline: function () {
+        commit(id, function (c) { c.status = 'rejected'; c.events.push(ev('declined', PEOPLE.faculty.name, now(), 'Reason: ' + d.reason + '.')); }, [['student', id + ' was declined: ' + d.reason]], 'Declined. The student can see the reason.');
+      },
+      askInfo: function () {
+        if (!d.ask.trim()) { fail('Write the question for the student.'); return; }
+        commit(id, function (c) { c.status = 'needs_info'; c.ask = d.ask.trim(); c.events.push(ev('info_req', PEOPLE.faculty.name, now(), d.ask.trim())); }, [['student', 'Dr. Meera Iyer asked for details on ' + id]], 'Question sent to the student.');
+      },
+      sendReply: function () {
+        if (!d.reply.trim()) { fail('Write your answer first.'); return; }
+        commit(id, function (c) { c.status = 'awaiting_approval'; c.events.push(ev('info_added', PEOPLE.student.name, now(), d.reply.trim())); }, [['faculty', 'Ananya Rao answered your question on ' + id]], 'Details sent. Back with the approver.');
+      },
+      accept: function () {
+        commit(id, function (c) { c.status = 'accepted'; c.eta = d.eta; c.events.push(ev('accepted', PEOPLE.maint.name, now(), 'Accepted · ETA ' + d.eta)); }, [['student', id + ' accepted by maintenance · ETA ' + d.eta]], 'Job accepted. The student can see your ETA.');
+      },
+      sendQuote: function () {
+        var amt = parseInt(d.quote, 10);
+        if (!(amt > 0)) { fail('Enter the quote amount in rupees.'); return; }
+        var note = d.quoteNote.trim();
+        commit(id, function (c) { c.status = 'awaiting_approval'; c.needsApproval = true; c.quote = amt; c.events.push(ev('quote', PEOPLE.maint.name, now(), 'Quote ' + rupees(amt) + (note ? ': ' + note : '') + '. Needs faculty approval.')); }, [['faculty', 'Quote ' + rupees(amt) + ' for ' + id + ' needs your approval'], ['student', id + ': a quote was sent for approval']], 'Quote sent to Dr. Meera Iyer for approval.');
+      },
+      start: function () {
+        commit(id, function (c) { c.status = 'in_progress'; c.events.push(ev('started', PEOPLE.maint.name, now(), '')); }, [['student', 'Work started on ' + id]], 'Work started. The student can see it.');
+      },
+      postUpdate: function () {
+        var note = d.upd.trim();
+        if (!d.chip && !note) { fail('Pick a quick update or write a note.'); return; }
+        var text = (d.chip || 'Update') + (note ? ': ' + note : '');
+        commit(id, function (c) { c.events.push(ev('update', PEOPLE.maint.name, now(), text)); }, [['student', id + ' update: ' + text]], 'Update posted to the student.');
+      },
+      putHold: function () {
+        commit(id, function (c) { c.status = 'on_hold'; c.hold = d.hold; c.events.push(ev('hold', PEOPLE.maint.name, now(), 'On hold: ' + d.hold)); }, [['student', id + ' is on hold: ' + d.hold], ['faculty', id + ' is on hold: ' + d.hold]], 'Put on hold. The student sees the reason.');
+      },
+      resume: function () {
+        commit(id, function (c) { c.status = 'in_progress'; c.hold = ''; c.events.push(ev('resumed', PEOPLE.maint.name, now(), '')); }, [['student', 'Work resumed on ' + id]], 'Work resumed.');
+      },
+      markFixed: function () {
+        if (!d.fix.trim()) { fail('Say what you did, so the student knows what changed.'); return; }
+        commit(id, function (c) { c.status = 'resolved'; c.events.push(ev('resolved', PEOPLE.maint.name, now(), 'Fixed: ' + d.fix.trim())); }, [['student', id + ' was marked fixed. Please confirm.'], ['faculty', id + ' was marked fixed']], 'Marked fixed. Waiting for the student to confirm.');
+      },
+      confirmFix: function () {
+        commit(id, function (c) { c.status = 'closed'; c.rating = d.rating; c.events.push(ev('confirmed', PEOPLE.student.name, now(), d.rating ? 'Rated the fix ' + d.rating + ' out of 5.' : '')); }, [['maint', 'Ananya Rao confirmed the fix on ' + id], ['faculty', id + ' closed: fix confirmed']], 'Thanks. The ticket is closed.');
+      },
+      reopen: function () {
+        if (!d.reopen.trim()) { fail('Tell the team what is still wrong.'); return; }
+        commit(id, function (c) { c.status = 'in_progress'; c.events.push(ev('reopened', PEOPLE.student.name, now(), d.reopen.trim())); }, [['maint', id + ' was reopened: ' + d.reopen.trim()], ['faculty', id + ' was reopened by the student']], 'Reopened. Maintenance has been told.');
+      }
+    };
+
+    // ---- raise form ----
+    var f = s.form;
+    var catObj = null; CATS.forEach(function (c) { if (c.k === f.cat) catObj = c; });
+    var dupTk = null;
+    if (f.cat) {
+      s.tickets.forEach(function (t) {
+        if (!dupTk && isOpen(t) && t.cat === f.cat && t.loc === f.loc && t.reporters.indexOf('ananya') === -1) dupTk = t;
+      });
+    }
+    var catErr = f.tried && !f.cat;
+    var descErr = f.tried && f.desc.trim().length < 10;
+    function chipStyle(on) {
+      return 'height: 40px; border-radius: 999px; padding: 0 14px; font-weight: 500; border: 1px solid ' + (on ? '#18181B' : '#E4E4E7') + '; background: ' + (on ? '#18181B' : '#F4F4F5') + '; color: ' + (on ? '#FFFFFF' : '#18181B');
+    }
+    function submit() {
+      if (!f.cat || f.desc.trim().length < 10) { setF({ tried: true }); return; }
+      var needs = !!catObj.approval;
+      var newId = 'HC-' + s.nextId;
+      var desc = f.desc.trim();
+      var first = desc.split(/[.!?]/)[0];
+      var ttl = first.length > 60 ? first.slice(0, 57) + '…' : first;
+      var t0 = now();
+      var tk = { id: newId, title: ttl, desc: desc, cat: f.cat, loc: f.loc, urgent: f.urgent, photo: f.photo, raisedBy: 'ananya', raisedByName: PEOPLE.student.name, reporters: ['ananya'], status: needs ? 'awaiting_approval' : 'assigned', needsApproval: needs, quote: null, eta: '', hold: '', ask: '', rating: 0,
+        events: [ev('raised', PEOPLE.student.name, t0, desc), ev('routed', 'Digii routing', t0, routedText(needs, catObj.label === 'Furniture' ? 'Furniture replacement' : catObj.label))] };
+      var unread = Object.assign({}, s.unread), news = cloneNews();
+      notify(unread, news, needs ? [['faculty', 'New approval request ' + newId + ': ' + ttl]] : [['maint', (f.urgent ? 'New urgent job ' : 'New job ') + newId + ': ' + ttl], ['faculty', 'Informed: ' + newId + ' sent to maintenance']], newId);
+      var sel = Object.assign({}, s.sel); sel.student = newId;
+      var msg = 'Complaint ' + newId + ' raised. You can follow every step here.';
+      self.setState({ tickets: [tk].concat(s.tickets), nextId: s.nextId + 1, sel: sel, sview: 'ticket', form: blankForm(), unread: unread, news: news, toast: msg, d: blankDrafts() });
+      toastLater(msg);
+    }
+    function followDup() {
+      var did = dupTk.id;
+      var sel = Object.assign({}, s.sel); sel.student = did;
+      commit(did, function (c) { c.reporters.push('ananya'); c.events.push(ev('followed', PEOPLE.student.name, now(), 'Same problem reported. ' + c.reporters.length + ' students affected.')); },
+        [['maint', 'Another student reported ' + did + ' (' + (dupTk.reporters.length + 1) + ' affected)'], ['faculty', 'Another student reported ' + did]],
+        'You are following ' + did + '. You will get the same updates.', { sel: sel, sview: 'ticket', form: blankForm() });
+    }
+
+    // ---- tabs ----
+    var tabs = [['student', 'Student · Ananya Rao'], ['faculty', 'Faculty · Dr. Meera Iyer'], ['maint', 'Maintenance · Ravi Kumar']].map(function (x) {
+      var on = role === x[0];
+      var n = s.unread[x[0]];
+      return {
+        label: x[1], pressed: on ? 'true' : 'false', unread: String(n), hasUnread: !on && n > 0, unreadLabel: n + ' new',
+        style: 'height: 36px; border-radius: 8px; padding: 0 12px; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 500; border: 1px solid ' + (on ? '#FAFAFA' : '#3F3F46') + '; background: ' + (on ? '#FAFAFA' : 'transparent') + '; color: ' + (on ? '#18181B' : '#E4E4E7'),
+        go: function () {
+          if (on) return;
+          var news = cloneNews(), unread = Object.assign({}, s.unread);
+          var shown = news[x[0]].slice(0, 4);
+          news[x[0]] = []; unread[x[0]] = 0;
+          self.setState({ role: x[0], shown: shown, news: news, unread: unread, toast: null, d: blankDrafts(), sview: 'ticket' });
+        }
+      };
+    });
+
+    var titles = { student: ['My complaints', 'Track every complaint from raised to fixed. You will always see who it is waiting on.'], faculty: ['Approvals', 'Sign off the requests that need you. Everything else is shown so you stay informed.'], maint: ['My jobs', 'Accept jobs, keep students updated and close them out. Every update appears on the student’s ticket.'] };
+    var showRaise = role === 'student' && s.sview === 'raise';
+
+    return Object.assign({
+      tabs: tabs, me: me, reset: function () { self.setState(initialState()); },
+      isStudent: role === 'student', isFaculty: role === 'faculty',
+      pageTitle: titles[role][0], pageSub: titles[role][1],
+      listLabel: titles[role][0], sections: sections, listEmpty: all.length === 0,
+      emptyText: role === 'student' ? 'No complaints yet. Use Raise a complaint when something needs fixing.' : 'Nothing here yet.',
+      shown: (s.shown || []).map(function (n) { return { text: n.text, id: n.id, open: function () { select(n.id); } }; }),
+      hasShown: (s.shown || []).length > 0,
+      showRaise: showRaise, showDetail: !showRaise && !!det, noDetail: !showRaise && !det,
+      det: det || { facts: [], steps: [] }, a: a, d: d, hasErr: !!d.err,
+      hasSignPreview: !!d.signName.trim(),
+      rates: [1, 2, 3, 4, 5].map(function (n) {
+        var on = d.rating === n;
+        return { n: String(n), label: 'Rate ' + n + ' out of 5', pressed: on ? 'true' : 'false', pick: function () { self.setState({ d: Object.assign({}, self.state.d, { rating: on ? 0 : n }) }); }, style: 'width: 44px; height: 44px; border-radius: 8px; font-family: \'Geist Mono\', monospace; font-weight: 500; border: 1px solid ' + (on ? '#18181B' : '#E4E4E7') + '; background: ' + (on ? '#18181B' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#18181B') };
+      }),
+      chips: CHIPS.map(function (c) {
+        var on = d.chip === c;
+        return { label: c, pressed: on ? 'true' : 'false', style: chipStyle(on), pick: function () { self.setState({ d: Object.assign({}, self.state.d, { chip: on ? '' : c, err: '' }) }); } };
+      }),
+      form: f, locs: LOCS,
+      cats: CATS.map(function (c) { var on = f.cat === c.k; return { label: c.label, pressed: on ? 'true' : 'false', style: chipStyle(on), pick: function () { setF({ cat: c.k }); } }; }),
+      catHint: !!(catObj && catObj.approval), catHintText: catObj && catObj.approval ? catObj.label + ' requests need faculty approval before maintenance starts. You will see when it is approved.' : '',
+      catErr: catErr, descErr: descErr, descInvalid: descErr ? 'true' : 'false',
+      normalPressed: f.urgent ? 'false' : 'true', urgentPressed: f.urgent ? 'true' : 'false',
+      normalStyle: chipStyle(!f.urgent), urgentStyle: chipStyle(f.urgent),
+      noPhoto: !f.photo,
+      hasDup: !!dupTk,
+      dup: dupTk ? { id: dupTk.id, title: dupTk.title, loc: dupTk.loc, reporters: dupTk.reporters.length + (dupTk.reporters.length === 1 ? ' student affected' : ' students affected') } : { id: '', title: '', loc: '', reporters: '' },
+      setLoc: function (e) { setF({ loc: e.target.value }); },
+      setDesc: function (e) { setF({ desc: e.target.value }); },
+      setNormal: function () { setF({ urgent: false }); },
+      setUrgent: function () { setF({ urgent: true }); },
+      togglePhoto: function () { setF({ photo: !self.state.form.photo }); },
+      submit: submit, followDup: followDup,
+      openRaise: function () { self.setState({ sview: 'raise', form: blankForm() }); },
+      cancelRaise: function () { self.setState({ sview: 'ticket', form: blankForm() }); },
+      setSign: setD('signName'), setSignOk: setD('signOk'), setReason: setD('reason'), setAsk: setD('ask'), setReply: setD('reply'),
+      setEta: setD('eta'), setQuote: setD('quote'), setQuoteNote: setD('quoteNote'), setUpd: setD('upd'), setHold: setD('hold'), setFix: setD('fix'), setReopen: setD('reopen'),
+      hasToast: !!s.toast, toast: s.toast || '', dismissToast: function () { self.setState({ toast: null }); }
+    }, actions);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+# Design System: Digii Campus Help Centre
+
+## 1. Visual Theme & Atmosphere
+This is a calm, trustworthy service desk, not a marketing site. People open it when something is broken: a dead fan before an exam, a leaking tap at night. So the interface lowers anxiety with clear status, plain words and visible next steps.
+
+- **Density 5, "Daily App Balanced":** lists use hairline dividers instead of stacked cards, so a warden or technician can scan 10 or more tickets without scrolling.
+- **Variance 4, "Offset Asymmetric":** a 5 : 7 split, with the list on the left and the ticket and its journey on the right. Collapses to one column below 768px.
+- **Motion 3, "Static Restrained":** 150–200 ms colour and transform transitions. The only perpetual loop is a soft pulse on the **current** checkpoint of a ticket journey, so the eye lands on "what happens next".
+- **Feel:** like a well-run hospital front desk. Quiet surfaces, one confident accent, and status you can read from across the room.
+
+## 2. Color Palette & Roles
+- **Canvas Mist** (#FAFAFA): page background.
+- **Pure Surface** (#FFFFFF): panels, list rows, inputs.
+- **Charcoal Ink** (#18181B): primary text, Zinc-950 depth. Never pure black.
+- **Muted Steel** (#71717A): secondary text, metadata, timestamps (4.8:1 on Pure Surface).
+- **Graphite** (#3F3F46): strong secondary text on tinted backgrounds.
+- **Whisper Border** (#E4E4E7): 1px structural lines, dividers, input borders.
+- **Fog Fill** (#F4F4F5): hover rows, inactive chips, upcoming checkpoints.
+- **Signal Red** (#B42318): **the single accent.** Primary buttons, active tab, focus ring, the Digii mark, the current-checkpoint ring. Saturation about 76%. White text on it passes 6.4:1.
+
+**Status tints** (functional, never used for buttons or decoration; always paired with a text label so colour is never the only signal):
+
+| Status | Background | Text |
+|---|---|---|
+| Waiting / needs approval | Amber Wash #FEF3C7 | Amber Ink #92400E |
+| Working / in progress | Steel-Blue Wash #E3EDF9 | Steel-Blue Ink #1D4E89 |
+| Done / approved | Sage Wash #E3F1E6 | Sage Ink #1F6B3B |
+| On hold | Clay Wash #FBEBDD | Clay Ink #8A4B0F |
+| Declined / closed | Fog Fill #F1F1F2 | Graphite #52525B |
+
+## 3. Typography Rules
+- **Display and UI:** **Geist** 500–700. Page titles 24px/1.2, tracking -0.02em. Section titles 15px/600. Hierarchy comes from weight and colour, not size jumps.
+- **Body:** Geist 400, 14px/1.55, max 65ch for descriptions and notes.
+- **Mono:** **Geist Mono** for ticket IDs (HC-1041), timestamps, amounts (₹4,500) and counts.
+- **Signature:** **Caveat** 600 at 26px, used **only** to render a typed approval signature.
+- **Banned:** Inter, system-serif stacks, Times/Georgia/Garamond, and any serif in this software UI.
+
+## 4. Component Stylings
+- **Buttons:** 44px minimum height, 8px radius, flat. Primary = Signal Red fill with white text. Secondary = Pure Surface with a Whisper Border and Charcoal Ink text. Tertiary = text-only in Signal Red. Pressed state moves down 1px. No glows, no gradients.
+- **Chips (category, quick updates):** pill radius, 40px height, Fog Fill when inactive. Selected = Charcoal Ink fill with white text and `aria-pressed="true"`.
+- **Status pill:** 24px, pill radius, a status tint plus a 6px dot in the ink colour.
+- **List rows:** Pure Surface, 1px Whisper Border divider on top, 14px 16px padding. The selected row gets a 3px Signal Red inset bar on the left edge plus a Fog Fill background (an inset bar, not a coloured card border).
+- **Panels:** 12px radius, 1px Whisper Border. No drop shadows except the toast (0 8px 24px rgba(24,24,27,.12)).
+- **Inputs:** label above (13px/600), 44px height, 8px radius, Whisper Border. Focus = 3px Signal Red outline at 2px offset. Errors below in Signal Red at 13px, with `aria-invalid`.
+- **Journey timeline:** vertical rail 2px Whisper Border.
+  - Done node: 20px Sage Ink disc with a check.
+  - Current node: 20px Pure Surface disc with a 3px Signal Red ring and a soft pulse.
+  - Upcoming node: 20px Fog Fill disc.
+  - Blocked node (declined): Graphite disc with an ×.
+  - Each node shows its title (600), actor and timestamp (Mono, Muted Steel), and an optional note.
+- **Empty states:** one sentence saying what goes here, plus the primary action.
+- **Loading:** skeleton rows at list-row height. No spinners.
+
+## 5. Layout Principles
+- Max width 1320px, centred, 24px side padding (16px on mobile).
+- App header: Pure Surface with a 1px bottom border. The Digii mark is in Signal Red and the portal name sits beside it, so each role knows which portal it's in.
+- Main area uses CSS grid: `minmax(0,5fr) minmax(0,7fr)` with a 24px gap; one column below 768px.
+- No three-equal-card rows. Summary counts sit inline in the section header ("Needs your approval · 2").
+- No overlapping elements. The toast is the one fixed layer, pinned to the bottom, never covering the primary action.
+
+## 6. Motion & Interaction
+- Transitions: background-color, border-color and transform at 160ms `cubic-bezier(.2,.8,.2,1)`. Animate only transform and opacity.
+- Current checkpoint: `@keyframes pulse` scales a ring from 1 to 1.6 while fading opacity .45 → 0 over 1.8s, infinite. Disabled under `prefers-reduced-motion`.
+- New items enter with a 120ms opacity fade. No staggered marketing reveals in a work tool.
+
+## 7. Anti-Patterns (Banned)
+- No emoji, no Inter, no pure black (#000000), no neon or outer glows, no purple-blue "AI" gradients.
+- No more than one accent. Status tints are never used as accents.
+- No three-equal-card feature rows, no centred hero sections, no filler like "Scroll to explore".
+- No placeholder names (John Doe, Acme), no invented round metrics (99.9% resolved).
+- No clichés: "Elevate", "Seamless", "Unleash", "Next-gen".
+- No colour-only meaning: every status has a text label.
+- No `div` buttons. Use real `<button>`, `<a>`, `<label>` and `<input>`.
+- No custom cursors and no spinners.

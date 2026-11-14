@@ -113,6 +113,24 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | PERF-03 | Split the V2 entry chunk; confirm Brotli/gzip | Entry < 500 KB gzipped | B | Proposed |
 | PERF-04 | One `/api/home` aggregation call; consistent `/api/v{n}` naming | Feed makes ≤ 5 API calls on load | B | Proposed |
 
+### 6.7 Campus Help Centre: complaint ticketing across Student, Faculty and Maintenance portals (P1)
+**Problem:** Students report maintenance issues (fans, taps, Wi-Fi, furniture) informally or through a one-way form. They don't know who has the complaint, whether it was approved, or when it will be fixed, so they complain again. Faculty approvals happen over chat with no record, and vendors can't report progress in one place.
+
+**Model:** Three role portals inside one institution tenant share one ticket record. Design rules: [docs/design/DESIGN.md](docs/design/DESIGN.md).
+
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| HELP-01 | Student raises a ticket: category, location, urgency, optional photo, description | Empty or short (< 10 characters) description shows inline errors and creates no ticket | C → B | Prototyped |
+| HELP-02 | Duplicate guard: same category and place already open → offer to follow it | "Follow" adds the student; the ticket shows "Reported by N students" | C → B | Prototyped |
+| HELP-03 | Rule-based routing: Furniture, Room change, or any vendor quote needs faculty approval; the rest go straight to maintenance, with faculty informed | A routing checkpoint in the journey states which path was taken | C → B | Prototyped |
+| HELP-04 | Faculty approve with a signature (typed full name + confirmation), decline with a reason, or ask for details | The signature, name and time appear in every portal's journey; decline shows the reason to the student | C → B | Prototyped |
+| HELP-05 | Maintenance accepts a job with an ETA, can send a quote (which triggers approval), starts work, posts quick progress updates with notes, puts the job on hold with a reason, resumes, and marks it fixed with a note | Each action adds a checkpoint visible to the student without reload | C → B | Prototyped |
+| HELP-06 | Student ticket journey: done checkpoints (time, actor, note), one current checkpoint naming who it's waiting on, and upcoming checkpoints | The current step is always named; a declined ticket shows as blocked | C → B | Prototyped |
+| HELP-07 | Student closes the loop: confirm the fix (optional 1–5 rating) or reopen with a note | Reopen notifies maintenance and returns the job to In progress | C → B | Prototyped |
+| HELP-08 | Student replies to a faculty request for details | The ticket returns to faculty approval with the reply in the journey | C → B | Prototyped |
+| HELP-09 | Cross-portal notifications with unread badges and a "New for you" list | Badge clears only for the portal being viewed | C → B | Prototyped |
+| HELP-10 | Accessible by design: real controls, labels, visible focus, 44px targets, status never shown by colour alone, reduced-motion respected | axe check shows no critical issues (to be run on the production build) | B | Proposed |
+
 ## 7. Release plan
 1. **Phase 1 (P0):** SEC-*, PRV-*, A11Y-*. Ship through vendor staging, then a pilot tenant.
 2. **Phase 2 (P1):** NAV-*, UI-01, UI-03. Prototype first (Lane C).
@@ -134,3 +152,4 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 |---|---|---|---|
 | 1.0 | 2026-11-14 | Prashant C (drafted with Claude) | First draft from the interface review and risk analysis |
 | 1.1 | 2026-11-14 | Prashant C (with Claude) | NAV-01–06 and A11Y-03 set to Prototyped; added prototype link and `Prototyped` status |
+| 1.2 | 2026-11-14 | Prashant C (with Claude) | Added section 6.7 Campus Help Centre (HELP-01–10) with a 3-portal prototype and DESIGN.md |
