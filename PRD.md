@@ -1,0 +1,133 @@
+# PRD — Digii Admin Interface Improvements
+
+| Field | Value |
+|---|---|
+| Product | Digii (Digiicampus) admin experience: legacy shell + V2 modules |
+| Document owner | Prashant C |
+| Status | Draft v1.0 |
+| Created | 2026-11-14 |
+| Evidence | [Interface review & risk analysis](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) |
+| Process | [Safe change process](docs/SAFE-CHANGE-PROCESS.md) |
+| Change log | [CHANGELOG.md](CHANGELOG.md) |
+
+---
+
+## 1. Problem
+Administrators work across two different products stitched together: a legacy AngularJS 1.3 shell and a newer React V2 app. Navigation is a flat wall of 76 tiles, some of which lead to "no permission" pages. Accessibility is close to zero on legacy screens. The front end also carries security and privacy risks: a session-style token readable by JavaScript, a permissive CSP, end-of-life libraries, and personal data and trackers in the browser.
+
+## 2. Goals
+1. Remove the critical and high security and privacy risks visible from the browser.
+2. Let any admin reach their module in ≤ 2 actions, with no dead-end (403) tiles.
+3. Reach WCAG 2.1 AA basics (Lighthouse accessibility ≥ 90) on the main admin screens.
+4. Give legacy and V2 one consistent look and navigation.
+
+## 3. Non-goals
+- Rebuilding business logic (fees, exams, admissions rules).
+- New modules or features beyond what's listed below.
+- Redesigning the student and faculty mobile app.
+
+## 4. Users
+| Persona | Need |
+|---|---|
+| Institution administrator | Find and run admin tasks quickly; trust that the data is correct |
+| Department/limited admin | See only what they're allowed to use |
+| Faculty | Post, mark attendance and enter marks without friction |
+| Screen-reader/keyboard user | Operate every control |
+| IT/security reviewer at the institution | Confidence that student data is protected |
+
+## 5. Baseline metrics (measured 2026-11-14)
+| Metric | Baseline | Target |
+|---|---|---|
+| Images without alt text (`/feed`) | 193 / 193 | 0 |
+| Unlabeled interactive controls (`/feed`) | 411 | 0 |
+| Unlabeled controls (Examination Planner) | 814 / 1,630 | 0 |
+| Console tiles that lead to a 403 (sample of 15) | 3 | 0 |
+| Modules opening in a new tab | 38 / 76 | 0 by default |
+| Distinct font sizes (`/feed`) | 21 | ≤ 8 |
+| AngularJS watchers (`/feed`) | ~14,700 | < 3,000 |
+| CKEditor instances on feed load | 36 | 0–1 |
+| Legacy JS on feed (minified) | ~17.5 MB | migration-tracked |
+| V2 entry chunk (raw) | ~20 MB | < 500 KB gzipped |
+| Third-party scripts with SRI | 2 / 21 | all |
+| JS-readable token cookies | 1 (`user`) | 0 |
+| Analytics products loaded | 3× GA4, Google Ads, Amplitude, CF Insights | 1, behind consent |
+
+## 6. Requirements
+
+Priority: **P0** must ship first, **P1** next, **P2** later. Lane: **A** = admin configuration, **B** = vendor code, **C** = prototype. Status: `Proposed` → `Approved` → `In progress` → `In pilot` → `Done` / `Rejected`.
+
+### 6.1 Security & privacy (P0)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| SEC-01 | Credential cookies are `HttpOnly; Secure; SameSite` | `document.cookie` shows no 3-part token | B | Proposed |
+| SEC-02 | User API returns a slim DTO with no `password`/`token`/`key` fields | Keys are absent from the `userInfo` payload | B | Proposed |
+| SEC-03 | No personal data persisted in `localStorage`; cleared on logout | After logout, no `userInfo`/`collegeConfig` keys remain | B | Proposed |
+| SEC-04 | CSP without `unsafe-eval`, nonce-based scripts, explicit host allowlist (via Report-Only first) | Enforced CSP header has no `unsafe-*` and no bare `https:` | B | Proposed |
+| SEC-05 | SRI or self-hosting for every third-party script; payment SDKs only on payment pages; remove `jsonip.com` and the `wiris.net/demo` endpoint | All script tags have `integrity`; feed loads no payment SDK | B | Proposed |
+| SEC-06 | CKEditor ≥ 4.25 LTS, jQuery ≥ 3.7, Moment updated; AngularJS debug info off | No "not secure" console error; `angular.element(document.body).scope()` returns undefined | B | Proposed |
+| SEC-07 | Single valid `X-Frame-Options: DENY` | Header has one value | B | Proposed |
+| PRV-01 | One analytics product, loaded only after consent (legacy and V2) | No analytics requests before consent | B | Proposed |
+| PRV-02 | Mask email/phone in tables by role | A limited role sees masked values | A/B | Proposed |
+
+### 6.2 Accessibility (P0)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| A11Y-01 | `<html lang>` set; alt text on images; labels on icon-only buttons | Baseline counts in section 5 reach 0 | B | Proposed |
+| A11Y-02 | Modals are proper dialogs (role, `aria-modal`, focus trap, Esc) | axe reports no dialog violations | B | Proposed |
+| A11Y-03 | Whole console tile (icon + label) is the click target | Clicking the label opens the module | B | Proposed |
+
+### 6.3 Navigation & information architecture (P1)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| NAV-01 | Console tiles built from the same privilege check as module routes | Zero tiles lead to a 403 for any test role | A (interim: Roles & Privileges) / B | Proposed |
+| NAV-02 | Pinned and Recently used rows, per-tile descriptions, unique icons | Prototype approved, then shipped | C → B | Proposed |
+| NAV-03 | Merge Attendance V1/V2; rename duplicate "Reports"; rename "Digii AI" to "AI Credits" | No "V1/V2" in tile names | B | Proposed |
+| NAV-04 | Search shows per-group match counts and highlights; `Ctrl+K` command palette | "HR Management · 2 of 7" shown for "attend" | B | Proposed |
+| NAV-05 | One no-access page with a "Request access" action | Legacy and V2 show the same page | B | Proposed |
+| NAV-06 | Modules open in the same tab, with breadcrumbs | Console → module → back stays in one tab | B | Proposed |
+
+### 6.4 Consistency & content (P1–P2)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| UI-01 | V2 header and one local-navigation pattern on every page | Visual review of 10 modules passes | B | Proposed |
+| UI-02 | Design tokens: ≤ 8 font sizes, one brand red, one icon set | Computed font sizes on `/feed` ≤ 8 | B | Proposed |
+| UI-03 | Salutation modal is skippable and prefilled, with corrected options (Mr., Ms., Mrs., Miss, Mx., Dr., Prof., …; no marital descriptions) | Modal can be closed; option list matches | A (if configurable) / B | Proposed |
+| UI-04 | One brand name, sentence-case buttons, current batch as default, formatted numbers | Copy review passes | A/B | Proposed |
+| UI-05 | Calendar month/week grid view | Grid view available | B | Proposed |
+
+### 6.5 Data presentation (P2)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| DATA-01 | One authoritative student lifecycle field drives chip, year and status | No contradictory rows in a 100-row sample | B | Proposed |
+| DATA-02 | No duplicate audit entries; timestamps in IST; user and entity filters | Same action logged once; timezone shown | B | Proposed |
+| DATA-03 | Tables: page-size choice, jump-to-page, compact density, column picker, status legend | All default columns fit at 1440px | B | Proposed |
+| DATA-04 | Helpful empty states with the main action | Dues empty state shows "Create a due" guidance | B | Proposed |
+
+### 6.6 Performance (P2)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| PERF-01 | One lazy CKEditor instance; no repeated version checks | Feed load: ≤ 1 instance, < 5 iframes | B | Proposed |
+| PERF-02 | Feed watchers < 3,000 (one-time bindings, pagination) | Measured count | B | Proposed |
+| PERF-03 | Split the V2 entry chunk; confirm Brotli/gzip | Entry < 500 KB gzipped | B | Proposed |
+| PERF-04 | One `/api/home` aggregation call; consistent `/api/v{n}` naming | Feed makes ≤ 5 API calls on load | B | Proposed |
+
+## 7. Release plan
+1. **Phase 1 (P0):** SEC-*, PRV-*, A11Y-*. Ship through vendor staging, then a pilot tenant.
+2. **Phase 2 (P1):** NAV-*, UI-01, UI-03. Prototype first (Lane C).
+3. **Phase 3 (P2):** UI-02/04/05, DATA-*, PERF-*, and module-by-module migration of the 38 legacy modules to V2.
+
+## 8. Risks & open questions
+- Is the JS-readable `user` cookie the primary session credential? (Needs confirmation from the vendor.)
+- Which of these can the vendor ship as tenant configuration (Lane A), and which need a product release?
+- The CSP rollout may break inline handlers in legacy modules, so run Report-Only first.
+- Mobile and tablet layouts haven't been measured yet.
+- Only 15 of 76 modules have been reviewed.
+
+---
+
+## 9. PRD revision history
+Every edit to this PRD gets a row here. Interface changes themselves go in [CHANGELOG.md](CHANGELOG.md).
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 1.0 | 2026-11-14 | Prashant C (drafted with Claude) | First draft from the interface review and risk analysis |
