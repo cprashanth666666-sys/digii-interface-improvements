@@ -173,6 +173,13 @@ button:active{transform:translateY(1px)}
               </div>
             </sc-if>
 
+            <sc-if value="{{hasOwnDup}}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="background: #E3EDF9; border: 1px solid #BCD0EC; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; color: #1D4E89">
+                <p style="margin: 0 0 8px"><strong style="font-weight: 600">You already reported this.</strong> <span style="font-family: 'Geist Mono', monospace">{{ownDup.id}}</span> “{{ownDup.title}}” is still open for the same place. Add to it instead of opening a second ticket.</p>
+                <button type="button" onClick="{{viewOwnDup}}" style="height: 44px; border: 1px solid #1D4E89; border-radius: 8px; background: #FFFFFF; color: #1D4E89; font-weight: 600; padding: 0 14px">View {{ownDup.id}}</button>
+              </div>
+            </sc-if>
+
             <div style="margin-bottom: 18px">
               <label for="desc" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">What is wrong?</label>
               <textarea id="desc" rows="4" value="{{form.desc}}" onChange="{{setDesc}}" aria-invalid="{{descInvalid}}" aria-describedby="desc-help" placeholder="For example: the ceiling fan makes a burning smell and stops after a minute." style="width: 100%; box-sizing: border-box; border: 1px solid #E4E4E7; border-radius: 8px; padding: 10px 12px; resize: vertical; background: #FFFFFF"></textarea>
@@ -343,13 +350,22 @@ button:active{transform:translateY(1px)}
                       </select>
                       <button type="button" class="ghost" onClick="{{decline}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Decline</button>
                     </div>
+                    <sc-if value="{{a.facCanAsk}}" hint-placeholder-val="{{ true }}">
                     <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
                       <h4 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Ask for details</h4>
                       <label for="ask" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Question for the student</label>
                       <textarea id="ask" rows="2" value="{{d.ask}}" onChange="{{setAsk}}" style="width: 100%; box-sizing: border-box; border: 1px solid #E4E4E7; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px"></textarea>
                       <button type="button" class="ghost" onClick="{{askInfo}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Send question</button>
                     </div>
+                    </sc-if>
                   </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{a.facClose}}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <p style="margin: 0 0 10px; color: #3F3F46">Maintenance marked this fixed and it is waiting for the student to confirm. If you have checked the fix yourself, you can close it for them.</p>
+                  <button type="button" class="ghost" onClick="{{closeForStudent}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Close on the student’s behalf</button>
                 </div>
               </sc-if>
 
@@ -379,7 +395,17 @@ button:active{transform:translateY(1px)}
 
               <sc-if value="{{a.mAccepted}}" hint-placeholder-val="{{ false }}">
                 <div>
-                  <p style="margin: 0 0 10px; color: #3F3F46">You promised: <strong style="font-weight: 600">{{det.eta}}</strong>. Start when you are on site, so the student sees it.</p>
+                  <sc-if value="{{det.noEta}}" hint-placeholder-val="{{ false }}">
+                    <label for="eta2" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">When will it be fixed?</label>
+                    <select id="eta2" value="{{d.eta}}" onChange="{{setEta}}" style="width: 100%; max-width: 320px; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 10px; margin-bottom: 10px; display: block">
+                      <option value="Today by 6 pm">Today by 6 pm</option>
+                      <option value="Tomorrow">Tomorrow</option>
+                      <option value="Within 3 days">Within 3 days</option>
+                    </select>
+                  </sc-if>
+                  <sc-if value="{{det.eta}}" hint-placeholder-val="{{ true }}">
+                    <p style="margin: 0 0 10px; color: #3F3F46">You promised: <strong style="font-weight: 600">{{det.eta}}</strong>. Start when you are on site, so the student sees it.</p>
+                  </sc-if>
                   <button type="button" onClick="{{start}}" style="height: 44px; border: 0; border-radius: 8px; background: #B42318; color: #FFFFFF; font-weight: 600; padding: 0 18px">Start work</button>
                 </div>
               </sc-if>
@@ -414,6 +440,15 @@ button:active{transform:translateY(1px)}
                       </select>
                       <button type="button" class="ghost" onClick="{{putHold}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Put on hold</button>
                     </div>
+                    <div style="flex: 1 1 240px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 14px">
+                      <h4 style="margin: 0 0 4px; font-size: 14px; font-weight: 600">Needs a purchase?</h4>
+                      <p style="margin: 0 0 10px; font-size: 13px; color: #71717A">Work pauses until the approver signs off the quote.</p>
+                      <label for="quote2" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">Amount (₹)</label>
+                      <input id="quote2" type="number" inputmode="numeric" min="1" value="{{d.quote}}" onChange="{{setQuote}}" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 8px; font-family: 'Geist Mono', monospace">
+                      <label for="quoteNote2" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px">What is needed</label>
+                      <input id="quoteNote2" type="text" value="{{d.quoteNote}}" onChange="{{setQuoteNote}}" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; padding: 0 12px; margin-bottom: 10px">
+                      <button type="button" class="ghost" onClick="{{sendQuote}}" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 8px; background: #FFFFFF; padding: 0 16px; font-weight: 500">Send quote for approval</button>
+                    </div>
                   </div>
                 </div>
               </sc-if>
@@ -436,9 +471,9 @@ button:active{transform:translateY(1px)}
   </main>
 
   <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
-    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); box-sizing: border-box; z-index: 30; background: #18181B; color: #FAFAFA; border-radius: 10px; padding: 10px 10px 10px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px rgba(24,24,27,.18)">
+    <div role="status" style="pointer-events: none; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); box-sizing: border-box; z-index: 30; background: #18181B; color: #FAFAFA; border-radius: 10px; padding: 10px 10px 10px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px rgba(24,24,27,.18)">
       <span>{{toast}}</span>
-      <button type="button" onClick="{{dismissToast}}" style="height: 36px; border: 1px solid #3F3F46; border-radius: 8px; background: transparent; color: #FAFAFA; padding: 0 12px">Dismiss</button>
+      <button type="button" onClick="{{dismissToast}}" style="pointer-events: auto; height: 36px; border: 1px solid #3F3F46; border-radius: 8px; background: transparent; color: #FAFAFA; padding: 0 12px">Dismiss</button>
     </div>
   </sc-if>
 </div>
@@ -481,8 +516,8 @@ function routedText(needs, catLabel) {
 }
 function seed() {
   return [
-    { id: 'HC-1045', title: 'Projector flickering in LH-3', desc: 'The projector flickers every few seconds during lectures and switches off after about 20 minutes.', cat: 'av', loc: 'Lecture hall LH-3', urgent: false, photo: false, raisedBy: 'fatima', raisedByName: 'Fatima Khan', reporters: ['fatima'], status: 'awaiting_approval', needsApproval: true, quote: 4500, eta: '', hold: '', ask: '', rating: 0,
-      events: [ev('raised', 'Fatima Khan', '12 Nov, 11:00', 'The projector flickers every few seconds during lectures.'), ev('routed', 'Digii routing', '12 Nov, 11:00', routedText(false)), ev('accepted', TEAM, '12 Nov, 14:00', 'Accepted · inspecting'), ev('quote', 'Ravi Kumar', '13 Nov, 10:15', 'Quote ₹4,500: replacement lamp needed. Needs faculty approval.')] },
+    { id: 'HC-1045', title: 'Projector flickering in LH-3', desc: 'The projector flickers every few seconds during lectures and switches off after about 20 minutes.', cat: 'av', loc: 'Lecture hall LH-3', urgent: false, photo: false, raisedBy: 'fatima', raisedByName: 'Fatima Khan', reporters: ['fatima'], status: 'awaiting_approval', needsApproval: true, quote: 4500, eta: 'Within 3 days', hold: '', ask: '', rating: 0,
+      events: [ev('raised', 'Fatima Khan', '12 Nov, 11:00', 'The projector flickers every few seconds during lectures.'), ev('routed', 'Digii routing', '12 Nov, 11:00', routedText(false)), ev('accepted', TEAM, '12 Nov, 14:00', 'Accepted · ETA Within 3 days'), ev('quote', 'Ravi Kumar', '13 Nov, 10:15', 'Quote ₹4,500: replacement lamp needed. Needs faculty approval.')] },
     { id: 'HC-1044', title: 'Tap leaking continuously', desc: 'The second tap from the door leaks non-stop and the floor stays wet.', cat: 'plumbing', loc: 'Hostel B · 2nd floor washroom', urgent: true, photo: true, raisedBy: 'karthik', raisedByName: 'Karthik S', reporters: ['karthik'], status: 'assigned', needsApproval: false, quote: null, eta: '', hold: '', ask: '', rating: 0,
       events: [ev('raised', 'Karthik S', '14 Nov, 07:30', 'The second tap from the door leaks non-stop.'), ev('routed', 'Digii routing', '14 Nov, 07:30', routedText(false))] },
     { id: 'HC-1043', title: 'Study chair broken: backrest snapped', desc: 'The backrest of my study chair snapped at the joint. It cannot be used safely.', cat: 'furniture', loc: 'Hostel B · Room 214', urgent: false, photo: true, raisedBy: 'ananya', raisedByName: 'Ananya Rao', reporters: ['ananya'], status: 'awaiting_approval', needsApproval: true, quote: null, eta: '', hold: '', ask: '', rating: 0,
@@ -522,7 +557,7 @@ function pillStyle(status) {
 function dotStyle(status) { return 'width: 6px; height: 6px; border-radius: 3px; background: ' + TINT[STATUS[status][1]][1]; }
 
 function currentStep(tk, role) {
-  var mine = role === 'student' && tk.raisedBy === 'ananya';
+  var mine = role === 'student' && tk.reporters.indexOf('ananya') !== -1;
   switch (tk.status) {
     case 'awaiting_approval': return { title: 'Faculty approval', who: role === 'faculty' ? 'Waiting on you' : 'Waiting on Dr. Meera Iyer' };
     case 'needs_info': return { title: 'Details from the student', who: mine ? 'Waiting on you' : 'Waiting on ' + tk.raisedByName };
@@ -535,7 +570,7 @@ function currentStep(tk, role) {
   }
 }
 function upcomingSteps(tk) {
-  var tail = hasKind(tk, 'accepted') ? ['Work starts', 'Fix completed', 'Fix confirmed'] : ['Team accepts the job', 'Work starts', 'Fix completed', 'Fix confirmed'];
+  var tail = hasKind(tk, 'started') ? ['Fix completed', 'Fix confirmed'] : hasKind(tk, 'accepted') ? ['Work starts', 'Fix completed', 'Fix confirmed'] : ['Team accepts the job', 'Work starts', 'Fix completed', 'Fix confirmed'];
   switch (tk.status) {
     case 'awaiting_approval': return tail;
     case 'needs_info': return ['Faculty approval'].concat(tail);
@@ -561,9 +596,13 @@ function journey(tk, role) {
   return out;
 }
 function progress(tk) {
-  var done = tk.events.length;
-  var total = done + (currentStep(tk, 'student') ? 1 : 0) + upcomingSteps(tk).length;
-  return { done: done, total: total, pct: Math.round(100 * done / total) };
+  // Fixed checkpoint scale, so updates/holds never move the bar backwards.
+  var stages = ['raised', 'routed'];
+  if (tk.needsApproval) stages.push('approved');
+  stages = stages.concat(['accepted', 'started', 'resolved', 'confirmed']);
+  var fixedNow = tk.status === 'resolved' || tk.status === 'closed';
+  var done = stages.filter(function (k) { return hasKind(tk, k) && (fixedNow || (k !== 'resolved' && k !== 'confirmed')); }).length;
+  return { done: done, total: stages.length, pct: tk.status === 'rejected' ? 0 : Math.round(100 * done / stages.length) };
 }
 
 class Component extends DCLogic {
@@ -581,9 +620,10 @@ class Component extends DCLogic {
 
     function byId(id) { for (var i = 0; i < s.tickets.length; i++) { if (s.tickets[i].id === id) return s.tickets[i]; } return null; }
     function toastLater(msg) { setTimeout(function () { if (self.state.toast === msg) self.setState({ toast: null }); }, 4500); }
-    function notify(unread, news, notes, id) {
+    function notify(unread, news, notes, id, tk) {
       (notes || []).forEach(function (n) {
         if (n[0] === role) return;
+        if (n[0] === 'student' && tk && !mineFilter(tk)) return;
         unread[n[0]] = unread[n[0]] + 1;
         news[n[0]] = [{ text: n[1], id: id }].concat(news[n[0]]).slice(0, 6);
       });
@@ -597,7 +637,7 @@ class Component extends DCLogic {
         return c;
       });
       var unread = Object.assign({}, s.unread), news = cloneNews();
-      notify(unread, news, notes, id);
+      notify(unread, news, notes, id, tickets.filter(function (t) { return t.id === id; })[0]);
       self.setState(Object.assign({ tickets: tickets, unread: unread, news: news, toast: msg, d: blankDrafts() }, extra || {}));
       toastLater(msg);
     }
@@ -617,12 +657,13 @@ class Component extends DCLogic {
 
     // ---- role lists ----
     var mineFilter = function (t) { return t.raisedBy === 'ananya' || t.reporters.indexOf('ananya') !== -1; };
+    var needsMe = function (t) { return (t.status === 'resolved' && t.reporters.indexOf('ananya') !== -1) || (t.status === 'needs_info' && t.raisedBy === 'ananya'); };
     var defs;
     if (role === 'student') {
       var mine = s.tickets.filter(mineFilter);
       defs = [
-        ['Needs your action', mine.filter(function (t) { return t.raisedBy === 'ananya' && (t.status === 'resolved' || t.status === 'needs_info'); })],
-        ['Open', mine.filter(function (t) { return isOpen(t) && !(t.raisedBy === 'ananya' && (t.status === 'resolved' || t.status === 'needs_info')); })],
+        ['Needs your action', mine.filter(needsMe)],
+        ['Open', mine.filter(function (t) { return isOpen(t) && !needsMe(t); })],
         ['Closed', mine.filter(function (t) { return !isOpen(t); })]
       ];
     } else if (role === 'faculty') {
@@ -670,7 +711,7 @@ class Component extends DCLogic {
     });
 
     // ---- detail ----
-    var det = null, a = { idle: false, idleText: '', studentConfirm: false, studentReply: false, facApprove: false, mAssigned: false, mAccepted: false, mProgress: false, mHold: false, approveText: '' };
+    var det = null, a = { idle: false, idleText: '', studentConfirm: false, studentReply: false, facApprove: false, facCanAsk: false, facClose: false, mAssigned: false, mAccepted: false, mProgress: false, mHold: false, approveText: '' };
     if (selTk) {
       var t = selTk;
       var facts = [
@@ -681,14 +722,16 @@ class Component extends DCLogic {
       ];
       if (t.eta) facts.push({ k: 'Promised by', v: t.eta });
       if (t.quote) facts.push({ k: 'Quote', v: rupees(t.quote) });
-      det = { id: t.id, title: t.title, urgent: t.urgent && isOpen(t), pillLabel: STATUS[t.status][0], pillStyle: pillStyle(t.status).replace('; margin-left: auto', ''), dotStyle: dotStyle(t.status), facts: facts, desc: t.desc, photo: !!t.photo, steps: journey(t, role), ask: t.ask, eta: t.eta, hold: t.hold };
+      det = { id: t.id, title: t.title, urgent: t.urgent && isOpen(t), pillLabel: STATUS[t.status][0], pillStyle: pillStyle(t.status).replace('; margin-left: auto', ''), dotStyle: dotStyle(t.status), facts: facts, desc: t.desc, photo: !!t.photo, steps: journey(t, role), ask: t.ask, eta: t.eta, hold: t.hold, noEta: !t.eta };
       var mineT = t.raisedBy === 'ananya';
+      var follower = t.reporters.indexOf('ananya') !== -1;
       if (role === 'student') {
-        if (mineT && t.status === 'resolved') a.studentConfirm = true;
+        if (follower && t.status === 'resolved') a.studentConfirm = true;
         else if (mineT && t.status === 'needs_info') a.studentReply = true;
-        else { a.idle = true; a.idleText = t.status === 'closed' ? 'Closed. Thanks for confirming.' : t.status === 'rejected' ? 'This complaint was declined. The reason is in the journey above. You can raise a new complaint if the problem continues.' : !mineT ? 'You are following this complaint. ' + t.raisedByName + ' will confirm the fix; you get every update.' : 'Nothing needed from you right now. You will be notified at each step.'; }
+        else { a.idle = true; a.idleText = t.status === 'closed' ? 'Closed. Thanks for confirming.' : t.status === 'rejected' ? 'This complaint was declined. The reason is in the journey above. You can raise a new complaint if the problem continues.' : !mineT ? 'You are following this complaint and get every update. Any affected student can confirm the fix.' : 'Nothing needed from you right now. You will be notified at each step.'; }
       } else if (role === 'faculty') {
-        if (t.status === 'awaiting_approval') { a.facApprove = true; a.approveText = t.quote ? 'I approve this work and the expense of ' + rupees(t.quote) + '.' : 'I approve this ' + catLabel(t.cat).toLowerCase() + ' request.'; }
+        if (t.status === 'awaiting_approval') { a.facApprove = true; a.facCanAsk = mineT; a.approveText = t.quote ? 'I approve this work and the expense of ' + rupees(t.quote) + '.' : 'I approve this ' + catLabel(t.cat).toLowerCase() + ' request.'; }
+        else if (t.status === 'resolved') { a.facClose = true; }
         else { a.idle = true; a.idleText = t.status === 'needs_info' ? 'Waiting for ' + t.raisedByName + ' to answer your question.' : 'No action needed. You are kept informed of every step.'; }
       } else {
         if (t.status === 'assigned') a.mAssigned = true;
@@ -706,13 +749,18 @@ class Component extends DCLogic {
       approve: function () {
         if (!d.signName.trim() || !d.signOk) { fail('Type your full name and tick the confirmation to sign.'); return; }
         var acc = hasKind(selTk, 'accepted');
+        var started = hasKind(selTk, 'started');
         commit(id, function (c) {
-          c.status = acc ? 'accepted' : 'assigned';
+          c.status = started ? 'in_progress' : acc ? 'accepted' : 'assigned';
           c.events.push(ev('approved', PEOPLE.faculty.name, now(), (c.quote ? 'Expense of ' + rupees(c.quote) + ' approved. ' : '') + 'Signed digitally.', { sign: d.signName.trim() }));
         }, [['student', id + ' was approved by Dr. Meera Iyer'], ['maint', id + ' approved: ready to ' + (acc ? 'start' : 'accept')]], 'Approved and signed. The student and maintenance are notified.');
       },
       decline: function () {
-        commit(id, function (c) { c.status = 'rejected'; c.events.push(ev('declined', PEOPLE.faculty.name, now(), 'Reason: ' + d.reason + '.')); }, [['student', id + ' was declined: ' + d.reason]], 'Declined. The student can see the reason.');
+        var vendorInvolved = hasKind(selTk, 'accepted') || !!selTk.quote;
+        commit(id, function (c) { c.status = 'rejected'; c.events.push(ev('declined', PEOPLE.faculty.name, now(), 'Reason: ' + d.reason + '.')); }, [['student', id + ' was declined: ' + d.reason]].concat(vendorInvolved ? [['maint', id + ' was declined by the approver: ' + d.reason]] : []), 'Declined. The student can see the reason.');
+      },
+      closeForStudent: function () {
+        commit(id, function (c) { c.status = 'closed'; c.events.push(ev('confirmed', PEOPLE.faculty.name, now(), 'Closed on the student’s behalf after checking the fix.')); }, [['maint', id + ' closed by Dr. Meera Iyer'], ['student', id + ' was closed by Dr. Meera Iyer']], 'Closed. Maintenance is notified.');
       },
       askInfo: function () {
         if (!d.ask.trim()) { fail('Write the question for the student.'); return; }
@@ -729,10 +777,14 @@ class Component extends DCLogic {
         var amt = parseInt(d.quote, 10);
         if (!(amt > 0)) { fail('Enter the quote amount in rupees.'); return; }
         var note = d.quoteNote.trim();
-        commit(id, function (c) { c.status = 'awaiting_approval'; c.needsApproval = true; c.quote = amt; c.events.push(ev('quote', PEOPLE.maint.name, now(), 'Quote ' + rupees(amt) + (note ? ': ' + note : '') + '. Needs faculty approval.')); }, [['faculty', 'Quote ' + rupees(amt) + ' for ' + id + ' needs your approval'], ['student', id + ': a quote was sent for approval']], 'Quote sent to Dr. Meera Iyer for approval.');
+        var etaNow = d.eta;
+        commit(id, function (c) {
+          if (!hasKind(c, 'accepted')) { c.eta = etaNow; c.events.push(ev('accepted', PEOPLE.maint.name, now(), 'Inspected · purchase needed · ETA ' + etaNow)); }
+          c.status = 'awaiting_approval'; c.needsApproval = true; c.quote = amt; c.events.push(ev('quote', PEOPLE.maint.name, now(), 'Quote ' + rupees(amt) + (note ? ': ' + note : '') + '. Needs faculty approval.')); }, [['faculty', 'Quote ' + rupees(amt) + ' for ' + id + ' needs your approval'], ['student', id + ': a quote was sent for approval']], 'Quote sent to Dr. Meera Iyer for approval.');
       },
       start: function () {
-        commit(id, function (c) { c.status = 'in_progress'; c.events.push(ev('started', PEOPLE.maint.name, now(), '')); }, [['student', 'Work started on ' + id]], 'Work started. The student can see it.');
+        var etaPick = d.eta;
+        commit(id, function (c) { if (!c.eta) c.eta = etaPick; c.status = 'in_progress'; c.events.push(ev('started', PEOPLE.maint.name, now(), c.eta ? 'ETA ' + c.eta : '')); }, [['student', 'Work started on ' + id]], 'Work started. The student can see it.');
       },
       postUpdate: function () {
         var note = d.upd.trim();
@@ -762,10 +814,12 @@ class Component extends DCLogic {
     // ---- raise form ----
     var f = s.form;
     var catObj = null; CATS.forEach(function (c) { if (c.k === f.cat) catObj = c; });
-    var dupTk = null;
+    var dupTk = null, ownDup = null;
     if (f.cat) {
       s.tickets.forEach(function (t) {
-        if (!dupTk && isOpen(t) && t.cat === f.cat && t.loc === f.loc && t.reporters.indexOf('ananya') === -1) dupTk = t;
+        if (!isOpen(t) || t.cat !== f.cat || t.loc !== f.loc) return;
+        if (t.reporters.indexOf('ananya') !== -1) { if (!ownDup) ownDup = t; }
+        else if (!dupTk) dupTk = t;
       });
     }
     var catErr = f.tried && !f.cat;
@@ -784,7 +838,7 @@ class Component extends DCLogic {
       var tk = { id: newId, title: ttl, desc: desc, cat: f.cat, loc: f.loc, urgent: f.urgent, photo: f.photo, raisedBy: 'ananya', raisedByName: PEOPLE.student.name, reporters: ['ananya'], status: needs ? 'awaiting_approval' : 'assigned', needsApproval: needs, quote: null, eta: '', hold: '', ask: '', rating: 0,
         events: [ev('raised', PEOPLE.student.name, t0, desc), ev('routed', 'Digii routing', t0, routedText(needs, catObj.label === 'Furniture' ? 'Furniture replacement' : catObj.label))] };
       var unread = Object.assign({}, s.unread), news = cloneNews();
-      notify(unread, news, needs ? [['faculty', 'New approval request ' + newId + ': ' + ttl]] : [['maint', (f.urgent ? 'New urgent job ' : 'New job ') + newId + ': ' + ttl], ['faculty', 'Informed: ' + newId + ' sent to maintenance']], newId);
+      notify(unread, news, needs ? [['faculty', 'New approval request ' + newId + ': ' + ttl]] : [['maint', (f.urgent ? 'New urgent job ' : 'New job ') + newId + ': ' + ttl], ['faculty', 'Informed: ' + newId + ' sent to maintenance']], newId, tk);
       var sel = Object.assign({}, s.sel); sel.student = newId;
       var msg = 'Complaint ' + newId + ' raised. You can follow every step here.';
       self.setState({ tickets: [tk].concat(s.tickets), nextId: s.nextId + 1, sel: sel, sview: 'ticket', form: blankForm(), unread: unread, news: news, toast: msg, d: blankDrafts() });
@@ -824,7 +878,7 @@ class Component extends DCLogic {
       pageTitle: titles[role][0], pageSub: titles[role][1],
       listLabel: titles[role][0], sections: sections, listEmpty: all.length === 0,
       emptyText: role === 'student' ? 'No complaints yet. Use Raise a complaint when something needs fixing.' : 'Nothing here yet.',
-      shown: (s.shown || []).map(function (n) { return { text: n.text, id: n.id, open: function () { select(n.id); } }; }),
+      shown: (s.shown || []).map(function (n) { return { text: n.text, id: n.id, open: function () { if (all.some(function (t) { return t.id === n.id; })) select(n.id); } }; }),
       hasShown: (s.shown || []).length > 0,
       showRaise: showRaise, showDetail: !showRaise && !!det, noDetail: !showRaise && !det,
       det: det || { facts: [], steps: [] }, a: a, d: d, hasErr: !!d.err,
@@ -845,6 +899,9 @@ class Component extends DCLogic {
       normalStyle: chipStyle(!f.urgent), urgentStyle: chipStyle(f.urgent),
       noPhoto: !f.photo,
       hasDup: !!dupTk,
+      hasOwnDup: !!ownDup,
+      ownDup: ownDup ? { id: ownDup.id, title: ownDup.title } : { id: '', title: '' },
+      viewOwnDup: function () { if (ownDup) { var sel = Object.assign({}, s.sel); sel.student = ownDup.id; self.setState({ sel: sel, sview: 'ticket', form: blankForm() }); } },
       dup: dupTk ? { id: dupTk.id, title: dupTk.title, loc: dupTk.loc, reporters: dupTk.reporters.length + (dupTk.reporters.length === 1 ? ' student affected' : ' students affected') } : { id: '', title: '', loc: '', reporters: '' },
       setLoc: function (e) { setF({ loc: e.target.value }); },
       setDesc: function (e) { setF({ desc: e.target.value }); },

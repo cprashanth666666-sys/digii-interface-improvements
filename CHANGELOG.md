@@ -20,6 +20,7 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 | Date | PRD ID | Type | Module / area | Change (before → after) | Lane | Env | By | Verified how | Rollback | Link |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-14 | NAV-01–06, A11Y-03 | Added | Admin Console (prototype only) | Flat 76-tile grid → role-trimmed console with pinned/recent rows, tile descriptions, per-group search counts, merged/renamed modules (75), request-access state, same-tab opening | C | prototype | Prashant C (built with Claude) | Clicked through in Chrome: pin, open, recents, 3 roles, locked toggle, search, empty state. 7 bugs found and fixed (see 0.2.1) | Nothing to roll back: the live site is unchanged | [Canvas](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) · `prototypes/admin-console/` |
+| 2026-11-14 | HELP-01–09 | Added | Campus Help Centre (prototype only) | No complaint tracking → 3 role portals (Student, Faculty approver, Maintenance vendor) sharing one ticket, with rule-based approval routing, typed-name signatures, vendor progress updates and a checkpoint journey for the student | C | prototype | Prashant C (built with Claude) | Chrome click-through: validation, duplicate follow, full raise→fix→confirm loop, faculty sign-off, reopen; plus a fresh-reviewer code pass (see 0.3.0) | Nothing to roll back: the live site is unchanged | [Canvas](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) · `prototypes/admin-console/project/HelpCentre.dc.html` |
 
 <!-- Copy this row for each change:
 | 2026-11-20 | NAV-01 | Changed | Admin Console / Roles and Privileges | Gate Pass tile visible to Administrator role → hidden | A | demo | Prashant C | Logged in as test admin; tile absent; Audit Log entry seen | Re-enable privilege "Gate Pass" for role | screenshot link |
@@ -30,10 +31,27 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 | Date | Feature | PRD IDs | Env | Notes |
 |---|---|---|---|---|
 | 2026-11-14 | Admin Console redesign prototype (pins, recents, role trimming, smart search, request access) | NAV-01–06, A11Y-03 | prototype | Live product unchanged; prototype is for review before raising Lane B requests |
+| 2026-11-14 | Campus Help Centre: complaint tickets across Student, Faculty and Maintenance portals, with approval signatures and a ticket journey | HELP-01–09 | prototype | Built on the existing "Campus Help Centre Configuration" module idea; design rules in `docs/design/DESIGN.md` |
 
 ---
 
 ## Documentation releases
+
+### [0.3.0] - 2026-11-14
+#### Added
+- Campus Help Centre prototype: Student, Faculty and Maintenance portals in one artboard (`prototypes/admin-console/project/HelpCentre.dc.html`).
+- `docs/design/DESIGN.md` design system (stitch format) and PRD section 6.7 (HELP-01–10, PRD v1.2).
+#### Fixed (from a fresh-reviewer pass, verified in Chrome)
+- A question on another student's ticket stranded it forever: "Ask for details" now only shows when the reporter has a portal.
+- A fixed ticket from another student could never close: any affected student can confirm, and faculty can close on the student's behalf.
+- Students got notifications for tickets they cannot see, and "View" opened the wrong ticket.
+- Progress counted events, so it went backwards on updates and showed declined tickets as full. It now uses a fixed checkpoint scale, and a declined ticket reads "Stopped".
+- Declining a quoted job did not tell the vendor.
+- Empty ETA after approval; a quote sent before accepting made the vendor accept twice; quotes are now also possible mid-work.
+- The duplicate guard ignored the student's own open tickets.
+- The toast blocked buttons underneath it.
+#### Deferred (minor)
+- Drafts are lost when switching portals; some controls are 36–40px (below 44px); the "Details requested" checkpoint uses a done icon; a punctuation-only description gives an empty title; Decline has no confirmation step.
 
 ### [0.2.1] - 2026-11-14
 #### Fixed (prototype)
