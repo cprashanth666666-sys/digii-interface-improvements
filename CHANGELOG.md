@@ -37,6 +37,16 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.5.0] - 2026-11-16
+#### Added
+- Workbench now covers the DT Project workbook navigation (pages 2–11; login left out by request): student Home dashboard, Maintenance dashboard, request confirmation, ticket filters, availability preferences and real photo upload, visit-time offers and confirmation, ticket messages, admin queue counts, filters and sorting, technician assignment, staff-only notes, feedback comment. Coverage table: `docs/NAVIGATION-COVERAGE.md`.
+- Student profile: change display name and photo (PROF-01–02), saved to the page database.
+- Placements: faculty placement records database with live student updates (PLC-01–04), seeded with 8 sample records and 3 sample updates.
+- Sticky top bar, so the portal and theme switches stay reachable.
+#### Fixed
+- Scrolling panes shrank tables and lists to zero height.
+- Stray scroll arrows on the portal tab bars; status pill stretched full width.
+
 ### [0.4.0] - 2026-11-14
 #### Added
 - Help Centre workbench (`prototypes/help-centre-app/index.html`, [live page](https://claude.ai/artifact/RnJWcs9cTRKsJ6SLPdH5sp)): Student, Faculty and Maintenance portals side by side with no sign-in, all live.

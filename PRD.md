@@ -130,6 +130,22 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | HELP-08 | Student replies to a faculty request for details | The ticket returns to faculty approval with the reply in the journey | C → B | Prototyped |
 | HELP-09 | Cross-portal notifications with unread badges and a "New for you" list | Badge clears only for the portal being viewed | C → B | Prototyped |
 | HELP-10 | Accessible by design: real controls, labels, visible focus, 44px targets, status never shown by colour alone, reduced-motion respected | axe check shows no critical issues (to be run on the production build) | B | Proposed |
+| HELP-11 | Student home dashboard and maintenance dashboard, request confirmation page, ticket filters, visit-time offer and confirmation, ticket messages, admin queue with counts, filters and sorting, technician assignment, staff-only notes, feedback comment (workbook pages 2–7 and 9–11) | Every page in `docs/NAVIGATION-COVERAGE.md` reachable in the prototype | C → B | Prototyped |
+
+### 6.8 Student profile (P1)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| PROF-01 | A student can change their display name | 2–60 characters, letters, spaces and `.` `'` `-` only; inline error otherwise; the new name appears on tickets, queues, messages and the placement record; the registered name in college records is unchanged | C → B | Prototyped |
+| PROF-02 | A student can upload, change or remove a profile photo | Images only; resized before saving; shown in the portal header and wherever staff see the student | C → B | Prototyped |
+
+### 6.9 Placements (P1)
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| PLC-01 | Faculty keep a database of student placement records (name, roll no., programme, company, role, package, status, round) | Add and edit records; counts by status; filter and search; one record per roll number | C → B | Prototyped |
+| PLC-02 | Faculty post live interview and placement updates with an audience | Students see a new update without reloading, with a notification and a "Live" marker | C → B | Prototyped |
+| PLC-03 | Changing a record to Placed or Offer received tells students automatically | An update is posted with the company and role | C → B | Prototyped |
+| PLC-04 | A student sees their own placement status | Status, company, role and next round shown in Student › Placements | C → B | Prototyped |
+| PLC-05 | "Shortlisted students only" updates reach only shortlisted students | Students not on the shortlist do not see the update | B | Proposed |
 
 ## 7. Release plan
 1. **Phase 1 (P0):** SEC-*, PRV-*, A11Y-*. Ship through vendor staging, then a pilot tenant.
@@ -153,3 +169,4 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | 1.0 | 2026-11-14 | Prashant C (drafted with Claude) | First draft from the interface review and risk analysis |
 | 1.1 | 2026-11-14 | Prashant C (with Claude) | NAV-01–06 and A11Y-03 set to Prototyped; added prototype link and `Prototyped` status |
 | 1.2 | 2026-11-14 | Prashant C (with Claude) | Added section 6.7 Campus Help Centre (HELP-01–10) with a 3-portal prototype and DESIGN.md |
+| 1.3 | 2026-11-16 | Prashant C (with Claude) | Added HELP-11 (workbook navigation), 6.8 Student profile (PROF-01–02) and 6.9 Placements (PLC-01–05) |
