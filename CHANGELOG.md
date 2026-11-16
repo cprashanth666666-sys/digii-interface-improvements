@@ -37,6 +37,17 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.6.0] - 2026-11-16
+Built the top 3 recommendations from `docs/UX-IMPROVEMENTS.md`.
+#### Changed
+- **One "Accept and schedule" step (W1):** maintenance accepts a job by offering visit times (grouped by day, flagged when they fit the student's availability); "Accept with an ETA" stays as the fallback. The ticket can no longer say "Assigned, waiting on you" after a visit is booked.
+- **Plain student status words (W2):** Sent to maintenance · Choose a visit time · Visit booked · Being fixed · Paused · Fixed, please check · Closed. Staff keep the detailed states.
+- **Action first (U1, W3):** a "To do" card on the student Home with inline buttons (book a visit, confirm a fix, answer a question, reply to an interview invite); ticket pages show *What you can do* first, collapse long histories to the last 3 steps, and keep a sticky **Next:** bar with the one primary action.
+- **Placements reach the right people (U2, W4, W5):** records are edited in place under their row; saving tells that student about a new status, round or company; updates can target a real company shortlist (only shortlisted students see them); updates can ask "Will you attend?" with a live attending / can't attend / no reply tally.
+#### Fixed
+- Pop-up messages pushed content down and caused misclicks; they now float over the pane and let clicks through.
+- The sticky bar could not stick in single-portal view.
+
 ### [0.5.0] - 2026-11-16
 #### Added
 - Workbench now covers the DT Project workbook navigation (pages 2–11; login left out by request): student Home dashboard, Maintenance dashboard, request confirmation, ticket filters, availability preferences and real photo upload, visit-time offers and confirmation, ticket messages, admin queue counts, filters and sorting, technician assignment, staff-only notes, feedback comment. Coverage table: `docs/NAVIGATION-COVERAGE.md`.
