@@ -89,6 +89,8 @@ Six one-week sprints, Tuesday to Monday. **This draft was written on 28 Nov, so 
 | 5 Outpass | 17 – 23 Nov | OUT-01, OUT-02 as decided in D1 | Book, get pass, guard verifies, return logged, overdue flagged | No commits |
 | 6 Analytics and handover | 24 – 30 Nov | FDBK-03, ADD-03, ADD-04, usability tests, ADD-09 audit, vendor change requests | Small groups hidden in analytics; findings logged; vendor pack ready | This draft plan (28 Nov, not committed). Scope not built |
 
+**Built on 28 Nov 2026** (branch `feat/student-portal`, 50 automated tests): all six sprints' software scope is prototyped. Not done: ADD-01 and ADD-02 research and the usability tests (guide in `docs/research/student-portal-research-guide.md`), ADD-07, ADD-08, MSG-01. Sample data now follows XIME Bangalore's PGDM (see PRD 6.10, D6). The research windows in the table above were not carried out.
+
 **Capacity:** the features in these sprints are not built, and 28 to 30 Nov is too short to build, test and hand over all of them. Anything unfinished on 30 Nov needs a new date.
 
 **Not scheduled:** MSG-01 waits for D4. ADD-07 and ADD-08 need institution owners; D1–D3 cover the privacy rules for feedback and outpass. The earlier open UX findings (W6–W11, U3–U5, U8–U10) stay in the backlog; U6 is covered by Sprint 2.

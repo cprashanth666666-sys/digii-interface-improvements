@@ -22,6 +22,7 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 | 2026-11-14 | NAV-01–06, A11Y-03 | Added | Admin Console (prototype only) | Flat 76-tile grid → role-trimmed console with pinned/recent rows, tile descriptions, per-group search counts, merged/renamed modules (75), request-access state, same-tab opening | C | prototype | Prashant C (built with Claude) | Clicked through in Chrome: pin, open, recents, 3 roles, locked toggle, search, empty state. 7 bugs found and fixed (see 0.2.1) | Nothing to roll back: the live site is unchanged | [Canvas](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) · `prototypes/admin-console/` |
 | 2026-11-14 | HELP-01–09 | Added | Campus Help Centre (prototype only) | No complaint tracking → 3 role portals (Student, Faculty approver, Maintenance vendor) sharing one ticket, with rule-based approval routing, typed-name signatures, vendor progress updates and a checkpoint journey for the student | C | prototype | Prashant C (built with Claude) | Chrome click-through: validation, duplicate follow, full raise→fix→confirm loop, faculty sign-off, reopen; plus a fresh-reviewer code pass (see 0.3.0) | Nothing to roll back: the live site is unchanged | [Canvas](https://claude.ai/artifact/JPtGW3dRngKmZZC48W1mKv) · `prototypes/admin-console/project/HelpCentre.dc.html` |
 
+| 2026-11-28 | SRCH-01, HOME-01/02, ADD-03–06, TT-01/02, MESS-01/02, RES-01/02, FDBK-01–03, OUT-01/02 | Added | Student portal (prototype only) | Help Centre and placements only → student portal with search, notice board, timetable, attendance, mess, results, marks queries, course feedback with analytics, outpass and deadlines; sample data shaped on XIME Bangalore's PGDM | C | prototype | Prashant C (built with Claude) | 50 automated Playwright tests (function, roles, 44px targets, labels, no overflow at 375 and 1440 px) plus screenshots at 375 px | Nothing to roll back: the live site is unchanged | `prototypes/help-centre-app/` |
 <!-- Copy this row for each change:
 | 2026-11-20 | NAV-01 | Changed | Admin Console / Roles and Privileges | Gate Pass tile visible to Administrator role → hidden | A | demo | Prashant C | Logged in as test admin; tile absent; Audit Log entry seen | Re-enable privilege "Gate Pass" for role | screenshot link |
 -->
@@ -33,9 +34,24 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 | 2026-11-14 | Admin Console redesign prototype (pins, recents, role trimming, smart search, request access) | NAV-01–06, A11Y-03 | prototype | Live product unchanged; prototype is for review before raising Lane B requests |
 | 2026-11-14 | Campus Help Centre: complaint tickets across Student, Faculty and Maintenance portals, with approval signatures and a ticket journey | HELP-01–09 | prototype | Built on the existing "Campus Help Centre Configuration" module idea; design rules in `docs/design/DESIGN.md` |
 
+| 2026-11-28 | Student portal: common search, notice board without spam, timetable that updates itself, attendance against 85%, mess timetable and events, transparent results and marks queries, course feedback with a window and analytics, BookMyShow-style outpass with gate check, one deadlines list | SRCH-01, HOME-01/02, ADD-03–06, TT-01/02, MESS-01/02, RES-01/02, FDBK-01–03, OUT-01/02 | prototype | From the team's ideation notes; decisions D1–D6 are provisional |
 ---
 
 ## Documentation releases
+
+### [0.7.0] - 2026-11-28
+Student portal, built in six sprints on branch `feat/student-portal` (plan: `docs/superpowers/plans/2026-11-28-student-portal-sprints.md`).
+#### Added
+- **Sprint 1:** shared sample data model (`src/data.js`), a module API in the workbench, a no-dependency build (`node build.mjs` → `dist/index.html`), Playwright tests, PRD 6.10.
+- **Sprint 2:** notice board on Home (categories, publisher, audience, 7-day duplicate guard, urgent-only notifications, hide any category except Official) and one search across the portal.
+- **Sprint 3:** timetable from the course–faculty–student mapping (faculty moves or cancels a class; only enrolled students are told), labelled holidays, attendance per course against 85%, mess times and venues, menus, announced changes and special events.
+- **Sprint 4:** Results tab with weight, marks and weighted marks per component, unpublished marks hidden, TGPA, marks queries; course feedback with 1–5 ratings, anonymous single responses and an open/close window.
+- **Sprint 5:** outpass booked from gate slots with seats left; instant day passes that inform warden and guardian; overnight approval; gate check of exit and return; overdue flag.
+- **Sprint 6:** feedback analytics shown only with 5+ replies, word-list sentiment with negation and Hinglish (25/25 on an author-labelled set of 25 comments; not validated on real student comments); a "Coming up" deadlines list.
+#### Changed
+- Sample data now follows XIME Bangalore's public PGDM structure (xime.org/pgdm): six trimesters, Term 2 core course names, 85% attendance bar, end-term up to 40%. Faculty and student names stay fictional; no XIME logo is used.
+#### Not done
+- Student-side review of live Digii (ADD-01), interviews and usability tests with students (ADD-02), grievance reporting (ADD-07), privacy notice (ADD-08), Messenger (MSG-01, waits for D4). Guides for the research are in `docs/research/`.
 
 ### [0.6.0] - 2026-11-16
 Built the top 3 recommendations from `docs/UX-IMPROVEMENTS.md`.
