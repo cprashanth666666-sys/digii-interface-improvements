@@ -256,7 +256,7 @@ function avatar(id,cls){
   return '<span class="avatar '+(cls||'')+'" aria-hidden="true">'+esc(initials(nm))+'</span>';
 }
 function people(role){
-  if(role==='student')return {id:'ananya',name:profile.name,sub:'B.Com, Year 3 · Hostel B, Room 214',tag:'Student portal'};
+  if(role==='student')return {id:'ananya',name:profile.name,sub:'PGDM 2025–27 · Term 5 · Hostel B, Room 214',tag:'Student portal'};
   if(role==='faculty')return {name:'Dr. Meera Iyer',ini:'MI',sub:'Warden, Hostel B · Placement coordinator',tag:'Faculty portal'};
   return {name:'Ravi Kumar',ini:'RK',sub:TEAM+' · Maintenance admin',tag:'Maintenance portal'};
 }
@@ -578,7 +578,7 @@ function renderProfile(){
   var preview=prof.photo==='none'?'<span class="avatar lg" aria-hidden="true">'+esc(initials(prof.name||profile.name))+'</span>':prof.photo?'<span class="avatar lg"><img src="'+prof.photo+'" alt="New photo preview"></span>':avatar('ananya','lg');
   h+='<div class="rowflex" style="gap:14px">'+preview+'<div class="stack" style="gap:6px"><label class="btn btn-s" style="display:inline-flex;align-items:center;cursor:pointer" for="avatarFile">'+(profile.photo||prof.photo?'Change photo':'Upload photo')+'</label><input id="avatarFile" type="file" accept="image/*" data-file="avatar" class="vh">'+((profile.photo||prof.photo)&&prof.photo!=='none'?'<button type="button" class="btn btn-t" data-act="avatarRemove">Remove photo</button>':'')+'</div></div>';
   h+='<div><label class="lbl" for="pname">Display name</label><input id="pname" class="inp" data-prof="name" value="'+esc(prof.name)+'" autocomplete="name" maxlength="60"><p class="help">Shown to faculty and maintenance on your tickets and placement record. Your registered name in college records stays the same.</p>'+(prof.err?'<p class="err" role="alert">'+esc(prof.err)+'</p>':'')+'</div>';
-  h+='<dl class="facts"><div><dt>Registration ID</dt><dd class="mono">XBD2023014</dd></div><div><dt>Programme</dt><dd>B.Com, Year 3</dd></div><div><dt>Hostel</dt><dd>Hostel B, Room 214</dd></div></dl>';
+  h+='<dl class="facts"><div><dt>Registration ID</dt><dd class="mono">XBD2023014</dd></div><div><dt>Programme</dt><dd>PGDM 2025–27, Term 5 (XIME Bangalore)</dd></div><div><dt>Hostel</dt><dd>Hostel B, Room 214</dd></div></dl>';
   h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="saveProfile"'+(prof.saving?' disabled':'')+'>'+(prof.saving?'Saving…':'Save profile')+'</button><button type="button" class="btn btn-s" data-act="resetProfileDraft">Cancel changes</button></div>';
   return h;
 }

@@ -13,14 +13,15 @@
   function catLabel(c) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === c) return CATS[i][1]; return c; }
   function ago(days, h) { var d = new Date(Dd.now().getTime() - days * 86400000); if (h != null) d.setHours(h, 0, 0, 0); return d; }
   function seed() {
-    var n = Dd.now(), fest = Dd.addDays(Dd.day0(n), 5);
+    var n = Dd.now(), ws = Dd.addDays(Dd.day0(n), 4);
     return [
-      { id: 'N1', cat: 'official', title: 'End-term exam timetable published', body: 'The end-term timetable for Term 5 is in the Results tab and on the notice board outside the exam cell.', publisher: 'Dean of Students Office', aud: 'all', postedAt: ago(1, 10) },
+      { id: 'N1', cat: 'official', title: 'Term 5 end-term exam schedule published', body: 'The end-term schedule for PGDM 2025–27 is in the Results tab and on the board outside the exam cell.', publisher: 'Office of the Dean (Academics)', aud: 'year:2', postedAt: ago(1, 10) },
       { id: 'N2', cat: 'official', title: 'Wi-Fi upgrade in Hostel B on Saturday', body: 'Internet will be off from 10:00 to 13:00 while the access points are replaced.', publisher: 'Hostel office', aud: 'hostel', postedAt: ago(0, 8) },
-      { id: 'N3', cat: 'news', title: 'New journals in the library', body: 'Harvard Business Review and MIT Sloan Management Review are now on the open shelf.', publisher: 'Library', aud: 'all', postedAt: ago(2, 12) },
-      { id: 'N4', cat: 'achievement', title: 'Team wins national case competition', body: 'Congratulations to the final-year team that won first prize at the national strategy case challenge.', publisher: 'Placement office', aud: 'all', postedAt: ago(3, 16) },
-      { id: 'N5', cat: 'event', title: 'Annual cultural fest: Kaleido', body: 'Music, theatre and food stalls. All students and families welcome.', publisher: 'Student council', aud: 'all', postedAt: ago(1, 18), event: { date: Dd.dateKey(fest), time: '18:00', place: 'Main auditorium' } },
-      { id: 'N6', cat: 'news', title: 'Year 1 buddy programme sign-up', body: 'First-year students can sign up for a Year 2 buddy until Friday.', publisher: 'Student council', aud: 'year:1', postedAt: ago(2, 9) }
+      { id: 'N3', cat: 'news', title: 'New journals in the Library & Knowledge Centre', body: 'Harvard Business Review and MIT Sloan Management Review are now on the open shelf.', publisher: 'Library & Knowledge Centre', aud: 'all', postedAt: ago(2, 12) },
+      { id: 'N4', cat: 'achievement', title: 'Final-year team wins national case competition', body: 'Congratulations to the PGDM 2025–27 team that won first prize at a national strategy case challenge.', publisher: 'Dean of Students Office', aud: 'all', postedAt: ago(3, 16) },
+      { id: 'N5', cat: 'event', title: 'Bloomberg terminal workshop', body: 'Hands-on session on equity screening and portfolio analytics. Bring your laptop.', publisher: 'Finitiative (Finance club)', aud: 'all', postedAt: ago(1, 18), event: { date: Dd.dateKey(ws), time: '17:30', place: 'Bloomberg Finance Lab' } },
+      { id: 'N6', cat: 'news', title: 'Buddy programme sign-up for PGDM 2026–28', body: 'First-year students can sign up for a second-year buddy until Friday.', publisher: 'Student council', aud: 'year:1', postedAt: ago(2, 9) },
+      { id: 'N7', cat: 'news', title: 'XIME Alumni Meet 2026 on 5 December', body: 'Alumni from all batches return to campus on Saturday 5 December. The alumni office will share the programme.', publisher: 'Alumni relations office', aud: 'all', postedAt: ago(4, 11) }
     ];
   }
   var posts, view, draft;
@@ -39,9 +40,9 @@
   }
   function audText(aud) {
     if (aud === 'all') return 'All students';
-    if (aud === 'hostel') return 'Hostel residents';
+    if (aud === 'hostel') return 'All hostel residents';
     var p = aud.split(':');
-    if (p[0] === 'year') return 'Year ' + p[1] + ' students';
+    if (p[0] === 'year') return (Dd.batches[p[1]] ? Dd.batches[p[1]].label : 'Year ' + p[1]) + ' students';
     if (p[0] === 'course') { var c = Dd.course(p[1]); return (c ? c.name : p[1]) + ' students'; }
     return aud;
   }
@@ -75,7 +76,7 @@
 
   function facultyTab() {
     var d = draft, ev = d.cat === 'event';
-    var opts = [['all', 'All students'], ['year:1', 'Year 1 students'], ['year:2', 'Year 2 students'], ['year:3', 'Year 3 (final-year) students'], ['hostel', 'Hostel residents']].concat(
+    var opts = [['all', 'All students'], ['year:1', Dd.batches[1].label], ['year:2', Dd.batches[2].label], ['hostel', 'All hostel residents']].concat(
       Dd.courses.filter(function (c) { return c.faculty === 'meera'; }).map(function (c) { return ['course:' + c.id, c.name + ' students']; }));
     var h = '<div class="mhead"><h3>Post a notice</h3></div><p class="help" style="margin:0">You post as ' + esc(ME) + '. Students only see posts meant for them.</p>';
     h += U.err(d.err) + '<div class="stack">';

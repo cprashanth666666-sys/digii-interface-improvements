@@ -29,7 +29,7 @@ def test_home_shows_seeded_categories_with_publisher(app):
     assert "Notice board" in txt
     for word in ["Official", "News", "Achievement", "Event"]:
         assert word in txt
-    assert "Dean of Students" in txt
+    assert "Office of the Dean (Academics)" in txt
 
 
 def test_targeted_post_reaches_only_its_audience(app):
@@ -37,8 +37,8 @@ def test_targeted_post_reaches_only_its_audience(app):
     publish(page, "official", "Year 1 orientation for electives", "All first-year students meet in LH-4 on Friday.", "year:1")
     assert "Year 1 orientation for electives" not in student_home(page)
     assert page.evaluate("DigiiNotices.visibleTo('karthik').some(p => p.title === 'Year 1 orientation for electives')")
-    publish(page, "official", "Year 3 project viva schedule", "Viva slots are published on the board outside LH-3.", "year:3")
-    assert "Year 3 project viva schedule" in student_home(page)
+    publish(page, "official", "Year 2 project viva schedule", "Viva slots are published on the board outside LH-3.", "year:2")
+    assert "Year 2 project viva schedule" in student_home(page)
 
 
 def test_duplicate_post_within_seven_days_is_refused(app):
