@@ -21,21 +21,21 @@
   ];
   // age matters for outpass approval rules (provisional decision D1)
   var students = [
-    { id: 'ananya', name: 'Ananya Rao', roll: 'XB25-014', programme: 'PGDM', year: 2, hostel: 'Hostel B', age: 22, guardian: 'Mr. Suresh Rao' },
-    { id: 'fatima', name: 'Fatima Khan', roll: 'XB25-021', programme: 'PGDM', year: 2, hostel: '', age: 21, guardian: 'Mrs. Nasreen Khan' },
-    { id: 'karthik', name: 'Karthik S', roll: 'XB26-003', programme: 'PGDM', year: 1, hostel: 'Hostel B', age: 17, guardian: 'Mr. Srinivasan K' },
-    { id: 'rahul', name: 'Rahul Menon', roll: 'XB25-030', programme: 'PGDM', year: 2, hostel: 'Hostel A', age: 23, guardian: 'Mr. Vinod Menon' },
-    { id: 'priya', name: 'Priya Das', roll: 'XB25-033', programme: 'PGDM', year: 2, hostel: 'Hostel C', age: 22, guardian: 'Mrs. Rita Das' },
-    { id: 'neha', name: 'Neha Joshi', roll: 'XB25-041', programme: 'PGDM', year: 2, hostel: 'Hostel C', age: 22, guardian: 'Mr. Anil Joshi' },
-    { id: 'arjun', name: 'Arjun Nair', roll: 'XB25-002', programme: 'PGDM', year: 2, hostel: 'Hostel A', age: 23, guardian: 'Mrs. Geeta Nair' }
+    { id: 'ananya', name: 'Ananya Rao', roll: 'XB25-014', programme: 'B.Com', year: 3, hostel: 'Hostel B', age: 22, guardian: 'Mr. Suresh Rao' },
+    { id: 'fatima', name: 'Fatima Khan', roll: 'XB25-021', programme: 'B.Com', year: 3, hostel: '', age: 21, guardian: 'Mrs. Nasreen Khan' },
+    { id: 'karthik', name: 'Karthik S', roll: 'XB26-003', programme: 'B.Com', year: 1, hostel: 'Hostel B', age: 17, guardian: 'Mr. Srinivasan K' },
+    { id: 'rahul', name: 'Rahul Menon', roll: 'XB25-030', programme: 'B.Com', year: 3, hostel: 'Hostel A', age: 23, guardian: 'Mr. Vinod Menon' },
+    { id: 'priya', name: 'Priya Das', roll: 'XB25-033', programme: 'B.Com', year: 3, hostel: 'Hostel C', age: 22, guardian: 'Mrs. Rita Das' },
+    { id: 'neha', name: 'Neha Joshi', roll: 'XB25-041', programme: 'B.Com', year: 3, hostel: 'Hostel C', age: 22, guardian: 'Mr. Anil Joshi' },
+    { id: 'arjun', name: 'Arjun Nair', roll: 'XB25-002', programme: 'B.Com', year: 3, hostel: 'Hostel A', age: 23, guardian: 'Mrs. Geeta Nair' }
   ];
   var courses = [
-    { id: 'FIN502', name: 'Cost Accounting', faculty: 'meera', year: 2, credits: 3 },
-    { id: 'ECO506', name: 'Managerial Economics', faculty: 'meera', year: 2, credits: 3 },
-    { id: 'MKT501', name: 'Marketing Analytics', faculty: 'thomas', year: 2, credits: 3 },
-    { id: 'OPS503', name: 'Supply Chain Management', faculty: 'sen', year: 2, credits: 3 },
-    { id: 'HRM504', name: 'Organisational Behaviour', faculty: 'nair', year: 2, credits: 2 },
-    { id: 'STR505', name: 'Business Strategy', faculty: 'gupta', year: 2, credits: 3 },
+    { id: 'FIN502', name: 'Cost Accounting', faculty: 'meera', year: 3, credits: 3 },
+    { id: 'ECO506', name: 'Managerial Economics', faculty: 'meera', year: 3, credits: 3 },
+    { id: 'MKT501', name: 'Marketing Analytics', faculty: 'thomas', year: 3, credits: 3 },
+    { id: 'OPS503', name: 'Supply Chain Management', faculty: 'sen', year: 3, credits: 3 },
+    { id: 'HRM504', name: 'Organisational Behaviour', faculty: 'nair', year: 3, credits: 2 },
+    { id: 'STR505', name: 'Business Strategy', faculty: 'gupta', year: 3, credits: 3 },
     { id: 'FIN101', name: 'Financial Accounting', faculty: 'meera', year: 1, credits: 3 },
     { id: 'QTM102', name: 'Business Statistics', faculty: 'rao', year: 1, credits: 3 }
   ];

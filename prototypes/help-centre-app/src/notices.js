@@ -1,0 +1,135 @@
+/* Sprint 2: notice board on Home (HOME-01, HOME-02) and notification preferences (ADD-06).
+   Spam controls (provisional D5): only named publishers post, every post has a category and an audience,
+   the same title cannot be posted twice within 7 days, only urgent posts send a notification,
+   and students can hide every category except Official. */
+(function () {
+  'use strict';
+  var C = window.DigiiCore, Dd = window.DigiiData, U = window.DigiiUI, esc = U.esc;
+  var CATS = [['official', 'Official'], ['news', 'News'], ['achievement', 'Achievement'], ['event', 'Event']];
+  var PLURAL = { official: 'Official', news: 'News', achievement: 'Achievements', event: 'Events' };
+  var ME = 'Dr. Meera Iyer · Programme office';
+  var WEEK = 7 * 86400000;
+
+  function catLabel(c) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === c) return CATS[i][1]; return c; }
+  function ago(days, h) { var d = new Date(Dd.now().getTime() - days * 86400000); if (h != null) d.setHours(h, 0, 0, 0); return d; }
+  function seed() {
+    var n = Dd.now(), fest = Dd.addDays(Dd.day0(n), 5);
+    return [
+      { id: 'N1', cat: 'official', title: 'End-term exam timetable published', body: 'The end-term timetable for Term 5 is in the Results tab and on the notice board outside the exam cell.', publisher: 'Dean of Students Office', aud: 'all', postedAt: ago(1, 10) },
+      { id: 'N2', cat: 'official', title: 'Wi-Fi upgrade in Hostel B on Saturday', body: 'Internet will be off from 10:00 to 13:00 while the access points are replaced.', publisher: 'Hostel office', aud: 'hostel', postedAt: ago(0, 8) },
+      { id: 'N3', cat: 'news', title: 'New journals in the library', body: 'Harvard Business Review and MIT Sloan Management Review are now on the open shelf.', publisher: 'Library', aud: 'all', postedAt: ago(2, 12) },
+      { id: 'N4', cat: 'achievement', title: 'Team wins national case competition', body: 'Congratulations to the final-year team that won first prize at the national strategy case challenge.', publisher: 'Placement office', aud: 'all', postedAt: ago(3, 16) },
+      { id: 'N5', cat: 'event', title: 'Annual cultural fest: Kaleido', body: 'Music, theatre and food stalls. All students and families welcome.', publisher: 'Student council', aud: 'all', postedAt: ago(1, 18), event: { date: Dd.dateKey(fest), time: '18:00', place: 'Main auditorium' } },
+      { id: 'N6', cat: 'news', title: 'Year 1 buddy programme sign-up', body: 'First-year students can sign up for a Year 2 buddy until Friday.', publisher: 'Student council', aud: 'year:1', postedAt: ago(2, 9) }
+    ];
+  }
+  var posts, view, draft;
+  function blank() { return { cat: 'official', title: '', body: '', aud: 'all', urgent: false, date: '', time: '', place: '', err: '' }; }
+  function reset() { posts = seed(); view = { filter: 'all', prefs: false, all: false, muted: {} }; draft = blank(); }
+  reset();
+
+  function matches(aud, sid) {
+    var s = Dd.student(sid); if (!s) return false;
+    if (aud === 'all') return true;
+    if (aud === 'hostel') return !!s.hostel;
+    var p = aud.split(':');
+    if (p[0] === 'year') return s.year === +p[1];
+    if (p[0] === 'course') return Dd.enrolled(sid, p[1]);
+    return false;
+  }
+  function audText(aud) {
+    if (aud === 'all') return 'All students';
+    if (aud === 'hostel') return 'Hostel residents';
+    var p = aud.split(':');
+    if (p[0] === 'year') return 'Year ' + p[1] + ' students';
+    if (p[0] === 'course') { var c = Dd.course(p[1]); return (c ? c.name : p[1]) + ' students'; }
+    return aud;
+  }
+  function reach(aud) { return Dd.students.filter(function (s) { return matches(aud, s.id); }).length; }
+  function visibleTo(sid) { return posts.filter(function (p) { return matches(p.aud, sid); }).sort(function (a, b) { return b.postedAt - a.postedAt; }); }
+  function shownToMe() { return visibleTo(Dd.me).filter(function (p) { return p.cat === 'official' || !view.muted[p.cat]; }); }
+  function norm(t) { return String(t).toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+  function postHtml(p) {
+    var ev = p.event ? '<p class="pm"><strong>When:</strong> ' + esc(Dd.fmtDay(Dd.fromKey(p.event.date))) + ', ' + esc(p.event.time) + ' · <strong>Where:</strong> ' + esc(p.event.place) + '</p>' : '';
+    return '<article class="post"><div class="ph"><span class="ctag ' + p.cat + '">' + catLabel(p.cat) + '</span>' + (p.urgent ? '<span class="ctag urgent">Urgent</span>' : '') + '<span class="pm">' + esc(p.publisher) + ' · ' + esc(Dd.fmtDateTime(p.postedAt)) + '</span></div><div class="pt">' + esc(p.title) + '</div><p>' + esc(p.body) + '</p>' + ev + '</article>';
+  }
+
+  function homeCard() {
+    var mine = shownToMe();
+    var counts = { all: mine.length }; CATS.forEach(function (c) { counts[c[0]] = mine.filter(function (p) { return p.cat === c[0]; }).length; });
+    var list = mine.filter(function (p) { return view.filter === 'all' || p.cat === view.filter; });
+    var shown = view.all ? list : list.slice(0, 4);
+    var h = '<section class="stack" data-mod="notices" aria-labelledby="nb-h"><div class="mhead"><h3 id="nb-h">Notice board</h3><button type="button" class="btn btn-s" data-act="ntPrefs" aria-expanded="' + view.prefs + '">Choose what you see</button></div>';
+    if (view.prefs) {
+      h += '<fieldset class="box" style="margin:0"><legend class="lbl" style="padding:0 4px">Show these on Home</legend>' + CATS.map(function (c) {
+        var off = c[0] === 'official';
+        return '<label class="chk"><input type="checkbox" id="mute-' + c[0] + '" data-m="notices" data-k="show" data-v="' + c[0] + '"' + (off || !view.muted[c[0]] ? ' checked' : '') + (off ? ' disabled' : '') + '> ' + PLURAL[c[0]] + (off ? ' <span class="pm">(always shown: official updates cannot be turned off)</span>' : '') + '</label>';
+      }).join('') + '<p class="help">Only urgent posts send you a notification. Everything else waits here.</p></fieldset>';
+    }
+    h += U.chips('ntFilter', [['all', 'All', counts.all]].concat(CATS.map(function (c) { return [c[0], PLURAL[c[0]], counts[c[0]]]; })), view.filter, 'Filter the notice board');
+    h += shown.length ? '<div class="mlist">' + shown.map(postHtml).join('') + '</div>' : '<p class="muted" style="margin:0">Nothing here right now.</p>';
+    if (list.length > 4) h += '<button type="button" class="btn btn-t" data-act="ntAll">' + (view.all ? 'Show fewer' : 'Show all ' + list.length) + '</button>';
+    return h + '</section>';
+  }
+
+  function facultyTab() {
+    var d = draft, ev = d.cat === 'event';
+    var opts = [['all', 'All students'], ['year:1', 'Year 1 students'], ['year:2', 'Year 2 students'], ['year:3', 'Year 3 (final-year) students'], ['hostel', 'Hostel residents']].concat(
+      Dd.courses.filter(function (c) { return c.faculty === 'meera'; }).map(function (c) { return ['course:' + c.id, c.name + ' students']; }));
+    var h = '<div class="mhead"><h3>Post a notice</h3></div><p class="help" style="margin:0">You post as ' + esc(ME) + '. Students only see posts meant for them.</p>';
+    h += U.err(d.err) + '<div class="stack">';
+    h += U.field('nt-cat', 'Category', U.select('nt-cat', 'notices', 'cat', CATS, d.cat));
+    h += U.field('nt-title', 'Title', U.input('nt-title', 'notices', 'title', d.title));
+    h += U.field('nt-body', 'Message', U.textarea('nt-body', 'notices', 'body', d.body));
+    h += U.field('nt-aud', 'Who should see it', U.select('nt-aud', 'notices', 'aud', opts, d.aud), 'Reaches ' + reach(d.aud) + ' of ' + Dd.students.length + ' students in this sample.');
+    if (ev) h += U.field('nt-date', 'Event date', U.input('nt-date', 'notices', 'date', d.date, ' type="date"')) + U.field('nt-time', 'Start time', U.input('nt-time', 'notices', 'time', d.time, ' type="time"')) + U.field('nt-place', 'Place', U.input('nt-place', 'notices', 'place', d.place));
+    h += '<label class="chk"><input type="checkbox" id="nt-urgent" data-m="notices" data-k="urgent"' + (d.urgent ? ' checked' : '') + '> Urgent: also send a notification</label>';
+    h += '<div><button type="button" class="btn btn-p" data-act="ntPublish">Publish notice</button></div></div>';
+    var mine = posts.filter(function (p) { return p.publisher === ME; });
+    h += '<div class="sec-t" style="margin-top:6px">Your posts</div>' + (mine.length ? '<div class="mlist">' + mine.map(function (p) { return postHtml(p).replace('</article>', '<p class="pm">Audience: ' + esc(audText(p.aud)) + ' · reached ' + reach(p.aud) + '</p></article>'); }).join('') + '</div>' : '<p class="muted" style="margin:0">You have not posted yet.</p>');
+    return h;
+  }
+
+  function publish() {
+    var d = draft, t = d.title.replace(/\s+/g, ' ').trim(), b = d.body.trim(), n = Dd.now();
+    if (t.length < 5) { d.err = 'Give the notice a title of at least 5 characters.'; return C.rerender(); }
+    if (b.length < 10) { d.err = 'Write a message of at least 10 characters.'; return C.rerender(); }
+    if (d.cat === 'event' && (!d.date || !d.time || !d.place.trim())) { d.err = 'An event needs a date, a start time and a place.'; return C.rerender(); }
+    var dup = posts.filter(function (p) { return norm(p.title) === norm(t) && n - p.postedAt < WEEK; })[0];
+    if (dup) { d.err = 'This was already posted on ' + Dd.fmtDateTime(dup.postedAt) + ' by ' + dup.publisher + '. The same notice can be posted again after 7 days.'; return C.rerender(); }
+    var p = { id: 'N' + (posts.length + 1) + '-' + n.getTime(), cat: d.cat, title: t, body: b, publisher: ME, aud: d.aud, urgent: d.urgent, postedAt: n };
+    if (d.cat === 'event') p.event = { date: d.date, time: d.time, place: d.place.trim() };
+    posts.push(p);
+    if (p.urgent && matches(p.aud, Dd.me)) C.notify('student', 'Urgent · ' + t, 'go:home');
+    draft = blank();
+    C.flash('faculty', 'Posted to ' + audText(p.aud).toLowerCase() + ' (' + reach(p.aud) + ').');
+    C.rerender();
+  }
+
+  window.DigiiNotices = { posts: function () { return posts.slice(); }, visibleTo: visibleTo, matches: matches, audText: audText, add: function (p) { posts.push(p); C.rerender(); } };
+
+  C.register({
+    id: 'notices',
+    tabs: { faculty: [['notices', 'Notices', 50]] },
+    render: function (role) { return role === 'faculty' ? facultyTab() : ''; },
+    hooks: { homeTop: homeCard },
+    actions: {
+      ntPrefs: function () { view.prefs = !view.prefs; C.rerender(); },
+      ntFilter: function (el) { view.filter = el.dataset.v; view.all = false; C.rerender(); },
+      ntAll: function () { view.all = !view.all; C.rerender(); },
+      ntPublish: publish
+    },
+    input: function (el) { if (el.type === 'checkbox') return; draft[el.dataset.k] = el.value; },
+    change: function (el) {
+      if (el.dataset.k === 'show') { view.muted[el.dataset.v] = !el.checked; if (view.filter === el.dataset.v && !el.checked) view.filter = 'all'; return C.rerender(); }
+      draft[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; draft.err = '';
+      if (el.dataset.k === 'cat' || el.dataset.k === 'aud') C.rerender();
+    },
+    search: function (q) {
+      return visibleTo(Dd.me).filter(function (p) { return (p.title + ' ' + p.body + ' ' + p.publisher).toLowerCase().indexOf(q) !== -1; })
+        .map(function (p) { return { group: 'Notices', key: p.id, title: p.title, sub: catLabel(p.cat) + ' · ' + p.publisher, link: 'go:home' }; });
+    },
+    reset: reset
+  });
+})();

@@ -33,6 +33,7 @@ def _open(browser, url, now=DEMO_NOW, width=1440, height=1000):
     ctx.route("**/fonts.googleapis.com/**", lambda r: r.abort())
     ctx.route("**/fonts.gstatic.com/**", lambda r: r.abort())
     page = ctx.new_page()
+    page.set_default_timeout(4000)  # fail fast: the app renders synchronously
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(url)
