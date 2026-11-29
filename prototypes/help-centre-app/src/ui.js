@@ -102,16 +102,17 @@
       var p2 = function (n) { return ('0' + n).slice(-2); };
       var stamp = function (d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + 'T' + p2(d.getHours()) + p2(d.getMinutes()) + '00'; };
       var tx = function (s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
-      var now = window.DigiiData ? window.DigiiData.now() : new Date(), lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Digii student portal prototype//EN', 'CALSCALE:GREGORIAN'];
+      var now = window.DigiiData ? window.DigiiData.now() : new Date(), utc = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), lines =['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Digii student portal prototype//EN', 'CALSCALE:GREGORIAN'];
       events.forEach(function (x, i) {
         var end = new Date(x.start.getTime() + (x.mins || 60) * 60000);
-        lines.push('BEGIN:VEVENT', 'UID:' + stamp(x.start) + '-' + i + '-' + tx(x.title).replace(/[^A-Za-z0-9]+/g, '').slice(0, 24) + '@digii-prototype', 'DTSTAMP:' + stamp(now), 'DTSTART:' + stamp(x.start), 'DTEND:' + stamp(end), 'SUMMARY:' + tx(x.title));
+        lines.push('BEGIN:VEVENT', 'UID:' + stamp(x.start) + '-' + i + '-' + tx(x.title).replace(/[^A-Za-z0-9]+/g, '').slice(0, 24) + '@digii-prototype', 'DTSTAMP:' + utc, 'DTSTART:' + stamp(x.start), 'DTEND:' + stamp(end), 'SUMMARY:' + tx(x.title));
         if (x.place) lines.push('LOCATION:' + tx(x.place));
         if (x.note) lines.push('DESCRIPTION:' + tx(x.note));
         lines.push('END:VEVENT');
       });
       lines.push('END:VCALENDAR');
-      return lines.join('\r\n');
+      // Fold lines longer than 75 characters (RFC 5545 section 3.1): CRLF, then one space.
+      return lines.map(function (l) { var out = []; while (l.length > 75) { out.push(l.slice(0, 75)); l = ' ' + l.slice(75); } out.push(l); return out.join('\r\n'); }).join('\r\n');
     },
     download: function (name, text, type) {
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name;

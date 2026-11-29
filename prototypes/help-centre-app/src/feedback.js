@@ -111,7 +111,7 @@
     actions: {
       fbRate: function (el) { var d = drafts[el.dataset.id], q = +el.dataset.q; d.ratings[q] = +el.dataset.v; d.err = ''; if (C.pointer()) d.step = q + 1; C.rerender(); },
       fbNext: function (el) { var d = drafts[el.dataset.id]; if (!d.ratings[d.step]) { d.err = 'Choose a rating from 1 to 5 first.'; return C.rerender(); } d.err = ''; d.step++; C.rerender(); var b = document.querySelector('[data-form="' + el.dataset.id + '"] .fb-dot, #fb-comment-' + el.dataset.id); if (b) b.focus(); },
-      fbBack: function (el) { var d = drafts[el.dataset.id]; d.err = ''; d.step = Math.max(0, (d.step || 0) - 1); C.rerender(); var b = document.querySelector('[data-form="' + el.dataset.id + '"] .fb-dot[aria-pressed="true"], [data-form="' + el.dataset.id + '"] .fb-dot'); if (b) b.focus(); },
+      fbBack: function (el) { var d = drafts[el.dataset.id]; d.err = ''; d.step = Math.max(0, (d.step || 0) - 1); C.rerender(); var f = document.querySelector('[data-form="' + el.dataset.id + '"]'), b = f && (f.querySelector('.fb-dot[aria-pressed="true"]') || f.querySelector('.fb-dot')); if (b) b.focus(); },
       fbSubmit: function (el) {
         var id = el.dataset.id, d = drafts[id], err = submit(Dd.me, id, d.ratings.some(function (r) { return !r; }) ? [] : d.ratings, d.comment);
         if (err) { d.err = err; return C.rerender(); }

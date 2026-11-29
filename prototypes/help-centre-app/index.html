@@ -769,7 +769,7 @@ function renderBoard(){
   var active=document.activeElement, activeId=active&&active.id, selStart=null;
   try{if(active&&typeof active.selectionStart==='number')selStart=active.selectionStart;}catch(e){}
   var btnSel=null;if(active&&active.tagName==='BUTTON'&&active.dataset.act&&!activeId){btnSel='[data-act="'+CSS.escape(active.dataset.act)+'"]';['id','v','q','portal','key','comp'].forEach(function(k){if(active.dataset[k]!=null)btnSel+='[data-'+k+'="'+CSS.escape(active.dataset[k])+'"]';});}
-  b.innerHTML=roles.map(renderPortal).join('');
+  b.innerHTML=roles.map(renderPortal).join('')+photoPanel(); /* the photo viewer opens from any portal's ticket */
   roles.forEach(function(r){var el=document.getElementById('pb-'+r);if(el&&keep[r]!=null)el.scrollTop=keep[r];});
   if(activeId){var again=document.getElementById(activeId);if(again&&again!==document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(again.tagName)){again.focus();try{if(selStart!=null)again.setSelectionRange(selStart,selStart);}catch(e){}}}
   if(btnSel){var nb=b.querySelector(btnSel);if(nb&&nb!==document.activeElement)nb.focus({preventScroll:true});}
@@ -810,7 +810,7 @@ function renderStudentShell(){
   h+=hook('top','student');
   var owner=modFor('student',st.tab), enter=enterNext;enterNext=false;
   h+='<div class="sw-page'+(enter?' sw-enter'+(st.tab==='home'?' home':''):'')+'">'+(owner?'<div class="stack" data-mod="'+owner.id+'">'+owner.render('student',st.tab)+'</div>':renderStudent())+'</div>';
-  return h+'</div></div></div>'+hook('overlay','student')+notifPanel()+photoPanel()+'</section>';
+  return h+'</div></div></div>'+hook('overlay','student')+notifPanel()+'</section>';
 }
 /* ---------- student notifications (FIX-06): a popover on PC, a bottom sheet on phones ---------- */
 function notifPanel(){
@@ -988,7 +988,7 @@ function markStatus(id){var t=byId(id),Dd=window.DigiiData;if(t)t.since=Dd?Dd.no
 function dur(min){min=Math.max(0,Math.round(min));var d=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60;return d?d+(d===1?' day':' days')+(h?' '+h+' h':''):h?h+' h'+(m?' '+m+' min':''):m+' min';}
 function waitInfo(t){var tgt=TARGET_H[t.status];if(!tgt)return null;var Dd=window.DigiiData,now=Dd?Dd.now():new Date(),min=(now-since(t))/60000,pct=min/(tgt*60);return {min:min,target:tgt,pct:pct,state:pct>=1?['Late','rose']:pct>=0.7?['Due soon','amber']:['On time','teal']};}
 function photoThumb(t,size){return '<button type="button" class="hc-thumb" data-act="photoOpen" data-id="'+t.id+'" style="--s:'+size+'px" aria-label="View the photo attached to '+t.id+'">'+(t.photoData?'<img src="'+t.photoData+'" alt="">':photoArt(t))+'</button>';}
-function photoArt(t){return t.cat==='furniture'?'<svg aria-hidden="true" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M38 52h44v8H38zM42 60v26M78 60v26M42 52V22h18M66 14l14 6-4 30"/><path d="M60 22l3-4 3 4-3 3z" stroke="var(--viz-rose)"/></svg>':'<svg aria-hidden="true" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 70h72M36 70V40l24-16 24 16v30"/><path d="M54 70V54h12v16" stroke="var(--viz-rose)"/></svg>';}
+function photoArt(t){return t.cat==='furniture'?'<svg aria-hidden="true" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M38 52h44v8H38zM42 60v26M78 60v26M42 52V22h18M66 14l14 6-4 30"/><path d="M60 22l3-4 3 4-3 3z" stroke="var(--viz-rose)"/></svg>':'<svg aria-hidden="true" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="16" width="76" height="64" rx="6"/><circle cx="44" cy="36" r="6"/><path d="M22 70l22-18 16 12 14-10 24 18"/></svg>';}
 var CATSTATS=[['Wi-Fi and IT',9,18],['Electrical',7,26],['Plumbing',5,14],['Furniture',4,52],['Classroom AV',2,30]];
 function catText(c){return c[0]+' · '+c[1]+' requests · '+c[2]+' h on average to fix.'+(c[0]==='Furniture'?' Furniture takes longest because new parts need approval first.':'');}
 function catChart(){
@@ -1017,7 +1017,7 @@ function photoPanel(){
   var id=S.p.student.photo, t=id&&byId(id);
   if(!t)return '';
   return '<div class="ph-bg"><div class="ph-view" id="photo-view" role="dialog" aria-modal="true" aria-labelledby="ph-h"><div class="ph-bar"><h2 id="ph-h">'+t.id+' · photo 1 of 1</h2><button type="button" class="btn ph-close" data-act="photoClose">Close</button></div>'+
-    '<div class="ph-stage">'+(t.photoData?'<img src="'+t.photoData+'" alt="Photo attached to '+t.id+'">':'<div class="ph-art" role="img" aria-label="Drawing standing in for the photo of '+esc(t.title)+'">'+photoArt(t)+'</div>')+'</div>'+
+    '<div class="ph-stage">'+(t.photoData?'<img src="'+t.photoData+'" alt="Photo attached to '+t.id+'">':'<div class="ph-art" role="img" aria-label="Sample drawing standing in for the photo attached to '+t.id+'">'+photoArt(t)+'</div>')+'</div>'+
     '<p class="ph-cap"><strong>'+esc(t.title)+'</strong></p><p class="ph-sub">'+(t.photoData?'Added by you.':'Sample photo: a drawing stands in for the real picture.')+' Press Esc or Close to go back.</p></div></div>';
 }
 function closePhoto(){var id=S.p.student.photo;S.p.student.photo=null;renderBoard();var b=document.querySelector('[data-act="photoOpen"][data-id="'+id+'"]');if(b)b.focus({preventScroll:true});}

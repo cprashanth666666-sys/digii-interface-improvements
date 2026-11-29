@@ -312,3 +312,19 @@ def test_batch2_headings_are_in_order(app):
         levels = pane(page, "student").evaluate("p => [...p.querySelectorAll('h1,h2,h3,h4')].filter(h => h.offsetWidth).map(h => +h.tagName[1])")
         assert levels[0] == 2 and levels.count(2) == 1, (tab, levels)
         assert all(b - a <= 1 for a, b in zip(levels, levels[1:])), (tab, levels)
+
+
+def test_calendar_file_uses_utc_stamp_and_folds_long_lines(app):
+    page = student(app)
+    out = page.evaluate("DigiiUI.ics([{title: 'Event', start: new Date(2026, 11, 4, 17, 30), mins: 60, note: 'x'.repeat(200)}])")
+    stamp = [l for l in out.split("\r\n") if l.startswith("DTSTAMP:")][0]
+    assert stamp.endswith("Z")
+    assert all(len(l) <= 75 for l in out.split("\r\n"))
+
+
+def test_photo_opens_from_the_faculty_view(app):
+    page = app()
+    layout(page, "faculty")
+    page.evaluate("DigiiCore.state().p.faculty.view = 'detail'; DigiiCore.state().p.faculty.sel = 'HC-1043'; DigiiCore.rerender()")
+    pane(page, "faculty").locator('[data-act="photoOpen"]').click()
+    assert page.locator("#photo-view").count() == 1
