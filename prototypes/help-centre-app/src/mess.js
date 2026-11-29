@@ -114,6 +114,15 @@
 
   window.DigiiMess = {
     meals: function () { return meals.map(function (m) { return Object.assign({}, m); }); },
+    /* The meal being served now, or the next one (tomorrow's breakfast after dinner). */
+    next: function () {
+      var n = Dd.now(), m = n.getHours() * 60 + n.getMinutes();
+      for (var i = 0; i < meals.length; i++) {
+        var x = meals[i];
+        if (m < mins(x.end)) return Object.assign({ serving: m >= mins(x.start), tomorrow: false }, x);
+      }
+      return Object.assign({ serving: false, tomorrow: true }, meals[0]);
+    },
     menu: function (d) { return Object.assign({}, MENU[d]); },
     upcoming: upcoming,
     mins: mins

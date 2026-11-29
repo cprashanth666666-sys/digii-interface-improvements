@@ -14,7 +14,7 @@
   var ACTIVE = { normal: 1, movedIn: 1, added: 1 };
   var overrides, added, log, view, fac, seq;
   function blankFac() { return { open: null, mode: 'next', choice: '', pick: '', reason: '', err: '', addUnit: '', addSlot: '', addReason: '', addErr: '' }; }
-  function reset() { overrides = {}; added = []; log = []; seq = 1; view = { as: Dd.me, week: 0, day: null, mode: 'grid', popup: null }; fac = blankFac(); }
+  function reset() { overrides = {}; added = []; log = []; seq = 1; view = { as: Dd.me, week: 0, day: null, mode: null, popup: null, miss: 1 }; fac = blankFac(); }
   reset();
 
   function mins(t) { var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1]); }
@@ -253,20 +253,21 @@
   }
   function studentTab() {
     var sid = view.as, s = Dd.student(sid), days = weekDays(), k = selectedDay(days);
-    var h = '<div class="mhead"><h3>My timetable</h3><span class="pm">' + esc(Dd.batches[2].name + ' · ' + Dd.batches[2].term) + '</span></div>';
+    var mode = curMode();
+    var h = '<div class="mhead"><h2 class="sw-h2">My timetable</h2><span class="pm">' + esc(Dd.batches[2].name + ' · ' + Dd.batches[2].term) + '</span></div>';
     h += '<p style="margin:0"><strong>' + esc(s.name) + '</strong> · ' + (s.section === 'BA' ? 'Section BA (PGDM BA)' : 'Section ' + esc(s.section)) + '</p>';
     h += '<p class="pm" style="margin:0">Your courses: ' + Dd.unitsOf(sid).map(function (u) { return esc(u.replace(/^IB-[A-D]$/, 'IB')); }).join(' · ') + '</p>';
     h += U.field('tt-as', 'Preview as (demo)', U.select('tt-as', 'timetable', 'as', Dd.students.filter(function (x) { return x.year === 2; }).map(function (x) { return [x.id, x.name + ' · Section ' + x.section]; }), sid));
     h += changesBox(sid, days);
-    h += U.chips('ttMode', [['grid', 'Grid'], ['list', 'List']], view.mode, 'Timetable view');
+    h += U.segs('ttMode', [['list', 'Agenda'], ['grid', 'Week grid'], ['att', 'Attendance']], mode, 'Timetable view');
+    if (mode === 'att') return h + attChart(sid, true) + attTable(sid) + popup(sid);
     h += '<div class="rowflex"><button type="button" class="btn btn-s" data-act="ttWeek" data-v="-1">Previous week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="0" aria-pressed="' + (view.week === 0) + '">This week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="1">Next week</button></div>';
-    h += '<p class="pm" style="margin:0">Week of ' + esc(Dd.fmtDay(days[0])) + '. Tap a period for details' + (view.mode === 'grid' ? '; scroll sideways on a phone' : '') + '.</p>';
-    if (view.mode === 'grid') h += gridView(days, sid);
+    h += '<p class="pm" style="margin:0">Week of ' + esc(Dd.fmtDay(days[0])) + '. Tap a period for details.</p>';
+    if (mode === 'grid') h += gridView(days, sid);
     else {
-      h += '<div class="sub" role="group" aria-label="Choose a day">' + days.map(function (d) { var dk = Dd.dateKey(d); return '<button type="button" class="mchip" data-act="ttDay" data-v="' + dk + '" aria-pressed="' + (dk === k) + '">' + Dd.DAYS[d.getDay()] + ' ' + d.getDate() + '</button>'; }).join('') + '</div>';
-      h += dayCard(k, sid);
+      h += '<div class="tt-days" role="group" aria-label="Choose a day">' + days.map(function (d) { var dk = Dd.dateKey(d); return '<button type="button" class="tt-dp" data-act="ttDay" data-v="' + dk + '" aria-pressed="' + (dk === k) + '" aria-label="' + esc(Dd.fmtDay(d)) + '"><span>' + Dd.DAYS[d.getDay()] + '</span><b>' + d.getDate() + '</b></button>'; }).join('') + '</div>';
+      h += dayCard(k, sid) + attChart(sid, false);
     }
-    h += attTable(sid);
     return h + popup(sid);
   }
 
@@ -278,10 +279,44 @@
       return { c: c, held: h, attended: a, pct: pct, low: low, need: low ? Math.ceil((BAR * h - 100 * a) / (100 - BAR)) : 0, canMiss: low ? 0 : Math.floor((100 * a - BAR * h) / BAR) };
     });
   }
+  var RCOL = { below: 'rose', limit: 'amber', ok: 'teal' };
+  function riskOf(r) { return r.low ? 'below' : r.canMiss === 0 ? 'limit' : 'ok'; }
+  function riskText(r) { return r.low ? 'attend next ' + r.need : r.canMiss + (r.canMiss === 1 ? ' skip left' : ' skips left'); }
+  function byRisk(sid) { return att(sid).slice().sort(function (a, b) { return a.pct - b.pct || a.canMiss - b.canMiss; }); }
+  function overall(rows) { var h = 0, g = 0; rows.forEach(function (r) { h += r.held; g += r.attended; }); return h ? (Math.round(1000 * g / h) / 10).toFixed(1) : '0.0'; }
+  function attRow(r, key) {
+    var k = riskOf(r);
+    return '<div class="vz-row static" data-risk="' + k + '" data-pct="' + r.pct + '" data-unit="' + esc(r.c.id) + '"><span class="vz-lab"><span>' + esc(r.c.label) + '</span><span class="v">' + r.pct.toFixed(1) + '% · ' + riskText(r) + '</span></span>' +
+      '<span class="vz-track" aria-hidden="true"><span class="vz-seg' + C.vzGrow(key) + '" style="width:' + Math.min(100, r.pct) + '%;--c:var(--viz-' + RCOL[k] + ')"></span><span class="vz-tick" style="left:calc(' + BAR + '% - 1px)"></span></span></div>';
+  }
+  function legend() { return '<ul class="vz-legend" aria-label="Key"><li><i style="--c:var(--viz-rose)"></i>Below ' + BAR + '%</li><li><i style="--c:var(--viz-amber)"></i>No skips left</li><li><i style="--c:var(--viz-teal)"></i>On track</li></ul>'; }
+  function attChart(sid, full) {
+    var rows = byRisk(sid);
+    if (!rows.length) return '<p class="pm" style="margin:0">Attendance is shown for the signed-in student only.</p>';
+    var h = '<section class="vz" aria-labelledby="attc-h"><h3 id="attc-h">Attendance by course</h3><p class="vz-sub">' + overall(rows) + '% overall · sorted by risk · the tick marks the ' + BAR + '% line</p>' +
+      '<div class="vz-rows">' + rows.map(function (r) { return attRow(r, 'att'); }).join('') + '</div>' + legend() + '</section>';
+    return h + (full ? whatIf(rows) : '');
+  }
+  function whatIf(rows) {
+    var r = rows.filter(function (x) { return !x.low; })[0];
+    if (!r) return '';
+    var k = view.miss, np = Math.round(1000 * r.attended / (r.held + k)) / 10, below = 100 * r.attended < BAR * (r.held + k);
+    var msg = k === 0 ? r.c.label + ' stays at ' + r.pct.toFixed(1) + '%.' : r.c.label + ' would drop to ' + np.toFixed(1) + '%' + (below ? ', below the ' + BAR + '% line.' : ', still at or above ' + BAR + '%.');
+    return '<section class="vz-whatif" data-whatif aria-labelledby="wi-h"><h3 id="wi-h">What if I miss more classes?</h3><p>' + esc(r.c.label) + ' is your closest course to the line. Choose how many more of its classes you might miss.</p>' +
+      U.segs('ttMiss', [['0', 'Miss 0'], ['1', 'Miss 1'], ['2', 'Miss 2']], String(k), 'Classes you might miss') + '<p class="vz-read" aria-live="polite">' + esc(msg) + '</p></section>';
+  }
+  function homePulse() {
+    var rows = byRisk(Dd.me);
+    if (!rows.length) return '';
+    var top = rows.slice(0, 3), rest = rows.slice(3), okRest = rest.every(function (r) { return riskOf(r) === 'ok'; });
+    return '<section class="vz bare" data-mod="timetable" aria-labelledby="pulse-h"><h3 id="pulse-h">Attendance pulse</h3><p class="vz-sub">' + overall(rows) + '% overall · minimum ' + BAR + '% in each course</p><div class="vz-rows">' + top.map(function (r) { return attRow(r, 'pulse'); }).join('') + '</div>' +
+      '<p class="vz-sub">The tick marks the ' + BAR + '% line.' + (rest.length ? ' ' + rest.length + ' more ' + (rest.length === 1 ? 'course is' : 'courses are') + (okRest ? ' on track.' : ' in the full list.') : '') + '</p>' +
+      '<button type="button" class="btn btn-s" data-act="ttAttendance">Open attendance</button></section>';
+  }
   function attTable(sid) {
     var rows = att(sid);
-    if (!rows.length) return '<p class="pm" style="margin:0">Attendance is shown for the signed-in student only.</p>';
-    return '<section class="stack" aria-labelledby="att-h"><div class="mhead"><h3 id="att-h">Attendance · ' + esc(Dd.batches[2].term) + '</h3><span class="pm">Minimum ' + BAR + '% in each course</span></div><div class="mlist" role="list">' +
+    if (!rows.length) return '';
+    return '<section class="stack" aria-labelledby="att-h"><div class="mhead"><h3 id="att-h">Course by course · ' + esc(Dd.batches[2].term) + '</h3><span class="pm">Minimum ' + BAR + '% in each course</span></div><div class="mlist" role="list">' +
       rows.map(function (r) {
         return '<div class="post" role="listitem"><div class="pt">' + esc(r.c.label) + '</div><div class="bar"><div class="meter' + (r.low ? ' low' : '') + '" aria-hidden="true"><i style="width:' + Math.min(100, r.pct) + '%"></i></div><span class="mono">' + r.pct.toFixed(1) + '%</span></div><p class="pm">Attended ' + r.attended + ' of ' + r.held + ' classes</p><p style="margin:0">' +
           (r.low ? '<span class="ctag warn">Below ' + BAR + '%</span> Attend the next ' + r.need + ' classes to get back to ' + BAR + '%.' : r.canMiss ? '<span class="ctag ok">On track</span> You can miss ' + r.canMiss + ' more and stay at ' + BAR + '% or above.' : '<span class="ctag warn">At the limit</span> Missing one more class takes you below ' + BAR + '%.') + '</p></div>';
@@ -364,6 +399,13 @@
     return h + '<button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="tt">Open timetable</button></section>';
   }
 
+  /* ---------- Agenda or week grid: the grid needs a wide portal (FIX-07) ---------- */
+  var wide = null;
+  function measureWide() { var el = document.querySelector('.sw .sw-cq'); if (el) return el.clientWidth >= 1000; return C.state().layout === 'student' && window.innerWidth - 32 >= 1000; }
+  function curMode() { if (view.mode) return view.mode; if (wide === null) wide = measureWide(); return wide ? 'grid' : 'list'; }
+  function checkWidth() { if (view.mode) return; var w = measureWide(); if (w !== wide) { wide = w; if (C.state().p.student.tab === 'tt') C.rerender(); } }
+  window.addEventListener('resize', checkWidth);
+
   /* ---------- popup open/close, Esc and focus trap ---------- */
   function openPopup(el) {
     view.popup = el.dataset.key; view.popupDate = el.dataset.date; view.popupState = el.dataset.state; C.rerender();
@@ -395,11 +437,14 @@
     id: 'timetable',
     tabs: { student: [['tt', 'Timetable', 10]], faculty: [['tt', 'Timetable', 55]] },
     render: function (role) { return role === 'faculty' ? facultyTab() : studentTab(); },
-    hooks: { homeAcademics: homeAcademics },
+    hooks: { homeAcademics: homeAcademics, homePulse: homePulse },
+    afterRender: checkWidth,
+    go: function (role, sub) { if (role === 'student' && sub === 'att') view.mode = 'att'; },
     actions: {
       ttWeek: function (el) { var v = +el.dataset.v; view.week = v === 0 ? 0 : view.week + v; view.day = null; C.rerender(); },
       ttDay: function (el) { view.day = el.dataset.v; C.rerender(); },
       ttMode: function (el) { view.mode = el.dataset.v; C.rerender(); },
+      ttMiss: function (el) { view.miss = +el.dataset.v; C.rerender(); },
       ttOpen: openPopup,
       ttClose: closePopup,
       ttFacOpen: function (el) { var k = el.dataset.key; fac = Object.assign(blankFac(), { addUnit: fac.addUnit, open: fac.open === k ? null : k }); C.rerender(); },

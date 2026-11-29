@@ -3,8 +3,14 @@ and faculty rescheduling to the next free slot. Demo clock: Monday 30 Nov 2026, 
 from helpers import a11y_issues, go, layout, overflows, pane
 
 
-def student_day(page, key):
+def tt_grid(page):
+    """Open the timetable in the week grid. Agenda is the default in narrow views (FIX-07); these checks read the whole week."""
     go(page, "student", "tt")
+    pane(page, "student").locator('[data-act="ttMode"][data-v="grid"]').click()
+
+
+def student_day(page, key):
+    tt_grid(page)
     return pane(page, "student").locator(f'[data-day="{key}"]').inner_text()
 
 
@@ -24,14 +30,14 @@ def test_shows_only_my_periods_for_my_section_and_electives(app):
 
 def test_view_as_another_student_changes_section_and_electives(app):
     page = app()
-    go(page, "student", "tt")
+    tt_grid(page)
     pane(page, "student").locator("#tt-as").select_option("fatima")
     assert periods(page, "2026-11-30") == ["APD G2 08:00", "APD G2 09:00", "BM&IMC G2 10:25", "ERP 11:45", "MA G2 14:00", "MA G2 15:20", "IB-A 16:35"]
 
 
 def test_thursday_extended_class_and_placement_talks_are_personal(app):
     page = app()
-    go(page, "student", "tt")
+    tt_grid(page)
     pane(page, "student").locator('[data-act="ttWeek"][data-v="1"]').click()  # Thu 3 Dec is a holiday, use Thu 10 Dec
     s = pane(page, "student")
     mine = periods(page, "2026-12-10")
@@ -67,16 +73,16 @@ def test_tap_a_period_opens_details_popup_and_esc_closes_it(app):
 
 def test_popup_shows_the_room_note_for_apd_g1_on_tuesday(app):
     page = app()
-    go(page, "student", "tt")
+    tt_grid(page)
     pane(page, "student").locator("#tt-as").select_option("neha")
     pane(page, "student").locator('[data-day="2026-12-01"] [data-act="ttOpen"][data-unit="APD G1"][data-start="15:20"]').click()
     txt = page.locator('[role="dialog"]').inner_text()
     assert "Agile Product Development" in txt and "G1" in txt and "Held in G1" in txt
 
 
-def test_grid_is_the_default_view_like_the_sheet(app):
+def test_week_grid_matches_the_sheet(app):
     page = app()
-    go(page, "student", "tt")
+    tt_grid(page)
     s = pane(page, "student")
     grid = s.locator("table[data-grid]")
     assert grid.count() == 1
@@ -93,7 +99,7 @@ def test_grid_is_the_default_view_like_the_sheet(app):
 
 def test_long_periods_span_their_columns(app):
     page = app()
-    go(page, "student", "tt")
+    tt_grid(page)
     pane(page, "student").locator('[data-act="ttWeek"][data-v="1"]').click()
     cell = pane(page, "student").locator('tr[data-day="2026-12-10"] td', has=page.locator('[data-unit="MA G1"][data-start="15:15"]'))
     assert int(cell.get_attribute("colspan") or 1) >= 2
@@ -101,7 +107,7 @@ def test_long_periods_span_their_columns(app):
 
 def test_list_view_is_still_available(app):
     page = app()
-    go(page, "student", "tt")
+    tt_grid(page)
     pane(page, "student").locator('[data-act="ttMode"][data-v="list"]').click()
     s = pane(page, "student")
     assert s.locator("table[data-grid]").count() == 0
@@ -151,7 +157,7 @@ def test_move_to_next_free_slot_tells_only_that_group(app):
     log = page.evaluate("DigiiTimetable.log()")
     assert sorted(log[-1]["recipients"]) == ["ananya", "neha"]
     assert page.evaluate("DigiiCore.state().unread.student") == before + 1
-    go(page, "student", "tt")
+    tt_grid(page)
     day = pane(page, "student").locator('[data-day="2026-12-04"]').inner_text()
     assert "Moved" in day and "Moved to Fri 4 Dec, 17:50" in day
     assert "Faculty at a conference" in pane(page, "student").locator("[data-changes]").inner_text()
@@ -206,7 +212,7 @@ def test_changes_this_week_lists_my_changes_only(app):
     assert page.evaluate(f"DigiiTimetable.cancel('{other}', 'Faculty travelling')") == ""
     fiss = page.evaluate("DigiiTimetable.occurrencesFor('dr-raju-g').find(o => o.date === '2026-12-02').key")
     assert page.evaluate(f"DigiiTimetable.cancel('{fiss}', 'Not my course')") == ""
-    go(page, "student", "tt")
+    tt_grid(page)
     box = pane(page, "student").locator("[data-changes]").inner_text()
     assert "Marketing Analytics" in box and "Financial Risk Management" in box
     assert "Fixed Income Securities" not in box
@@ -217,6 +223,7 @@ def test_changes_this_week_lists_my_changes_only(app):
 def test_attendance_uses_my_units_against_85(app):
     page = app()
     go(page, "student", "tt")
+    pane(page, "student").locator('[data-act="ttMode"][data-v="att"]').click()
     txt = pane(page, "student").inner_text()
     assert "Brand Management and IMC · G1" in txt and "80.0%" in txt and "Attend the next 7 classes" in txt
 
@@ -232,7 +239,7 @@ def test_home_next_class_and_search(app):
 def test_timetable_screens_accessible_and_fit_phone(app):
     page = app(width=375, height=800)
     layout(page, "student")
-    go(page, "student", "tt")
+    tt_grid(page)
     assert a11y_issues(page) == [] and not overflows(page)
     pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"]').first.click()
     assert a11y_issues(page, "body") == [] and not overflows(page)

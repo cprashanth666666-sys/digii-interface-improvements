@@ -32,7 +32,7 @@
     });
     return out;
   }
-  function reset() { courses = build(); queries = []; view = { sub: 'marks', term: 't5', open: {}, all: false }; qd = null; ans = {}; }
+  function reset() { courses = build(); queries = []; view = { sub: 'marks', term: 't5', open: {}, all: false, chart: 'chart', ticket: false }; qd = null; ans = {}; }
   reset();
 
   function byId(id) { return courses.filter(function (c) { return c.id === id; })[0]; }
@@ -78,14 +78,59 @@
       '</tbody><tfoot><tr><td>Total' + (t.complete ? '' : ' so far (' + t.weight + '% of the course)') + '</td><td class="num">' + t.total.toFixed(2) + '</td></tr></tfoot></table></article>';
   }
 
+  /* ---------- charts (student redesign batch 1): stacked weighted marks for Term 5, ranked totals for Term 3 ---------- */
+  var SERIES = { quiz: ['Quiz', '--viz-indigo'], asg: ['Assignment', '--viz-teal'], proj: ['Project', '--viz-amber'], mid: ['Mid-term', '--viz-rose'], end: ['End-term', '--ink-2'] };
+  function rowText(c) {
+    var t = totals(c), pub = c.components.filter(function (x) { return x.published; });
+    return c.name + ': ' + pub.map(function (x) { return x.name + ' ' + weighted(x).toFixed(2); }).join(' · ') + '. Total ' + t.total.toFixed(2) + ' of ' + t.weight + ' assessed so far.';
+  }
+  function segText(c, x) { return c.name + ' · ' + x.name + ': ' + x.score + ' of ' + x.max + ' marks, worth ' + weighted(x).toFixed(2) + ' of ' + x.weight + ' in the total.'; }
+  function t5Chart(cs) {
+    var used = COMP.filter(function (k) { return cs.some(function (c) { return c.components.some(function (x) { return x.id === k[0] && x.published; }); }); });
+    var h = '<section class="vz" data-chart="t5" aria-labelledby="t5c-h"><div class="mhead"><h3 id="t5c-h">Term 5 so far</h3>' + U.segs('rsView', [['chart', 'Chart'], ['table', 'Table']], view.chart, 'Show Term 5 marks as') + '</div>' +
+      '<p class="vz-sub">Weighted marks by component, out of 100. The end-term exam is worth up to ' + Dd.institute.endTermMaxWeight + '% and comes later.</p>';
+    if (view.chart === 'table') {
+      return h + '<div class="scrollx"><table class="dt"><caption class="vh">Term 5 weighted marks by component</caption><thead><tr><th scope="col">Course</th>' + used.map(function (k) { return '<th scope="col" class="num">' + SERIES[k[0]][0] + '</th>'; }).join('') + '<th scope="col" class="num">Total</th></tr></thead><tbody>' +
+        cs.map(function (c) { var t = totals(c); return '<tr><th scope="row">' + esc(c.name) + '</th>' + used.map(function (k) { var x = c.components.filter(function (y) { return y.id === k[0]; })[0]; return '<td class="num">' + (x && x.published ? weighted(x).toFixed(2) : '–') + '</td>'; }).join('') + '<td class="num">' + t.total.toFixed(2) + ' of ' + t.weight + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+    }
+    var grow = C.vzGrow('t5');
+    h += '<ul class="vz-legend" aria-label="Key">' + used.map(function (k) { return '<li><i style="--c:var(' + SERIES[k[0]][1] + ')"></i>' + SERIES[k[0]][0] + '</li>'; }).join('') + '</ul><div class="vz-rows">';
+    h += cs.map(function (c) {
+      var t = totals(c);
+      return '<button type="button" class="vz-row" data-act="rsRow" data-row="' + c.id + '" data-value="' + t.total.toFixed(2) + '"><span class="vz-lab"><span>' + esc(c.name) + '</span><span class="v">' + t.total.toFixed(2) + ' of ' + t.weight + '</span></span>' +
+        '<span class="vz-track" aria-hidden="true"><span class="vz-fill' + grow + '" data-grow>' + c.components.filter(function (x) { return x.published; }).map(function (x) {
+          return '<span class="vz-seg" data-seg="' + x.id + '" style="width:' + weighted(x) + '%;--c:var(' + SERIES[x.id][1] + ')"></span>';
+        }).join('') + '</span></span></button>';
+    }).join('');
+    return h + '</div><p class="vz-read" data-readout aria-live="polite">Tap, hover or focus a course to see what each part is worth.</p></section>';
+  }
+  function t3Chart(cs) {
+    var g = tgpa('t3'), grow = C.vzGrow('t3');
+    var rows = cs.slice().sort(function (a, b) { return totals(b).total - totals(a).total; });
+    return '<section class="vz" data-chart="t3" aria-labelledby="t3c-h"><h3 id="t3c-h">Term 3 · TGPA ' + (g == null ? '–' : g.toFixed(2)) + ' of 8</h3><p class="vz-sub">Course totals out of 100, highest first. ' + cs.length + ' courses, ' + cs.reduce(function (a, c) { return a + c.credits; }, 0) + ' credits.</p><div class="vz-rows">' +
+      rows.map(function (c) { var t = totals(c); return '<div class="vz-row static" data-row="' + c.id + '" data-value="' + t.total.toFixed(2) + '"><span class="vz-lab"><span>' + esc(c.name) + '</span><span class="v">' + t.total.toFixed(2) + ' · ' + grade(t.total)[0] + '</span></span><span class="vz-track" aria-hidden="true"><span class="vz-seg' + grow + '" data-grow style="width:' + t.total + '%;--c:var(--viz-indigo)"></span></span></div>'; }).join('') +
+      '</div></section>';
+  }
+  /* ---------- exam schedule (FIX-04). Dates, rooms and seats are SAMPLE values. ---------- */
+  var EXAMS = [['IB-B', '2026-12-14', '10:00', '12:00'], ['MA G1', '2026-12-15', '10:00', '12:00'], ['B2B G2', '2026-12-15', '14:30', '16:30'], ['FRM G1', '2026-12-16', '10:00', '12:00'], ['BM&IMC G1', '2026-12-17', '10:00', '12:00'], ['VA&AI G1', '2026-12-18', '10:00', '12:00'], ['AIM', '2026-12-19', '10:00', '12:00']];
+  function examsView() {
+    var mine = EXAMS.filter(function (e) { return Dd.enrolled(Dd.me, e[0]); });
+    var low = window.DigiiTimetable ? window.DigiiTimetable.attendance(Dd.me).filter(function (r) { return r.low; }) : [];
+    var h = '<section class="stack" aria-labelledby="ex-h"><h3 id="ex-h">Term 5 end-term exams</h3><p class="pm" style="margin:0">Sample schedule. The exam cell publishes the final timetable and seating.</p><ul class="ex-list">' +
+      mine.map(function (e) { var u = Dd.unit(e[0]); return '<li data-exam="' + esc(e[0]) + '"><span class="mono ex-d">' + esc(Dd.fmtDay(Dd.fromKey(e[1]))) + ' · ' + e[2] + '–' + e[3] + '</span><strong>' + esc(u.name) + '</strong><span class="pm">1st Batch Hall · Seat B-14</span></li>'; }).join('') + '</ul>';
+    h += '<div><button type="button" class="btn btn-s" data-act="rsTicket" aria-expanded="' + view.ticket + '" aria-controls="ex-ticket">' + (view.ticket ? 'Hide hall ticket status' : 'View hall ticket status') + '</button></div>';
+    if (view.ticket) h += '<div class="notice amber" id="ex-ticket"><strong>Not yet issued.</strong> Hall tickets are issued on Thu 10 Dec, once fees and attendance are cleared (sample date).' + (low.length ? ' Attendance is below ' + Dd.institute.attendanceBar + '% in ' + low.map(function (r) { return r.c.label; }).join(', ') + '. Talk to the exam cell before then.' : '') + '</div>';
+    return h + '</section>';
+  }
+
   function studentTab() {
     var openForms = window.DigiiFeedback ? window.DigiiFeedback.openFor(Dd.me).length : 0;
-    var h = '<div class="mhead"><h3>Results</h3></div>' + U.chips('rsSub', [['marks', 'Marks'], ['feedback', 'Course feedback', openForms || null]], view.sub, 'Results sections');
+    var h = '<div class="mhead"><h2 class="sw-h2">Results</h2></div>' + U.segs('rsSub', [['marks', 'Marks'], ['exams', 'Exams'], ['feedback', 'Course feedback', openForms || null]], view.sub, 'Results sections');
     if (view.sub === 'feedback') return h + (window.DigiiFeedback ? window.DigiiFeedback.studentView() : '');
-    h += U.chips('rsTerm', [['t5', 'Term 5 (now)'], ['t3', 'Term 3']], view.term, 'Choose a term');
-    var cs = courses.filter(function (c) { return c.term === view.term; }), g = tgpa(view.term);
-    h += view.term === 't3' ? '<div class="kpi"><div><b>' + (g == null ? '–' : g.toFixed(2)) + '</b><span>TGPA out of 8</span></div><div><b>' + cs.length + '</b><span>Courses</span></div><div><b>' + cs.reduce(function (a, c) { return a + c.credits; }, 0) + '</b><span>Credits</span></div></div>' :
-      '<div class="notice blue" role="status">Term 5 is in progress. Marks appear here as each component is published; the end-term exam is worth ' + Dd.institute.endTermMaxWeight + '%.</div>';
+    if (view.sub === 'exams') return h + examsView();
+    h += U.segs('rsTerm', [['t5', 'Term 5 (now)'], ['t3', 'Term 3']], view.term, 'Choose a term');
+    var cs = courses.filter(function (c) { return c.term === view.term; });
+    h += view.term === 't3' ? t3Chart(cs) : t5Chart(cs);
     h += '<div><button type="button" class="btn btn-s" data-act="rsAll" aria-pressed="' + view.all + '">' + (view.all ? 'Collapse all courses' : 'Show every breakdown') + '</button></div><div class="mlist">' + cs.map(card).join('') + '</div>';
     h += '<details class="box"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">How grades are worked out</summary><p class="pm">Weighted marks = marks ÷ maximum × weight. They add up to the total out of 100. Grade scale (8 points, sample cut-offs): ' + SCALE.map(function (s) { return s[0] + ' ' + s[1] + (s[2] ? ' (' + s[2] + '+)' : ''); }).join(' · ') + '. TGPA is the credit-weighted average of grade points.</p></details>';
     return h;
@@ -136,6 +181,18 @@
     C.rerender();
   }
 
+  /* The readout follows focus, hover and taps without redrawing, so focus stays put. */
+  var lastSeg = null;
+  function readout(row, text) { var box = row.closest('[data-chart]'), r = box && box.querySelector('[data-readout]'); if (r) r.textContent = text; }
+  document.addEventListener('click', function (e) { lastSeg = e.target.closest ? e.target.closest('[data-seg]') : null; }, true);
+  document.addEventListener('focusin', function (e) { var row = e.target.closest && e.target.closest('[data-chart="t5"] [data-row]'); if (row) { var c = byId(row.dataset.row); if (c) readout(row, rowText(c)); } });
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse' || !e.target.closest) return;
+    var row = e.target.closest('[data-chart="t5"] [data-row]'); if (!row) return;
+    var c = byId(row.dataset.row), sg = e.target.closest('[data-seg]'), x = sg && c && c.components.filter(function (y) { return y.id === sg.dataset.seg; })[0];
+    if (c) readout(row, x ? segText(c, x) : rowText(c));
+  });
+
   window.DigiiResults = { all: function () { return courses; }, course: byId, totals: totals, grade: grade, tgpa: tgpa, queries: function () { return queries.slice(); } };
   C.register({
     id: 'results',
@@ -144,6 +201,9 @@
     go: function (role, sub) { if (role === 'student') view.sub = sub === 'feedback' ? 'feedback' : 'marks'; },
     actions: {
       rsSub: function (el) { view.sub = el.dataset.v; C.rerender(); },
+      rsView: function (el) { view.chart = el.dataset.v; C.rerender(); },
+      rsTicket: function () { view.ticket = !view.ticket; C.rerender(); },
+      rsRow: function (el) { var c = byId(el.dataset.row), seg = lastSeg && el.contains(lastSeg) ? lastSeg.dataset.seg : null, x = seg && c.components.filter(function (y) { return y.id === seg; })[0]; readout(el, x ? segText(c, x) : rowText(c)); },
       rsTerm: function (el) { view.term = el.dataset.v; qd = null; C.rerender(); },
       rqOpen: function (el) { qd = { course: el.dataset.id, comp: el.dataset.comp, text: '', err: '' }; C.rerender(); var t = document.getElementById('rq-text'); if (t) t.focus(); },
       rqClose: function () { qd = null; C.rerender(); },

@@ -284,6 +284,14 @@ Differences from the Figma P1:
 - Today at wide sizes uses two stacked columns (7:5) instead of a fixed bento grid, so tiles of different heights leave no gaps.
 - Ask Digii answers are scripted from the portal's own data. There is no AI model.
 
+**Redesign batch 1 is built** from the Figma page "Redesign · Batch 1" (fixes from the UX recommendations document, plus charts and motion). Tests: `tests/test_redesign.py`.
+
+Differences from the Figma batch 1:
+- The pass shows a large pass code, not a QR code: there is no QR library and no new packages are allowed.
+- Today keeps the Notice board and Events tiles and the phone header keeps the theme switch and Ask Digii, which the Figma frames left out.
+- The what-if picks the course closest to the 85% line, not a fixed day.
+- Placement drives have no "View drive" button: there is no drive page to open yet.
+
 ## Next step
 
 P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.
