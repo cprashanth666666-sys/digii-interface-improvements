@@ -117,6 +117,18 @@
     return h + '<div class="rowflex"><button type="button" class="btn btn-p" data-act="ttSave">Save and tell students</button><button type="button" class="btn btn-s" data-act="ttClose">Close</button></div></div>';
   }
 
+  /* A move must not overlap any class of the same faculty member or of any student enrolled in the course. */
+  function clashFor(s, key, dateK, st, en) {
+    var date = Dd.fromKey(dateK), viewers = [{ faculty: s.faculty, who: Dd.facultyName(s.faculty) }].concat(Dd.studentsOf(s.course).map(function (id) { return { student: id, who: 'enrolled students' }; }));
+    for (var i = 0; i < viewers.length; i++) {
+      var items = dayItems(date, viewers[i]).items;
+      for (var j = 0; j < items.length; j++) { var it = items[j];
+        if (it.key === key || it.state === 'cancelled' || it.state === 'movedOut') continue;
+        if (mins(it.start) < mins(en) && mins(st) < mins(it.end)) return { name: Dd.course(it.s.course).name, start: it.start, end: it.end, who: viewers[i].who };
+      }
+    }
+    return null;
+  }
   function save() {
     var e = edit, p = e.key.split('@'), s = Dd.sessions.filter(function (x) { return x.id === p[0]; })[0], c = Dd.course(s.course), from = Dd.fromKey(p[1]);
     var reason = e.reason.trim(), ov;
@@ -128,6 +140,8 @@
       if (nd.getDay() === 0) { e.err = 'Classes are not held on Sundays.'; return C.rerender(); }
       if (at(e.date, st) < Dd.now()) { e.err = 'The new time is already past.'; return C.rerender(); }
       if (mins(en) <= mins(st)) { e.err = 'The class must end after it starts.'; return C.rerender(); }
+      var clash = clashFor(s, e.key, e.date, st, en);
+      if (clash) { e.err = 'That time clashes with ' + clash.name + ' (' + clash.start + '–' + clash.end + ') for ' + clash.who + '. Choose another time.'; return C.rerender(); }
       ov = { type: 'move', date: e.date, start: st, end: en, room: e.room.trim() || s.room, reason: reason };
     } else ov = { type: 'cancel', reason: reason };
     overrides[e.key] = ov;

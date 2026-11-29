@@ -36,7 +36,8 @@
 
   function summary(f) {
     var r = f.responses, n = r.length;
-    if (n < MIN) return '<p class="pm" style="margin:0">Results appear once ' + MIN + ' or more students reply (' + n + ' so far). This keeps responses anonymous.</p>';
+    if (n < MIN) return '<p class="pm" style="margin:0">Results appear once ' + MIN + ' or more students reply and after the form closes (' + n + ' so far). This keeps responses anonymous.</p>';
+    if (window.DigiiFeedback.state(f) !== 'closed') return '<p class="pm" style="margin:0">Results appear after the form closes (' + n + ' replies so far), so a new reply cannot be matched to whoever just submitted.</p>';
     var Q = window.DigiiFeedback.QUESTIONS, avg = Q.map(function (_, i) { return r.reduce(function (a, x) { return a + x.ratings[i]; }, 0) / n; });
     var overall = avg.reduce(function (a, b) { return a + b; }, 0) / avg.length;
     var labelled = r.filter(function (x) { return x.comment; }).map(function (x) { return { c: x.comment, s: sentiment(x.comment) }; });

@@ -50,6 +50,14 @@ Student portal, built in six sprints on branch `feat/student-portal` (plan: `doc
 - **Sprint 6:** feedback analytics shown only with 5+ replies, word-list sentiment with negation and Hinglish (25/25 on an author-labelled set of 25 comments; not validated on real student comments); a "Coming up" deadlines list.
 #### Changed
 - Sample data now follows XIME Bangalore's public PGDM structure (xime.org/pgdm): six trimesters, Term 2 core course names, 85% attendance bar, end-term up to 40%. Faculty and student names stay fictional; no XIME logo is used.
+#### Fixed (from a fresh-reviewer pass of the whole branch)
+- Opening a ticket from a Maintenance notification failed when that pane was on the Mess or Gate tab.
+- Feedback anonymity: responses and respondents no longer share an order, results wait until the form closes, and faculty no longer get an alert per reply.
+- Marks queries alerted Dr. Iyer for other faculty members' courses.
+- Timetable moves could clash with another class; they are now refused.
+- An unused outpass never expired and blocked the next booking; the gate let students out at any time on the pass date instead of around the booked slot.
+- Keyboard focus was lost after every button press; search results and gate checks are now announced to screen readers.
+- Term 3 courses showed 0 students in faculty Results; tests now run in India time on any machine.
 #### Not done
 - Student-side review of live Digii (ADD-01), interviews and usability tests with students (ADD-02), grievance reporting (ADD-07), privacy notice (ADD-08), Messenger (MSG-01, waits for D4). Guides for the research are in `docs/research/`.
 

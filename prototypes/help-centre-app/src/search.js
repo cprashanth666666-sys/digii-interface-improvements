@@ -47,7 +47,10 @@
         else C.openTicket(link);
       }
     },
-    input: function (el) { q = el.value; C.rerender(); },
+    input: function (el) {
+      q = el.value; C.rerender();
+      if (q.trim().length >= 2) { var g = hits(q), n = g.reduce(function (a, x) { return a + x.items.length; }, 0); U.announce(n ? n + (n === 1 ? ' result' : ' results') + ' in ' + g.length + (g.length === 1 ? ' group' : ' groups') + ' for ' + q.trim() : 'No results for ' + q.trim()); }
+    },
     reset: function () { q = ''; }
   });
 })();

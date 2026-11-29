@@ -92,7 +92,7 @@
     var mine = courses.filter(function (c) { return c.faculty === ME_FAC; });
     var h = '<div class="mhead"><h3>Marks and queries</h3></div><div class="mlist">' + mine.map(function (c) {
       var pend = c.components.filter(function (x) { return x.score != null && !x.published; });
-      return '<div class="post"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + (c.term === 't5' ? 'Term 5' : 'Term 3') + ' · ' + Dd.studentsOf(c.id.slice(3)).length + ' students</p>' +
+      return '<div class="post"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + (c.term === 't5' ? 'Term 5' : 'Term 3') + ' · ' + (c.term === 't5' ? Dd.studentsOf(c.id.slice(3)).length : Dd.students.filter(function (s) { return s.year === 2; }).length) + ' students</p>' +
         (pend.length ? '<p style="margin:0">' + pend.map(function (x) { return x.name; }).join(', ') + ' entered, not yet visible to students.</p><div><button type="button" class="btn btn-p" data-act="rsPublish" data-id="' + c.id + '">Publish ' + esc(pend.map(function (x) { return x.name.toLowerCase(); }).join(', ')) + '</button></div>' : '<p class="pm">Everything entered is published.</p>') + '</div>';
     }).join('') + '</div>';
     var open = queries.filter(function (q) { return q.status === 'open' && byId(q.course).faculty === ME_FAC; });
@@ -113,8 +113,8 @@
     if (t.length < 10) { qd.err = 'Say what should be rechecked, in at least 10 characters.'; return C.rerender(); }
     var q = { id: 'Q' + (queries.length + 1), course: c.id, comp: x.id, student: Dd.me, text: t, status: 'open', at: Dd.now().toISOString() };
     queries.push(q); qd = null;
-    C.notify('faculty', 'Marks query: ' + c.name + ' (' + x.name + ') from ' + C.profile().name, 'go:results');
-    C.flash('student', 'Query sent to ' + Dd.facultyName(c.faculty) + '.');
+    if (c.faculty === ME_FAC) C.notify('faculty', 'Marks query: ' + c.name + ' (' + x.name + ') from ' + C.profile().name, 'go:results');
+    C.flash('student', 'Query sent to ' + Dd.facultyName(c.faculty) + '.' + (c.faculty === ME_FAC ? '' : ' (Only Dr. Meera Iyer has a pane in this prototype.)'));
     C.rerender();
   }
   function answer(id, uphold) {

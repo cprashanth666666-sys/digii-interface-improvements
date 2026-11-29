@@ -32,7 +32,7 @@ def test_reschedule_reaches_only_enrolled_students(app):
     assert "karthik" in log[-1]["recipients"] and "ananya" not in log[-1]["recipients"]
     assert page.evaluate("DigiiCore.state().unread.student") == before
 
-    reschedule(page, "S7@2026-12-02", date="2026-12-04", start="15:00", end="16:30", room="LH-1", reason="Faculty at a conference")
+    reschedule(page, "S7@2026-12-02", date="2026-12-04", start="16:00", end="17:30", room="LH-1", reason="Faculty at a conference")
     assert page.evaluate("DigiiCore.state().unread.student") == before + 1
     go(page, "student", "tt")
     fri = day_card(page, "2026-12-04")

@@ -166,7 +166,7 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | HOME-01 | Home shows news, official updates and achievements | Each post has a category, publisher and date; students filter by category | C → B | Prototyped |
 | HOME-02 | Event announcements without spam | Only named publishers post; each post targets an audience; the same post twice within 7 days is refused | C → B | Prototyped |
 | ADD-06 | Notification preferences | Official posts cannot be muted; other categories can; only urgent posts send a notification | C → B | Prototyped |
-| TT-01 | Timetable updates itself | A faculty change to a session reaches only the students enrolled in that course, marked "Changed" with the reason | C → B | Prototyped |
+| TT-01 | Timetable updates itself | A faculty change to a session reaches only the students enrolled in that course, marked "Changed" with the reason; a move that clashes with the faculty member's or any enrolled student's class is refused | C → B | Prototyped |
 | TT-02 | Holidays highlighted | Holidays are labelled in text in the week view and their classes are not shown | C → B | Prototyped |
 | ADD-03 | Attendance by subject | Each subject shows held, attended and %; below 75% shows how many classes are needed | C → B | Prototyped |
 | MESS-01 | Consistent mess timetable with venue | Every meal shows time and venue; a change is announced | C → B | Prototyped |
@@ -176,9 +176,9 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | ADD-05 | Marks query | A student raises a query on a component; faculty answer it; a revised mark updates the total | C → B | Prototyped |
 | FDBK-01 | Rating in feedback | Each question takes a 1–5 rating; one response per student per form | C → B | Prototyped |
 | FDBK-02 | Dynamic submission time | Each form has open and close times; outside them submission is refused | C → B | Prototyped |
-| FDBK-03 | Sentiment and analytics | Averages, response count and sentiment shown only with 5+ replies; sentiment is labelled as machine-suggested | C → B | Prototyped |
+| FDBK-03 | Sentiment and analytics | Averages, response count and sentiment shown only after the form closes and with 5+ replies; responses kept in an order that cannot be linked to respondents; no alert per reply; sentiment labelled as machine-suggested | C → B | Prototyped |
 | OUT-01 | Outpass booked like a ticket | Pick a slot with visible capacity; get a pass code at once; a full slot cannot be booked | C → B | Prototyped |
-| OUT-02 | Informatory outpass | Day outings within D1 rules need no approval; guardian and warden are informed; the gate logs exit and return; late returns are flagged | C → B | Prototyped |
+| OUT-02 | Informatory outpass | Day outings within D1 rules need no approval; guardian and warden are informed; the gate allows exit only from 30 min before to 60 min after the booked slot; an unused pass expires; the gate logs exit and return; late returns are flagged | C → B | Prototyped |
 | ADD-04 | One deadlines view | Assignments, quizzes, fees, feedback forms and outpass returns in due order | C → B | Prototyped |
 | MSG-01 | Messenger private space | Scope decided (D4) | — | Deferred |
 

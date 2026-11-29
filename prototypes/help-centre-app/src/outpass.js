@@ -30,13 +30,16 @@
   reset();
 
   function back(p) { return dt(p.returnDate || p.date, p.returnBy); }
-  function stateOf(p) { return p.status === 'out' && Dd.now() > back(p) ? 'overdue' : p.status; }
+  var EARLY = 30, LATE = 60; // exit window: 30 min before the slot to 60 min after it starts
+  function exitOpens(p) { return new Date(dt(p.date, p.slot).getTime() - EARLY * 60000); }
+  function exitCloses(p) { return new Date(dt(p.date, p.slot).getTime() + LATE * 60000); }
+  function stateOf(p) { var n = Dd.now(); if (p.status === 'out' && n > back(p)) return 'overdue'; if (p.status === 'booked' && n > exitCloses(p)) return 'expired'; return p.status; }
   function taken(date, slot) {
     var n = (others[date] || {})[slot] || 0;
     passes.forEach(function (p) { if (p.date === date && p.slot === slot && ['pending', 'booked', 'out', 'returned'].indexOf(p.status) !== -1) n++; });
     return n;
   }
-  function active(sid) { return passes.filter(function (p) { return p.student === sid && ['pending', 'booked', 'out'].indexOf(p.status) !== -1; })[0] || null; }
+  function active(sid) { return passes.filter(function (p) { return p.student === sid && ['pending', 'booked', 'out', 'overdue'].indexOf(stateOf(p)) !== -1; })[0] || null; }
   function byCode(code) { var c = String(code || '').trim().toUpperCase(); return passes.filter(function (p) { return p.code === c; })[0] || null; }
   function name(sid) { var s = Dd.student(sid); return s ? s.name : sid; }
 
@@ -64,7 +67,13 @@
   }
   function gate(code, action) {
     var p = byCode(code); if (!p) return 'No pass with this code.';
-    if (action === 'out') { if (p.status !== 'booked') return 'This pass cannot be used to go out now.'; p.status = 'out'; p.outAt = Dd.now(); }
+    if (action === 'out') {
+      var st = stateOf(p);
+      if (st === 'expired') return 'This pass has expired: its exit window closed at ' + Dd.fmtDateTime(exitCloses(p)) + '.';
+      if (st !== 'booked') return 'This pass cannot be used to go out now.';
+      if (Dd.now() < exitOpens(p)) return 'Too early: this pass is for ' + Dd.fmtDay(Dd.fromKey(p.date)) + ', ' + p.slot + '. Exit opens at ' + Dd.fmtDateTime(exitOpens(p)) + '.';
+      p.status = 'out'; p.outAt = Dd.now();
+    }
     if (action === 'in') { if (p.status !== 'out') return 'This student is not marked as out.'; p.inAt = Dd.now(); p.late = p.inAt > back(p); p.status = 'returned'; }
     return '';
   }
@@ -76,6 +85,7 @@
     if (s === 'out') return '<span class="ctag news">Out since ' + esc(Dd.fmtDateTime(p.outAt)) + '</span>';
     if (s === 'overdue') return '<span class="ctag urgent">Overdue</span>';
     if (s === 'returned') return '<span class="ctag ok">Returned ' + esc(Dd.fmtDateTime(p.inAt)) + (p.late ? ' (late)' : '') + '</span>';
+    if (s === 'expired') return '<span class="ctag news">Expired, not used</span>';
     return '<span class="ctag news">' + (s === 'declined' ? 'Declined' : 'Cancelled') + '</span>';
   }
   function passCard(p, mine) {
@@ -143,12 +153,13 @@
     var p = gateState.id ? passes.filter(function (x) { return x.id === gateState.id; })[0] : null;
     var h = '<div class="mhead"><h3>Gate check</h3></div><section class="box stack" aria-labelledby="g-h"><h4 id="g-h">Check a pass</h4>' + U.field('gate-code', 'Pass code', U.input('gate-code', 'outpass', 'gate', gateState.code, ' autocomplete="off" autocapitalize="characters"')) + '<div><button type="button" class="btn btn-p" data-act="gateCheck">Check</button></div>' + U.err(gateState.err) + '</section>';
     if (p) {
-      var st = stateOf(p), ok = st === 'booked' && p.date === today();
+      var st = stateOf(p), n = Dd.now(), early = st === 'booked' && n < exitOpens(p), ok = st === 'booked' && !early;
       h += '<section class="post stack" aria-label="Pass ' + p.code + '"><div class="ph">' + (ok || st === 'out' || st === 'overdue' ? '<span class="ctag ok">Valid</span>' : '<span class="ctag urgent">Not valid now</span>') + '</div>' + passCard(p, false).replace(/^<article[^>]*>/, '<div>').replace(/<\/article>$/, '</div>');
       if (ok) h += '<div><button type="button" class="btn btn-p" data-act="gateOut">Mark as gone out</button></div>';
       else if (st === 'out' || st === 'overdue') h += '<div><button type="button" class="btn btn-p" data-act="gateIn">Mark as returned</button></div>';
       else if (st === 'pending') h += '<p style="margin:0">Not approved yet. Do not let the student out on this pass.</p>';
-      else if (st === 'booked') h += '<p style="margin:0">This pass is for ' + esc(Dd.fmtDay(Dd.fromKey(p.date))) + ', not today.</p>';
+      else if (early) h += '<p style="margin:0"><strong>Too early.</strong> This pass is for ' + esc(Dd.fmtDay(Dd.fromKey(p.date))) + ', ' + p.slot + '. Exit opens at ' + esc(Dd.fmtDateTime(exitOpens(p))) + '.</p>';
+      else if (st === 'expired') h += '<p style="margin:0">This pass has expired. The student needs a new one.</p>';
       h += '</section>';
     }
     var out = passes.filter(function (x) { return stateOf(x) === 'out' || stateOf(x) === 'overdue'; });
@@ -177,7 +188,7 @@
         if (r.length < 3) { C.flash('faculty', 'Give a reason before declining.'); return C.rerender(); }
         p.status = 'declined'; p.reason = r; if (p.student === Dd.me) C.notify('student', 'Your overnight pass was declined: ' + r, 'go:outpass'); C.rerender();
       },
-      gateCheck: function () { var p = byCode(gateState.code); gateState.err = p ? '' : 'No pass with this code. Check the letters and numbers.'; gateState.id = p ? p.id : null; C.rerender(); },
+      gateCheck: function () { var p = byCode(gateState.code); gateState.err = p ? '' : 'No pass with this code. Check the letters and numbers.'; gateState.id = p ? p.id : null; C.rerender(); U.announce(p ? 'Pass ' + p.code + ' for ' + name(p.student) + ': ' + stateOf(p) : 'No pass with this code.'); },
       gateOut: function () { var p = passes.filter(function (x) { return x.id === gateState.id; })[0]; var e = gate(p.code, 'out'); gateState.err = e; C.flash('maint', e || name(p.student) + ' marked as gone out.'); C.rerender(); },
       gateIn: function () { var p = passes.filter(function (x) { return x.id === gateState.id; })[0]; var e = gate(p.code, 'in'); gateState.err = e; C.flash('maint', e || name(p.student) + ' marked as returned' + (p.late ? ' (late).' : '.')); C.rerender(); }
     },

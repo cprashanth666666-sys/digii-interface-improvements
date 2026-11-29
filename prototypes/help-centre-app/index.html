@@ -435,9 +435,11 @@ function renderBoard(){
   roles.forEach(function(r){var el=document.getElementById('pb-'+r);if(el)keep[r]=el.scrollTop;});
   var active=document.activeElement, activeId=active&&active.id, selStart=null;
   try{if(active&&typeof active.selectionStart==='number')selStart=active.selectionStart;}catch(e){}
+  var btnSel=null;if(active&&active.tagName==='BUTTON'&&active.dataset.act&&!activeId){btnSel='[data-act="'+CSS.escape(active.dataset.act)+'"]';['id','v','q','portal','key','comp'].forEach(function(k){if(active.dataset[k]!=null)btnSel+='[data-'+k+'="'+CSS.escape(active.dataset[k])+'"]';});}
   b.innerHTML=roles.map(renderPortal).join('');
   roles.forEach(function(r){var el=document.getElementById('pb-'+r);if(el&&keep[r]!=null)el.scrollTop=keep[r];});
   if(activeId){var again=document.getElementById(activeId);if(again&&again!==document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(again.tagName)){again.focus();try{if(selStart!=null)again.setSelectionRange(selStart,selStart);}catch(e){}}}
+  if(btnSel){var nb=b.querySelector(btnSel);if(nb&&nb!==document.activeElement)nb.focus({preventScroll:true});}
   bindPads();
 }
 function bell(role){
@@ -888,7 +890,7 @@ function openTicket(role,id){
     var t=byId(id);if(!t||!visibleToStudent(t)){flash('student',id+' is not in your tickets.');renderBoard();return;}
     S.p.student.tab='maint';S.p.student.mview='detail';S.p.student.sel=id;
   }else if(role==='faculty'){S.p.faculty.tab='approvals';S.p.faculty.view='detail';S.p.faculty.sel=id;}
-  else{S.p.maint.view='detail';S.p.maint.sel=id;}
+  else{S.p.maint.tab='queue';S.p.maint.view='detail';S.p.maint.sel=id;}
   S.p[role].inbox=false;S.p[role].fullJ=false;S.d[role]=blankDraft();renderBoard();
   var b=document.getElementById('pb-'+role);if(b)b.scrollTop=0;
 }

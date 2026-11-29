@@ -21,10 +21,13 @@
         responses: seedResponses([[[5, 5, 5, 4], 'Loved the hands-on labs, very practical.'], [[4, 4, 5, 4], 'Good examples, assignments were useful.'], [[2, 2, 3, 2], 'Too much content, not enough time to practise.'], [[4, 3, 4, 4], 'Labs were good but the projector kept failing.'], [[5, 4, 5, 5], 'Best course this term!'], [[3, 3, 2, 3], 'Explanations were not clear for beginners.']]) },
       { id: 'F4', course: 'CMA201', title: 'Cost & Management Accounting: mid-term feedback', opens: at(-1, 9), closes: at(4, 18), respondents: ['karthik'], responses: seedResponses([[[4, 4, 4, 4], 'Nice course.']]) }
     ];
+    forms.forEach(function (f) { f.respondents.sort(); sortResponses(f); });
     drafts = {}; fd = blankFd();
   }
   reset();
 
+  // Anonymity: neither list keeps submission order, so position cannot link a respondent to a response.
+  function sortResponses(f) { f.responses.sort(function (a, b) { return a.comment.toLowerCase().localeCompare(b.comment.toLowerCase()) || a.ratings.join('').localeCompare(b.ratings.join('')); }); }
   function form(id) { return forms.filter(function (f) { return f.id === id; })[0] || null; }
   function state(f) { var n = Dd.now(); return n < f.opens ? 'upcoming' : n >= f.closes ? 'closed' : 'open'; }
   function cname(id) { var c = Dd.course(id); return c ? c.name : id; }
@@ -37,8 +40,8 @@
     if (s === 'closed') return 'This form closed on ' + Dd.fmtDateTime(f.closes) + '.';
     if (f.respondents.indexOf(sid) !== -1) return 'You have already responded to this form.';
     if (!ratings || ratings.length !== QUESTIONS.length || ratings.some(function (r) { return !(r >= 1 && r <= 5); })) return 'Rate every question from 1 to 5.';
-    f.respondents.push(sid);
-    f.responses.push({ ratings: ratings.slice(), comment: String(comment || '').trim() });
+    f.respondents.push(sid); f.respondents.sort();
+    f.responses.push({ ratings: ratings.slice(), comment: String(comment || '').trim() }); sortResponses(f);
     return '';
   }
   function mineFor(sid) { return forms.filter(function (f) { return Dd.enrolled(sid, f.course); }); }
@@ -103,7 +106,7 @@
       fbSubmit: function (el) {
         var id = el.dataset.id, d = drafts[id], err = submit(Dd.me, id, d.ratings.some(function (r) { return !r; }) ? [] : d.ratings, d.comment);
         if (err) { d.err = err; return C.rerender(); }
-        d.ok = true; C.notify('faculty', 'New feedback response: ' + form(id).title, 'go:feedback'); C.rerender();
+        d.ok = true; d.ratings = [0, 0, 0, 0]; d.comment = ''; C.rerender();
       },
       ffCreate: create,
       ffExtend: function (el) { var f = form(el.dataset.id); f.closes = new Date(f.closes.getTime() + 86400000); if (Dd.enrolled(Dd.me, f.course)) C.notify('student', 'Feedback deadline extended: ' + f.title + ' now closes ' + Dd.fmtDateTime(f.closes), 'go:results:feedback'); C.rerender(); },

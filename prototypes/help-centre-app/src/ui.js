@@ -49,7 +49,10 @@
   var st = document.createElement('style'); st.id = 'portal-css'; st.textContent = css; document.head.appendChild(st);
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var live = document.createElement('div'); live.id = 'sr-live'; live.className = 'vh'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); document.body.appendChild(live);
+  var liveT = null;
   window.DigiiUI = {
+    announce: function (text) { clearTimeout(liveT); liveT = setTimeout(function () { live.textContent = text; }, 350); },
     esc: esc,
     field: function (id, label, control, help) { return '<div><label class="lbl" for="' + id + '">' + esc(label) + '</label>' + control + (help ? '<p class="help">' + esc(help) + '</p>' : '') + '</div>'; },
     input: function (id, mod, key, val, extra) { return '<input id="' + id + '" class="inp" data-m="' + mod + '" data-k="' + key + '" value="' + esc(val) + '"' + (extra || '') + '>'; },

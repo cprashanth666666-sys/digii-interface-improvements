@@ -61,6 +61,8 @@ def test_results_hidden_below_five_replies_then_shown_with_sample_size(app):
     err = page.evaluate("DigiiFeedback.submit('ananya', 'F1', [4,4,5,4], 'Clear and helpful classes.')")
     assert err == ""
     page.evaluate("DigiiCore.rerender()")
+    assert "after the form closes" in pane(page, "faculty").locator('[data-fform="F1"]').inner_text()
+    pane(page, "faculty").locator('[data-fform="F1"] [data-act="ffCloseNow"]').click()
     txt = pane(page, "faculty").locator('[data-fform="F1"]').inner_text()
     assert "Based on 5 replies" in txt and "Average" in txt
     assert "Machine-suggested" in txt

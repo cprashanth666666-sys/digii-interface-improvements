@@ -66,7 +66,7 @@ def test_overnight_needs_warden_approval(app):
 
 def test_gate_verifies_code_and_logs_exit_and_return(app):
     page = app()
-    book(page)
+    book(page, slot="10:00", ret="12:00")
     code = my_code(page)
     go(page, "maint", "gate")
     m = pane(page, "maint")
