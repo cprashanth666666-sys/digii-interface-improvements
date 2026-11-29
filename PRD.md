@@ -178,7 +178,7 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | ADD-06 | Notification preferences | Official posts cannot be muted; other categories can; only urgent posts send a notification | C → B | Prototyped |
 | TT-01 | Timetable updates itself | A faculty change reaches only the students in that course group, marked "Moved", "Cancelled" or "New" with the reason, and they get a notification | C → B | Prototyped |
 | TT-02 | Holidays highlighted | Holidays are labelled in text and their classes are not shown | C → B | Prototyped |
-| TT-03 | Personal timetable from the master sheet | A student sees only their section's periods (IB or BA courses), the groups of their electives, and common periods for their section; day and week views | C → B | Prototyped |
+| TT-03 | Personal timetable from the master sheet | A student sees only their section's periods (IB or BA courses), the groups of their electives, and common periods for their section, in a grid like the master sheet (days by time slots, stream colours, long periods spanning their slots) with a list view for small screens | C → B | Prototyped |
 | TT-04 | Tap a period for details | A popup shows course, code, group, faculty, room (with room notes), timetable block and what changed; Esc closes it and focus returns | C → B | Prototyped |
 | TT-05 | Reschedule to the next free slot | Faculty see the next 3 slots where every section is free (no lunch, holiday or Sunday) and confirm one; a clashing time is refused | C → B | Prototyped |
 | TT-06 | Add a session | Faculty add an extra session in a free slot; students in that group see it marked "New" and are notified | C → B | Prototyped |

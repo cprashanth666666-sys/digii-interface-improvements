@@ -39,6 +39,15 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.8.1] - 2026-11-29
+#### Changed
+- **The student timetable is now a grid, like the master sheet.** It is the default view. Days run down the side and time slots across, with Saturday in its own small table.
+  - Each cell shows only the student's course code and room, tinted with its stream colour from the sheet.
+  - Periods that run longer than one slot span the columns they cover, for example the Thursday 15:15–17:15 MA G1 class.
+  - A key lists the student's courses. Moved, cancelled and new periods are marked.
+  - Tapping a cell opens the same details popup as before.
+  - On phones the day column stays in place while you scroll sideways. A List view is still available.
+
 ### [0.8.0] - 2026-11-29
 #### Added
 - **Personal timetable from the Term 5 sheet.** The sheet's grid, legend, faculty and rooms are transcribed into `prototypes/help-centre-app/data/timetable-term5.json` (analysis: `docs/timetable/TIMETABLE-ANALYSIS.md`). Students see only their section's periods, their elective groups and their common periods, in a day or week view. A "Preview as" switch shows other sample students.
