@@ -9,9 +9,9 @@ Plan: [HOSTING-PLAN.md](HOSTING-PLAN.md)
 | 0.1 | 2026-11-29 | Validate | Prototype tests | `python -m pytest prototypes/help-centre-app/tests -q` | All pass | 61 passed | Done |
 | 0.2 | 2026-11-29 | Validate | PR state | `gh pr view 1 --json state,mergeable` | Open, mergeable | OPEN MERGEABLE | Done |
 | 0.3 | 2026-11-29 | Validate | Tooling | `docker --version`, `docker info`, `vercel --version`, `npm view` | Docker running; packages available | Docker 29.8.0 running; Vercel CLI not installed (use `npx vercel@65.16.0`); vite 8.3.8 and tailwindcss 4.3.5 picked (released before 15 Nov) | Done |
-| 0.4 | 2026-11-29 | Decide | H1 make repo public | Owner decision | – | – | Waiting |
-| 0.5 | 2026-11-29 | Decide | H2 public or protected site | Owner decision | – | – | Waiting |
-| 0.6 | 2026-11-29 | Decide | H3 Vercel account link | Owner action | – | – | Waiting |
+| 0.4 | 2026-11-29 | Decide | H1 make repo public | Owner decision | Decision recorded | Owner chose to make this repo public, accepting that the security findings and history become public. Secret scan of all history: no keys, tokens or passwords; owner e-mail is the commit author | Decided |
+| 0.5 | 2026-11-29 | Decide | H2 public or protected site | Owner decision | Decision recorded | Public, with banner and noindex | Decided |
+| 0.6 | 2026-11-29 | Decide | H3 Vercel account link | Owner decision | Decision recorded | Vercel CLI from this machine; owner completes sign-in | Decided |
 | 1.1 | 2026-11-29 | P1 Site | Write smoke tests first | `python -m pytest site/tests -q` | Fail (no site yet) | 4 errors: build missing | Done (RED seen) |
 | 1.2 | 2026-11-29 | P1 Site | Vite + Tailwind project page; copy step wraps the prototype in a proper document (doctype, `lang`, noindex, banner, `?demo=1` clock) | `npm install` (vite 8.3.8, tailwindcss 4.3.5), `npm run build` | Build succeeds; 4 tests pass | 4 passed | Done |
 | 1.3 | 2026-11-29 | P1 Site | Visual check in browser | `npm run preview`, open `/` and `/prototype/?demo=1` | Page renders; prototype in standards mode with banner | Both render; `document.compatMode` = CSS1Compat | Done |
@@ -24,3 +24,4 @@ Plan: [HOSTING-PLAN.md](HOSTING-PLAN.md)
 | 3.2 | 2026-11-29 | P3 Vercel | Run Vercel's install and build commands in a clean Linux container (`node:22.12.0`, glibc like Vercel) | `docker run … sh -c "$installCommand && $buildCommand"` | `site/dist/index.html` and `site/dist/prototype/index.html`, both with noindex | Both present, noindex in both | Done |
 | 3.3 | 2026-11-29 | P3 Vercel | Real Vercel preview deploy | Link repo in Vercel (H3) | Preview URL returns 200 with headers | – | Waiting for H3 |
 | 4.1 | 2026-11-29 | P4 CI | `.github/workflows/ci.yml`: prototype tests, site tests, Docker build and smoke test | YAML parse | Valid | Valid | Done |
+| 4.2 | 2026-11-29 | P4 CI | First CI run on push | `gh run watch 46224358407` | Both jobs pass | Build and test: success; Docker image: success | Done |

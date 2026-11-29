@@ -30,4 +30,7 @@ The build inlines `src/*.js` into `dist/index.html`, the single page to publish.
 Raise it in the PRD → prototype → change in demo/staging → test → pilot → roll out → log it in the CHANGELOG → measure.
 
 ## Confidentiality
-This repo documents security weaknesses in a vendor product. **Keep it private.** Report security items to the vendor privately, and never commit credentials, tokens or real student data.
+The owner made this repository public on 2026-11-29. It includes front-end security observations about a vendor product (the interface review and PRD 6.1), made by inspecting the browser only. Please don't use them against any live system.
+- Report new security findings to the vendor privately. Don't post them in issues or pull requests.
+- Never commit credentials, tokens or real student data.
+- The hosted website shows the prototype only, with sample data, and is not an official XIME or Digii service.
