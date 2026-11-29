@@ -28,6 +28,8 @@ This is a calm, trustworthy service desk, not a marketing site. People open it w
 | viz/rose | #E11D48 | #E8486B | #FFE4E6 / #3A0D17 |
 | viz/track | #E4E4E7 | #3F3F46 | |
 
+**Photo viewer** (batch 2): stays dark in both themes, like any photo viewer: #09090B panel, #FAFAFA text, #D4D4D8 secondary text.
+
 In dark mode two pairs sit at ΔE 7.3 for colour-blind readers, which is why the labels are required, not optional. Text on a wash uses Charcoal Ink or Graphite, never Muted Steel.
 
 **Status tints** (functional, never used for buttons or decoration; always paired with a text label so colour is never the only signal):

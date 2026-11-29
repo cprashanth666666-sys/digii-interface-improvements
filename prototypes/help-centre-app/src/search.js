@@ -14,6 +14,31 @@
     { key: 'ACT-raise', title: 'Raise a request', words: 'raise request complaint report broken fix maintenance', link: 'act:raise' }
   ];
 
+  /* Smart actions (batch 2): book a popular gate slot, raise a Wi-Fi request, jump to a course, open fees. */
+  function words(s) { return String(s).toLowerCase().split(/[^a-z0-9&]+/).filter(Boolean); }
+  function starts(qq, list) { return qq.length >= 2 && list.some(function (w) { return w.indexOf(qq) === 0 || qq.indexOf(w) === 0 && w.length >= 3; }); }
+  function smart(qq) {
+    var out = [], Dd = window.DigiiData, O = window.DigiiOutpass, T = window.DigiiTimetable, R = window.DigiiResults;
+    if (!Dd) return out;
+    if (O && starts(qq, ['outpass', 'out', 'outing', 'gate', 'pass', 'book', 'leave'])) {
+      var today = Dd.dateKey(Dd.now()), n = Dd.now(), free = [];
+      for (var h = 6; h <= 20; h++) { var slot = ('0' + h).slice(-2) + ':00', d = Dd.fromKey(today); d.setHours(h, 0, 0, 0); var left = O.seatsLeft(today, slot); if (d >= new Date(n.getTime() - 30 * 60000) && left > 0) free.push({ slot: slot, left: left, booked: O.taken(today, slot) }); }
+      var popular = free.filter(function (x) { return x.booked > 0 && x.left > 3; });
+      (popular.length ? popular : free).slice(0, 2).forEach(function (x) { if (!O.active(Dd.me)) out.push({ group: 'Actions', key: 'ACT-book-' + x.slot, title: 'Book a day outing at ' + x.slot, sub: x.left + ' seats left · opens the form with ' + x.slot + ' picked', link: 'act:book:' + x.slot }); });
+      out.push({ group: 'Actions', key: 'ACT-passes', title: 'Show my passes', sub: 'Outpass · My passes', link: 'act:passes' });
+    }
+    if (starts(qq, ['wi-fi', 'wifi', 'wi', 'internet', 'network', 'router'])) out.push({ group: 'Actions', key: 'ACT-raise-wifi', title: 'Raise a Wi-Fi request', sub: 'Opens a request with Wi-Fi and IT picked', link: 'act:raise:wifi' });
+    if (starts(qq, ['fees', 'fee', 'receipt', 'payment', 'instalment'])) out.push({ group: 'Actions', key: 'ACT-fees', title: 'Open fees and receipts', sub: 'Due amounts, instalments and receipts', link: 'go:fees' });
+    if (T && R && qq.length >= 2) {
+      var att = T.attendance(Dd.me);
+      Dd.coursesOf(Dd.me).forEach(function (u) {
+        if (!(u.id.toLowerCase().indexOf(qq) === 0 || words(u.name).some(function (w) { return w.length >= 3 && w.indexOf(qq) === 0; }))) return;
+        var a = att.filter(function (r) { return r.c.id === u.id; })[0], c = R.all().filter(function (x) { return x.unit === u.id; })[0], t = c ? R.totals(c) : null;
+        out.push({ group: 'Actions', key: 'ACT-course-' + u.id, title: u.label, sub: (t ? 'Marks ' + t.total.toFixed(2) + ' of ' + t.weight : 'No marks yet') + (a ? ' · attendance ' + a.pct.toFixed(1) + '%' + (a.low ? ', below the line' : ', ' + a.canMiss + (a.canMiss === 1 ? ' skip left' : ' skips left')) : ''), link: 'act:course:' + u.id });
+      });
+    }
+    return out;
+  }
   function core(qq) {
     var out = C.tickets().filter(function (t) { return C.visibleToStudent(t) && (t.id + ' ' + t.title + ' ' + t.desc + ' ' + t.loc).toLowerCase().indexOf(qq) !== -1; })
       .map(function (t) { return { group: 'Maintenance tickets', key: t.id, title: t.title, sub: t.id + ' · ' + C.label(t, 'student'), link: t.id }; });
@@ -21,6 +46,7 @@
       if ((String(u.company || '') + ' ' + String(u.message || '')).toLowerCase().indexOf(qq) !== -1)
         out.push({ group: 'Placements', key: 'P-' + (u._id || u.postedAt), title: u.company || 'Placement office', sub: String(u.message || '').slice(0, 80), link: 'go:place' });
     });
+    smart(qq).forEach(function (a) { out.push(a); });
     ACTIONS.forEach(function (a) {
       if (qq.length >= 2 && (a.title + ' ' + a.words).toLowerCase().split(/\s+/).some(function (w) { return w.indexOf(qq) === 0; }))
         out.push({ group: 'Actions', key: a.key, title: a.title, sub: 'Action', link: a.link });
@@ -65,7 +91,14 @@
     actions: {
       searchOpen: function (el) {
         var link = el.dataset.link; q = '';
-        if (link.indexOf('act:') === 0) { var a = link.split(':'); if (a[1] === 'theme') C.setTheme(a[2]); else C.raise(); }
+        if (link.indexOf('act:') === 0) {
+          var a = link.split(':');
+          if (a[1] === 'theme') C.setTheme(a[2]);
+          else if (a[1] === 'book') { C.go('student', 'outpass'); window.DigiiOutpass.pick(a[2] + ':' + a[3]); C.rerender(); }
+          else if (a[1] === 'passes') { C.go('student', 'outpass'); window.DigiiOutpass.show('mine'); C.rerender(); }
+          else if (a[1] === 'course') C.go('student', 'tt', 'att');
+          else C.raise(a[2]);
+        }
         else if (link.indexOf('go:') === 0) { var p = link.split(':'); C.go('student', p[1], p[2]); }
         else C.openTicket(link);
       }

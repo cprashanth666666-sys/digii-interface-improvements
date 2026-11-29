@@ -261,7 +261,9 @@
     return h + '<div class="sec-t">Out now · ' + out.length + '</div>' + (out.length ? '<div class="mlist">' + out.map(function (x) { return passCard(x, false); }).join('') + '</div>' : '<p class="muted" style="margin:0">Nobody is out.</p>');
   }
 
-  window.DigiiOutpass = { rules: { first: hh(FIRST), last: hh(LAST), curfew: CURFEW, warden: WARDEN }, passes: function () { return passes; }, seatsLeft: function (date, slot) { return CAP - taken(date, slot); }, book: book, gate: gate, stateOf: stateOf, active: active, back: back, countdown: countdown };
+  window.DigiiOutpass = { rules: { first: hh(FIRST), last: hh(LAST), curfew: CURFEW, warden: WARDEN }, passes: function () { return passes; }, seatsLeft: function (date, slot) { return CAP - taken(date, slot); }, book: book, gate: gate, stateOf: stateOf, active: active, back: back, countdown: countdown, taken: taken,
+    pick: function (slot) { opv = 'book'; if (slot) { draft.slot = slot; draft.err = ''; scrub = parseInt(slot, 10); } },
+    show: function (v) { opv = v; } };
   C.register({
     id: 'outpass',
     tabs: { student: [['outpass', 'Outpass', 47]], faculty: [['outpass', 'Outpass', 59]], maint: [['gate', 'Gate', 35]] },

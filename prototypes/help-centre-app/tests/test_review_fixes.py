@@ -98,7 +98,8 @@ def test_search_results_are_announced_in_a_persistent_live_region(app):
     pane(page, "student").locator("#gsearch").fill("wi-fi")
     live = page.locator("#sr-live")
     assert live.count() == 1 and live.get_attribute("aria-live") == "polite"
-    page.wait_for_function("document.getElementById('sr-live').textContent.includes('2 results')")
+    # 2 matches plus the batch 2 action "Raise a Wi-Fi request".
+    page.wait_for_function("document.getElementById('sr-live').textContent.includes('3 results')")
     assert page.locator("#board #sr-live").count() == 0
 
 

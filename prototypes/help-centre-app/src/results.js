@@ -18,7 +18,7 @@
   ];
   // Term 5 so far for Ananya's units (SAMPLE marks): quiz, assignment and mid-term published; MA G1's project is done and its end-term is entered but not published.
   var T5 = { 'IB-B': [8, 13, null, 24, null], 'B2B G2': [9, 14, null, 24, null], 'BM&IMC G1': [7, 12, null, 21, null], 'FRM G1': [9, 13, null, 26, null], 'MA G1': [8, 13, 17, 25, 48], 'AIM': [10, 14, null, 25, null], 'VA&AI G1': [8, 14, null, 27, null] };
-  var courses, queries, view, qd, ans;
+  var courses, queries, view, qd, ans, wi;
 
   function build() {
     var out = [];
@@ -32,7 +32,7 @@
     });
     return out;
   }
-  function reset() { courses = build(); queries = []; view = { sub: 'marks', term: 't5', open: {}, all: false, chart: 'chart', ticket: false }; qd = null; ans = {}; }
+  function reset() { courses = build(); queries = []; view = { sub: 'marks', term: 't5', open: {}, all: false, chart: 'chart', ticket: false }; qd = null; ans = {}; wi = { proj: 15, end: 42 }; }
   reset();
 
   function byId(id) { return courses.filter(function (c) { return c.id === id; })[0]; }
@@ -111,6 +111,45 @@
       rows.map(function (c) { var t = totals(c); return '<div class="vz-row static" data-row="' + c.id + '" data-value="' + t.total.toFixed(2) + '"><span class="vz-lab"><span>' + esc(c.name) + '</span><span class="v">' + t.total.toFixed(2) + ' · ' + grade(t.total)[0] + '</span></span><span class="vz-track" aria-hidden="true"><span class="vz-seg' + grow + '" data-grow style="width:' + t.total + '%;--c:var(--viz-indigo)"></span></span></div>'; }).join('') +
       '</div></section>';
   }
+  /* ---------- what-if (batch 2): expected project and end-term marks -> projected grades and TGPA.
+     Only published marks count as known; an entered but unpublished mark is treated as still to come. ---------- */
+  function projected(c) {
+    var known = 0, extra = 0, endPart = 0;
+    c.components.forEach(function (x) {
+      if (x.published) known += weighted(x);
+      else if (x.id === 'proj') extra += wi.proj / 20 * x.weight;
+      else if (x.id === 'end') { endPart = wi.end / 60 * x.weight; extra += endPart; }
+    });
+    var total = known + extra;
+    return { c: c, known: known, total: total, endPart: endPart, grade: grade(total), endOpen: c.components.some(function (x) { return x.id === 'end' && !x.published; }) };
+  }
+  function wiRows() { return courses.filter(function (c) { return c.term === 't5'; }).map(projected); }
+  function wiTgpa(rows) { var p = 0, cr = 0; rows.forEach(function (r) { p += r.grade[1] * r.c.credits; cr += r.c.credits; }); return cr ? p / cr : 0; }
+  function wiTip(rows) {
+    var best = null;
+    rows.forEach(function (r) {
+      if (!r.endOpen) return;
+      var i = SCALE.indexOf(r.grade); if (i <= 0) return;
+      var next = SCALE[i - 1], gap = next[2] - r.total, need = Math.ceil((next[2] - (r.total - r.endPart)) / 40 * 60);
+      if (gap > 0 && need <= 60 && (!best || gap < best.gap)) best = { r: r, gap: gap, next: next, need: need };
+    });
+    if (!best) return 'Every course is as high as these marks can take it.';
+    return '<strong>' + esc(best.r.c.name) + ' is ' + best.gap.toFixed(2) + ' marks short of an ' + best.next[0] + '.</strong> Score ' + best.need + ' of 60 in its end-term, not ' + wi.end + ', to reach ' + best.next[2] + '.';
+  }
+  function wiOut() {
+    var rows = wiRows(), g = wiTgpa(rows), t3 = tgpa('t3');
+    var h = '<div class="wi-big"><span>Projected Term 5 TGPA</span><b class="mono" data-tgpa>' + g.toFixed(2) + ' of 8</b><span>' + (t3 == null ? '' : 'Term 3 was ' + t3.toFixed(2) + '. This plan ' + (g >= t3 ? 'adds ' : 'is ') + Math.abs(g - t3).toFixed(2) + (g >= t3 ? '.' : ' lower.')) + '</span></div>';
+    h += '<ul class="vz-legend" aria-label="Key"><li><i style="--c:var(--viz-indigo)"></i>Published so far</li><li><i style="--c:var(--viz-teal)"></i>If you score the marks above</li></ul><div class="vz-rows">';
+    h += rows.map(function (r) {
+      return '<div class="vz-row static" data-proj-row="' + r.c.id + '"><span class="vz-lab"><span>' + esc(r.c.name) + '</span><span class="v">' + r.total.toFixed(2) + ' · ' + r.grade[0] + '</span></span><span class="vz-track" aria-hidden="true"><span class="vz-fill"><span class="vz-seg" style="width:' + r.known + '%;--c:var(--viz-indigo)"></span>' + (r.total - r.known > 0.01 ? '<span class="vz-seg" style="width:' + (r.total - r.known) + '%;--c:var(--viz-teal)"></span>' : '') + '</span><span class="vz-tick" style="left:calc(75% - 1px)"></span></span></div>';
+    }).join('');
+    return h + '</div><p class="vz-read" data-tip>' + wiTip(rows) + ' The tick marks 75, where an A starts.</p>';
+  }
+  function whatIf() {
+    var sl = function (id, k, label, max, v) { return '<div class="wi-sl"><label class="vz-lab" for="' + id + '"><span>' + label + '</span><span class="v" data-wi-val="' + k + '">' + v + ' of ' + max + '</span></label><input type="range" id="' + id + '" class="vz-scrub" min="0" max="' + max + '" step="1" value="' + v + '" data-m="results" data-k="' + k + '"></div>'; };
+    return '<section class="vz" data-whatif aria-labelledby="wi-h"><h3 id="wi-h">What if I score…</h3><p class="vz-sub">Pick the marks you expect in the parts still to come. Published marks stay as they are.</p><div class="wi-sliders">' +
+      sl('wi-proj', 'wiProj', 'Project and presentation', 20, wi.proj) + sl('wi-end', 'wiEnd', 'End-term exam', 60, wi.end) + '</div><div data-wi-out aria-live="polite">' + wiOut() + '</div><p class="vz-sub">A planning aid, not a prediction. Grade cut-offs are sample values.</p></section>';
+  }
   /* ---------- exam schedule (FIX-04). Dates, rooms and seats are SAMPLE values. ---------- */
   var EXAMS = [['IB-B', '2026-12-14', '10:00', '12:00'], ['MA G1', '2026-12-15', '10:00', '12:00'], ['B2B G2', '2026-12-15', '14:30', '16:30'], ['FRM G1', '2026-12-16', '10:00', '12:00'], ['BM&IMC G1', '2026-12-17', '10:00', '12:00'], ['VA&AI G1', '2026-12-18', '10:00', '12:00'], ['AIM', '2026-12-19', '10:00', '12:00']];
   function examsView() {
@@ -130,7 +169,7 @@
     if (view.sub === 'exams') return h + examsView();
     h += U.segs('rsTerm', [['t5', 'Term 5 (now)'], ['t3', 'Term 3']], view.term, 'Choose a term');
     var cs = courses.filter(function (c) { return c.term === view.term; });
-    h += view.term === 't3' ? t3Chart(cs) : t5Chart(cs);
+    h += view.term === 't3' ? t3Chart(cs) : t5Chart(cs) + whatIf();
     h += '<div><button type="button" class="btn btn-s" data-act="rsAll" aria-pressed="' + view.all + '">' + (view.all ? 'Collapse all courses' : 'Show every breakdown') + '</button></div><div class="mlist">' + cs.map(card).join('') + '</div>';
     h += '<details class="box"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">How grades are worked out</summary><p class="pm">Weighted marks = marks ÷ maximum × weight. They add up to the total out of 100. Grade scale (8 points, sample cut-offs): ' + SCALE.map(function (s) { return s[0] + ' ' + s[1] + (s[2] ? ' (' + s[2] + '+)' : ''); }).join(' · ') + '. TGPA is the credit-weighted average of grade points.</p></details>';
     return h;
@@ -215,6 +254,12 @@
       rsPublish: function (el) { var c = byId(el.dataset.id); c.components.forEach(function (x) { if (x.score != null) x.published = true; }); if (c.unit && Dd.enrolled(Dd.me, c.unit)) C.notify('student', 'New marks published: ' + c.name, 'go:results'); C.flash('faculty', 'Published to students.'); C.rerender(); }
     },
     input: function (el) {
+      if (el.dataset.k === 'wiProj' || el.dataset.k === 'wiEnd') {
+        var k = el.dataset.k === 'wiProj' ? 'proj' : 'end', box = el.closest('[data-whatif]');
+        wi[k] = Math.max(0, Math.min(k === 'proj' ? 20 : 60, +el.value || 0));
+        if (box) { box.querySelector('[data-wi-val="' + el.dataset.k + '"]').textContent = wi[k] + ' of ' + (k === 'proj' ? 20 : 60); box.querySelector('[data-wi-out]').innerHTML = wiOut(); }
+        return;
+      }
       if (el.dataset.k === 'q') { if (qd) qd.text = el.value; return; }
       var id = el.dataset.id; ans[id] = ans[id] || { mark: '', text: '', err: '' }; ans[id][el.dataset.k] = el.value;
     },

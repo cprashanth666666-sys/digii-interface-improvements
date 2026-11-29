@@ -86,8 +86,8 @@ def test_feedback_form_window_is_enforced(app):
 def test_open_form_takes_one_rated_response_per_student(app):
     page = app()
     s = results(page, sub="feedback")
-    s.locator('[data-act="fbSubmit"][data-id="F1"]').click()
-    assert "Rate every question" in pane(page, "student").inner_text()
+    # The form now asks one question at a time (batch 2), so Submit appears only on the last step.
+    assert "Rate every question" in page.evaluate("DigiiFeedback.submit('ananya', 'F1', [4, 0, 0, 0], '')")
     for q in range(4):
         pane(page, "student").locator(f'[data-act="fbRate"][data-id="F1"][data-q="{q}"][data-v="4"]').click()
     pane(page, "student").locator("#fb-comment-F1").fill("Clear explanations, but the pace was fast.")

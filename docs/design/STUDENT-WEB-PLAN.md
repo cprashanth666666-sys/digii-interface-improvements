@@ -292,6 +292,14 @@ Differences from the Figma batch 1:
 - The what-if picks the course closest to the 85% line, not a fixed day.
 - Placement drives have no "View drive" button: there is no drive page to open yet.
 
+**Redesign batch 2 is built** from the Figma page "Redesign · Batch 2" (Mess and Help dashboards, what-ifs and actions, feedback, events and fees). Tests: `tests/test_batch2.py`.
+
+Differences from the Figma batch 2:
+- The rebate prompt counts the meals a pass really covers: 8 for Fri 18:00 to Sun 19:00 (the Figma frame said 5).
+- Events RSVP and calendar buttons live in the Today events tile, not a separate Events page.
+- On wide screens the Mess rebate and ratings chart sit below the meals, not in a side column.
+- Receipts download as sample text files, not PDFs: there is no PDF library and no new packages are allowed.
+
 ## Next step
 
 P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.

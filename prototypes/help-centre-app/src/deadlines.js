@@ -13,7 +13,7 @@
       { kind: 'assignment', label: 'Assignment', title: 'Visual Analytics and AI Storytelling (G1): dashboard assignment', due: at(7, 18), link: 'go:tt' },
       { kind: 'quiz', label: 'Quiz', title: 'Financial Risk Management (G1): quiz 2 (in class)', due: at(8, 14), link: 'go:tt' },
       { kind: 'project', label: 'Project', title: 'Brand Management and IMC (G1): group project presentation', due: at(8, 16, 35), link: 'go:tt' },
-      { kind: 'fee', label: 'Fee', title: 'Hostel and mess fee, instalment 2', due: at(10, 17), link: '' }
+      { kind: 'fee', label: 'Fee', title: 'Hostel and mess fee, instalment 2', due: at(10, 17), link: 'go:fees' }
     ];
   }
   function items() {
@@ -36,8 +36,10 @@
     };
     return '<section class="stack" data-mod="deadlines" aria-labelledby="dl-h"><div class="mhead"><h3 id="dl-h">Coming up · next ' + HORIZON + ' days</h3></div>' +
       (shown.length ? '<div class="hits">' + shown.map(row).join('') + '</div>' : '<p class="muted" style="margin:0">Nothing due in the next two weeks.</p>') +
-      (list.length > 10 ? '<button type="button" class="btn btn-t" data-act="dlAll">' + (view.all ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') + '</section>';
+      (list.length > 10 ? '<button type="button" class="btn btn-t" data-act="dlAll">' + (view.all ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') +
+      (list.length ? '<div><button type="button" class="btn btn-s" data-act="dlCal">Add ' + list.length + (list.length === 1 ? ' deadline' : ' deadlines') + ' to calendar</button></div>' : '') + '</section>';
   }
   window.DigiiDeadlines = { items: items };
-  C.register({ id: 'deadlines', hooks: { homeTop: card }, actions: { dlAll: function () { view.all = !view.all; C.rerender(); } }, reset: function () { view = { all: false }; } });
+  C.register({ id: 'deadlines', hooks: { homeTop: card }, actions: { dlAll: function () { view.all = !view.all; C.rerender(); },
+    dlCal: function () { U.download('digii-deadlines.ics', U.ics(items().map(function (x) { return { title: x.label + ': ' + x.title, start: new Date(x.due.getTime() - 30 * 60000), mins: 30, note: 'Due ' + Dd.fmtDateTime(x.due) + '. From the Digii student portal prototype (sample data).' }; })), 'text/calendar'); } }, reset: function () { view = { all: false }; } });
 })();
