@@ -1,6 +1,6 @@
 # Digii Interface Improvements
 
-A private working repository for reviewing and improving the Digii (Digiicampus) admin interface, as part of a design-thinking project.
+A public working repository for reviewing and improving the Digii (Digiicampus) admin interface, as part of a design-thinking project.
 
 > This repository contains no Digii source code, and it changes nothing on the live platform. It holds the evidence, the requirements, the process and the change log.
 
@@ -19,12 +19,15 @@ A private working repository for reviewing and improving the Digii (Digiicampus)
 | [docs/design/DESIGN.md](docs/design/DESIGN.md) | Design system for new screens (Geist, Zinc + Signal Red, status tints, components, anti-patterns) |
 | [Interface review](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) | Evidence: UI/UX review, module sweep, front-end and backend-surface inspection, risk register |
 
+## Work on the interface
+New to the repository? Follow [CONTRIBUTING.md](CONTRIBUTING.md): setup, running the portal, tests and pull requests.
+
 ## Build and test the workbench
 ```
 node prototypes/help-centre-app/build.mjs
 python -m pytest prototypes/help-centre-app/tests -q
 ```
-The build inlines `src/*.js` into `dist/index.html`, the single page to publish. Tests need Python Playwright with Chromium.
+The build inlines `src/*.js` into `dist/index.html`, the single page to publish. Tests need the tools in `requirements-dev.txt` and Playwright Chromium.
 
 ## Workflow in one line
 Raise it in the PRD → prototype → change in demo/staging → test → pilot → roll out → log it in the CHANGELOG → measure.
