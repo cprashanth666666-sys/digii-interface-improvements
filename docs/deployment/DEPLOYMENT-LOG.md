@@ -32,4 +32,16 @@ Plan: [HOSTING-PLAN.md](HOSTING-PLAN.md)
 | 5.3 | 2026-11-29 | P5 Live | GitHub integration | `vercel git connect --yes` | Repo connected | Already connected; pushes to branches create previews; production branch is `main` | Done |
 | 6.1 | 2026-11-29 | Setup | Vercel get-started guide §1: global CLI | `npm install --global vercel@latest`, `vercel whoami` | CLI installed, signed in | CLI 68.0.0; signed in as cprashanth666666-7623 | Done |
 | 6.2 | 2026-11-29 | Setup | Guide §2: Vercel guidance for the agent | Check installed plugins | Plugin or skills present | Vercel plugin already installed in Claude Code (its `vercel:*` skills are available) | Done |
-| 6.3 | 2026-11-29 | Setup | Guide §3: Vercel MCP | `search_vercel_documentation`, `list_teams`, `get_project` | Docs search works; team visible | The claude.ai Vercel connector works (docs search OK) but has no access to team ABCIS yet (403). Team-access link sent to the owner. The plugin's own MCP entry (`plugin:vercel:vercel`) also needs sign-in via `/mcp` in a terminal `claude` session | Waiting for owner approval |
+| 6.3 | 2026-11-29 | Setup | Guide §3: Vercel MCP | `search_vercel_documentation`, `list_teams`, `get_project` after two team-access approvals | Team ABCIS visible | Docs search works; connector signed in as the same account (default team ABCIS) but `get_project` still 403 and `list_teams` empty after the owner approved two consent links. Recorded as blocked; the CLI covers the same reads (`vercel project inspect`, `vercel ls` work). The plugin's own MCP entry needs `/mcp` sign-in in a terminal `claude` session | Blocked |
+| 5.4 | 2026-11-29 | P5 Live | Git integration creates previews | Push of `feat/hosting` (a446e68) | Preview deployment Ready | Preview Ready in 6 s (digii-student-portal-9spk1oac2-abcis.vercel.app) | Done |
+
+## Vercel agent setup (per vercel.com/get-started.md)
+```
+▲ Vercel agent setup is partly ready
+CLI: 68.0.0, authenticated as cprashanth666666-7623
+Guidance: plugin (already installed in Claude Code), user scope
+MCP: blocked: claude.ai Vercel connector has no access to team ABCIS after two approvals (403); plugin MCP entry needs /mcp sign-in
+MCP config: managed by the claude.ai connector and the Vercel plugin; no file changed
+Authenticated MCP check: list_teams returned no teams; get_auth_user succeeded
+Reload: not needed
+```
