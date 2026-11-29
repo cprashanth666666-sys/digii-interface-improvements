@@ -39,6 +39,18 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.8.3] - 2026-11-29
+#### Docs
+- **HOME-01, TT-03/04, HELP-06, PLC-02/04, PROF-01/02, ADD-06** (Lane —): added `docs/design/STUDENT-WEB-PLAN.md`, the design plan for a student-facing web layer. It covers:
+  - personas and site map;
+  - which 2026 web trends were used and which were rejected;
+  - light and dark tokens with measured contrast;
+  - a Light / Dark / System theme switch;
+  - a per-frame readability checklist;
+  - phased delivery and open risks.
+
+  It was designed in a private Figma file (60 frames, light and dark, at 375, 768 and 1440 px). No prototype code or live site changed. Rollback: revert the pull request.
+
 ### [0.8.2] - 2026-11-29
 #### Docs
 - **No PRD ID** (Lane —): onboarding for a second contributor. Added `CONTRIBUTING.md`, `CLAUDE.md`, `.github/CODEOWNERS` and `requirements-dev.txt`; CI now installs test tools from that file. `docs/SAFE-CHANGE-PROCESS.md` no longer says the repository is private. Rollback: revert the pull request.
