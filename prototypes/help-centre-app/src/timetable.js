@@ -1,192 +1,381 @@
-/* Sprint 3: timetable that updates itself (TT-01), holiday highlight (TT-02) and attendance by course (ADD-03).
-   Every session maps a course to its faculty and, through enrolment, to its students; a faculty change
-   reaches exactly the enrolled students. Attendance bar is XIME's: absence may not exceed 15%, so 85%. */
+/* Personal timetable from the Term 5 sheet (TT-01, TT-02, ADD-03).
+   Students see only their own periods: their section's IB (or BA courses), the groups of the electives they chose,
+   and common periods for their section. Tapping a period opens a details popup.
+   Faculty move a class to the next free slot, pick another free time, cancel, or add a session; only the students in
+   that course group are told. A slot is free only when no section has anything then (so no student can clash),
+   it is not a holiday, a Sunday or the lunch break, and it is still ahead. */
 (function () {
   'use strict';
   var C = window.DigiiCore, Dd = window.DigiiData, U = window.DigiiUI, esc = U.esc;
-  var BAR = Dd.institute.attendanceBar;
-  var ME_FAC = 'meera';
-  var overrides, log, view, edit;
-  function reset() { overrides = {}; log = []; view = { week: 0 }; edit = null; }
+  var BAR = Dd.institute.attendanceBar, HORIZON = 14;
+  var WEEKDAY = Dd.slots.weekday.map(function (s) { return { id: s[0], start: s[1], end: s[2] }; });
+  var SATURDAY = Dd.slots.saturday.filter(function (s) { return s[0] !== 'a5'; }).map(function (s) { return { id: s[0], start: s[1], end: s[2] }; });
+  var ACTIVE = { normal: 1, movedIn: 1, added: 1 };
+  var overrides, added, log, view, fac, seq;
+  function blankFac() { return { open: null, mode: 'next', choice: '', pick: '', reason: '', err: '', addUnit: '', addSlot: '', addReason: '', addErr: '' }; }
+  function reset() { overrides = {}; added = []; log = []; seq = 1; view = { as: Dd.me, week: 0, day: null, mode: 'day', popup: null }; fac = blankFac(); }
   reset();
 
   function mins(t) { var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1]); }
-  function at(dateKey, t) { var d = Dd.fromKey(dateKey); var m = mins(t); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d; }
-  function cname(id) { var c = Dd.course(id); return c ? c.name : id; }
+  function at(k, t) { var d = Dd.fromKey(k), m = mins(t); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d; }
+  function unitLabel(id) { var u = Dd.unit(id); return u ? u.label : id; }
+  function isOff(d) { return d.getDay() === 0 || !!Dd.holidayOn(d); }
 
-  /* The occurrences one viewer sees on one date. who: {student:id} or {faculty:id}. */
-  function dayItems(date, who) {
-    var k = Dd.dateKey(date), hol = Dd.holidayOn(date), out = [];
-    var mine = function (s) { return who.student ? Dd.enrolled(who.student, s.course) : s.faculty === who.faculty; };
-    Dd.sessions.forEach(function (s) {
-      if (s.day !== date.getDay() || !mine(s) || hol) return;
-      var key = s.id + '@' + k, ov = overrides[key];
-      if (!ov) out.push({ s: s, key: key, start: s.start, end: s.end, room: s.room, state: 'normal' });
-      else if (ov.type === 'cancel') out.push({ s: s, key: key, start: s.start, end: s.end, room: s.room, state: 'cancelled', ov: ov });
-      else if (ov.date !== k) out.push({ s: s, key: key, start: s.start, end: s.end, room: s.room, state: 'movedOut', ov: ov });
-      else out.push({ s: s, key: key, start: ov.start, end: ov.end, room: ov.room, state: 'changed', ov: ov, from: k });
+  /* every occurrence on one date, for the whole cohort, with changes applied */
+  function item(t, key, k) { return { key: key, tid: t.tid, date: k, unit: t.unit || null, common: t.common || null, start: t.start, end: t.end, room: t.room || '', roomNote: t.roomNote || '', block: t.block, rows: t.rows, exceptUnits: t.exceptUnits || [], note: t.note || '' }; }
+  function onDate(k) {
+    var d = Dd.fromKey(k), out = [];
+    if (!isOff(d)) Dd.template.forEach(function (t) {
+      if (t.day !== d.getDay()) return;
+      var key = t.tid + '@' + k, ov = overrides[key];
+      out.push(Object.assign(item(t, key, k), ov ? { state: ov.type === 'cancel' ? 'cancelled' : 'movedOut', ov: ov } : { state: 'normal' }));
     });
     Object.keys(overrides).forEach(function (key) {
       var ov = overrides[key]; if (ov.type !== 'move' || ov.date !== k) return;
-      var p = key.split('@'); if (p[1] === k) return;
-      var s = Dd.sessions.filter(function (x) { return x.id === p[0]; })[0];
-      if (s && mine(s)) out.push({ s: s, key: key, start: ov.start, end: ov.end, room: ov.room, state: 'changed', ov: ov, from: p[1] });
+      var p = key.split('@'), t = Dd.template.filter(function (x) { return x.tid === p[0]; })[0];
+      if (t) out.push(Object.assign(item(t, key, k), { state: ov.cancelled ? 'cancelled' : 'movedIn', start: ov.start, end: ov.end, room: ov.room, ov: ov, from: { date: p[1], start: t.start } }));
     });
-    return { date: date, key: k, holiday: hol, items: out.sort(function (a, b) { return mins(a.start) - mins(b.start); }) };
+    added.forEach(function (a) { if (a.date === k) out.push({ key: a.key, date: k, unit: a.unit, common: null, start: a.start, end: a.end, room: a.room, roomNote: '', block: 'Extra session', rows: [], exceptUnits: [], note: '', state: 'added', ov: a }); });
+    return out.sort(function (a, b) { return mins(a.start) - mins(b.start); });
   }
-  function slotHtml(it, showFaculty) {
-    var c = Dd.course(it.s.course), cls = it.state === 'cancelled' || it.state === 'movedOut' ? ' cx' : it.state === 'changed' ? ' chg' : '';
-    var h = '<div class="slot' + cls + '"><span class="mono" style="font-size:12px">' + it.start + '–' + it.end + '</span><strong>' + esc(c.name) + '</strong><span class="pm">' + esc(it.room) + (showFaculty ? ' · ' + esc(Dd.facultyName(c.faculty)) : '') + '</span>';
-    if (it.state === 'cancelled') h += '<span><span class="ctag urgent">Cancelled</span> <span class="pm">Reason: ' + esc(it.ov.reason) + '</span></span>';
-    if (it.state === 'movedOut') h += '<span class="pm">Moved to ' + esc(Dd.fmtDay(Dd.fromKey(it.ov.date))) + ', ' + it.ov.start + ' (' + esc(it.ov.room) + ')</span>';
-    if (it.state === 'changed') h += '<span><span class="ctag changed">Changed</span> <span class="pm">' + (it.from !== it.ov.date ? 'Moved from ' + esc(Dd.fmtDay(Dd.fromKey(it.from))) + ', ' + it.s.start + '. ' : 'New time or room. ') + 'Reason: ' + esc(it.ov.reason) + '</span></span>';
-    return h + '</div>';
+  /* the live version of an occurrence: where it is now (moved-in copy if moved) */
+  function find(key) {
+    var ov = overrides[key];
+    var k = ov && ov.type === 'move' ? ov.date : key.split('@')[1];
+    return onDate(k).filter(function (o) { return o.key === key && o.state !== 'movedOut'; })[0] || onDate(key.split('@')[1]).filter(function (o) { return o.key === key; })[0] || null;
   }
-  function dayCard(d, showFaculty) {
-    var today = Dd.dateKey(Dd.now()) === d.key;
-    var h = '<section class="day' + (d.holiday ? ' hol' : '') + (today ? ' today' : '') + '" data-day="' + d.key + '" aria-label="' + esc(Dd.fmtDay(d.date)) + '"><div class="dh"><span>' + esc(Dd.fmtDay(d.date)) + '</span>' + (today ? '<span class="ctag news">Today</span>' : '') + '</div>';
-    if (d.holiday) return h + '<div><span class="ctag event">Holiday: ' + esc(d.holiday.name) + '</span></div><p class="pm" style="margin:0">No classes.</p></section>';
-    return h + (d.items.length ? d.items.map(function (it) { return slotHtml(it, showFaculty); }).join('') : '<p class="pm" style="margin:0">No classes.</p>') + '</section>';
+  function mine(sid, o) {
+    var s = Dd.student(sid); if (!s) return false;
+    if (o.unit) return Dd.enrolled(sid, o.unit);
+    return o.rows.indexOf(s.section) !== -1 && !o.exceptUnits.some(function (u) { return Dd.enrolled(sid, u); });
+  }
+  function dayFor(sid, k) { return onDate(k).filter(function (o) { return mine(sid, o); }); }
+
+  /* free-slot rules */
+  function busy(k, start, end, ignoreKey) {
+    var d = Dd.fromKey(k);
+    if (d.getDay() === 0) return { reason: 'Sunday' };
+    var h = Dd.holidayOn(d); if (h) return { reason: 'a holiday (' + h.name + ')' };
+    if (mins(start) < mins('14:00') && mins(end) > mins('12:55')) return { reason: 'the lunch break' };
+    return onDate(k).filter(function (o) { return ACTIVE[o.state] && o.key !== ignoreKey && mins(o.start) < mins(end) && mins(start) < mins(o.end); })[0] || null;
+  }
+  function busyText(b) {
+    if (b.reason) return b.reason;
+    return (b.block ? b.block + ' (' : '') + (b.unit || b.common) + (b.block ? ')' : '') + ', ' + b.start + '–' + b.end;
+  }
+  function freeSlots(key, n, fromDate, fromTime) {
+    var o = key ? find(key) : null, nowD = Dd.now(), want = n || 3;
+    var startK = fromDate || (o ? o.date : Dd.dateKey(nowD)), startT = fromTime || (o ? o.start : '00:00');
+    var out = [], d0 = Dd.fromKey(startK);
+    for (var i = 0; i <= HORIZON && out.length < want; i++) {
+      var d = Dd.addDays(d0, i), k = Dd.dateKey(d);
+      if (isOff(d)) continue;
+      (d.getDay() === 6 ? SATURDAY : WEEKDAY).forEach(function (s) {
+        if (out.length >= want) return;
+        if (i === 0 && mins(s.start) <= mins(startT)) return;
+        if (at(k, s.start) <= nowD) return;
+        if (o && mins(s.end) - mins(s.start) < mins(o.end) - mins(o.start)) return;
+        if (!busy(k, s.start, s.end, key)) out.push({ date: k, start: s.start, end: s.end });
+      });
+    }
+    return out;
   }
 
-  /* attendance with integer maths: need x so that 100(a+x) >= BAR(h+x) */
+  /* changes */
+  function record(o, action, text, extraDates) {
+    var r = Dd.studentsOf(o.unit);
+    log.push({ key: o.key, unit: o.unit, action: action, text: text, recipients: r, dates: [o.date].concat(extraDates || []), at: Dd.now().toISOString() });
+    if (r.indexOf(Dd.me) !== -1) C.notify('student', 'Timetable · ' + text, 'go:tt');
+  }
+  function validate(target, reason, ignoreKey) {
+    if (String(reason || '').trim().length < 3) return 'Give a reason students will see.';
+    if (!target || !target.date || !target.start || !target.end) return 'Choose a free time.';
+    if (mins(target.end) <= mins(target.start)) return 'The class must end after it starts.';
+    if (at(target.date, target.start) <= Dd.now()) return 'That time has already passed.';
+    var b = busy(target.date, target.start, target.end, ignoreKey);
+    if (b) return 'That time clashes with ' + busyText(b) + ' on ' + Dd.fmtDay(Dd.fromKey(target.date)) + '. Choose a free slot.';
+    return '';
+  }
+  function move(key, target, reason) {
+    var o = find(key); if (!o || !o.unit) return 'Class not found.';
+    if (o.state === 'added') return 'Cancel this extra session and add it again at the new time.';
+    var err = validate(target, reason, key); if (err) return err;
+    if (mins(target.end) - mins(target.start) < mins(o.end) - mins(o.start)) return 'That slot is shorter than the class (' + (mins(o.end) - mins(o.start)) + ' minutes). Choose a longer free slot.';
+    var t = Dd.template.filter(function (x) { return x.tid === key.split('@')[0]; })[0], room = (t && t.room) || Dd.unit(o.unit).room;
+    var origDate = key.split('@')[1], origStart = t ? t.start : o.start;
+    overrides[key] = { type: 'move', date: target.date, start: target.start, end: target.end, room: room, reason: reason.trim(), at: Dd.now().toISOString() };
+    record({ key: key, unit: o.unit, date: origDate }, 'move', unitLabel(o.unit) + ': ' + Dd.fmtDay(Dd.fromKey(origDate)) + ' ' + origStart + ' moved to ' + Dd.fmtDay(Dd.fromKey(target.date)) + ', ' + target.start + ' (' + room + '). Reason: ' + reason.trim(), [target.date]);
+    return '';
+  }
+  function cancel(key, reason) {
+    var o = find(key); if (!o || !o.unit) return 'Class not found.';
+    if (String(reason || '').trim().length < 3) return 'Give a reason students will see.';
+    if (o.state === 'cancelled') return 'This class is already cancelled.';
+    if (o.state === 'added') added = added.filter(function (a) { return a.key !== key; });
+    else if (overrides[key] && overrides[key].type === 'move') overrides[key].cancelled = { reason: reason.trim(), at: Dd.now().toISOString() };
+    else overrides[key] = { type: 'cancel', reason: reason.trim(), at: Dd.now().toISOString() };
+    record({ key: key, unit: o.unit, date: o.date }, 'cancel', unitLabel(o.unit) + ': ' + Dd.fmtDay(Dd.fromKey(o.date)) + ' ' + o.start + ' cancelled. Reason: ' + reason.trim());
+    return '';
+  }
+  function add(uid, target, reason) {
+    if (!Dd.unit(uid)) return 'Choose a course group.';
+    var err = validate(target, reason, null); if (err) return err;
+    var a = { key: 'X' + (seq++) + '@' + target.date, unit: uid, date: target.date, start: target.start, end: target.end, room: Dd.unit(uid).room, reason: reason.trim(), at: Dd.now().toISOString() };
+    added.push(a);
+    record({ key: a.key, unit: uid, date: a.date }, 'add', 'New session: ' + unitLabel(uid) + ' on ' + Dd.fmtDay(Dd.fromKey(a.date)) + ', ' + a.start + '–' + a.end + ' (' + a.room + '). ' + a.reason);
+    return '';
+  }
+  function occurrencesFor(fid) {
+    var out = [], d0 = Dd.day0(Dd.now());
+    for (var i = 0; i < HORIZON; i++) {
+      var k = Dd.dateKey(Dd.addDays(d0, i));
+      onDate(k).forEach(function (o) { if (o.unit && ACTIVE[o.state] && Dd.teaches(fid, o.unit) && at(k, o.end) > Dd.now()) out.push({ key: o.key, unit: o.unit, date: k, start: o.start, end: o.end, state: o.state, room: o.room }); });
+    }
+    return out;
+  }
+
+  /* ---------- student view ---------- */
+  function weekDays() { var ws = Dd.addDays(Dd.weekStart(Dd.now()), 7 * view.week), out = []; for (var i = 0; i < 6; i++) out.push(Dd.addDays(ws, i)); return out; }
+  function selectedDay(days) {
+    var keys = days.map(Dd.dateKey);
+    if (view.day && keys.indexOf(view.day) !== -1) return view.day;
+    var t = Dd.dateKey(Dd.now()); return keys.indexOf(t) !== -1 ? t : keys[0];
+  }
+  function title(o) { return o.unit ? o.unit.replace(/^IB-[A-D]$/, 'IB') : o.common; }
+  function stateTag(o) {
+    if (o.state === 'cancelled') return '<span class="ctag urgent">Cancelled</span>';
+    if (o.state === 'movedOut' || o.state === 'movedIn') return '<span class="ctag changed">Moved</span>';
+    if (o.state === 'added') return '<span class="ctag ok">New</span>';
+    return '';
+  }
+  function stateLine(o) {
+    if (o.state === 'cancelled') return 'Reason: ' + (o.ov.cancelled ? o.ov.cancelled.reason : o.ov.reason);
+    if (o.state === 'movedOut') return 'Moved to ' + Dd.fmtDay(Dd.fromKey(o.ov.date)) + ', ' + o.ov.start + '. Reason: ' + o.ov.reason;
+    if (o.state === 'movedIn') return 'Moved from ' + Dd.fmtDay(Dd.fromKey(o.from.date)) + ', ' + o.from.start + '. Reason: ' + o.ov.reason;
+    if (o.state === 'added') return 'Added: ' + o.ov.reason;
+    return '';
+  }
+  function periodBtn(o, compact) {
+    var u = o.unit ? Dd.unit(o.unit) : null, cls = o.state === 'cancelled' || o.state === 'movedOut' ? ' cx' : o.state !== 'normal' ? ' chg' : '';
+    var sub = u ? u.name + ' · ' + o.room : (o.note || 'For your section');
+    return '<button type="button" class="tt-p' + cls + (o.common ? ' common' : '') + '" data-act="ttOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit || o.common) + '" data-start="' + o.start + '" data-date="' + o.date + '" data-state="' + o.state + '">' +
+      '<span class="tt-t mono">' + o.start + '–' + o.end + '</span><span class="tt-n">' + esc(title(o)) + ' ' + stateTag(o) + '</span>' + (compact ? '' : '<span class="pm">' + esc(sub) + '</span>') +
+      (stateLine(o) && !compact ? '<span class="pm tt-why">' + esc(stateLine(o)) + '</span>' : '') + '</button>';
+  }
+  function dayCard(k, sid) {
+    var d = Dd.fromKey(k), h = Dd.holidayOn(d), today = Dd.dateKey(Dd.now()) === k, list = dayFor(sid, k);
+    var x = '<section class="day' + (h ? ' hol' : '') + (today ? ' today' : '') + '" data-day="' + k + '" aria-label="' + esc(Dd.fmtDay(d)) + '"><div class="dh"><span>' + esc(Dd.fmtDay(d)) + '</span>' + (today ? '<span class="ctag news">Today</span>' : '') + '</div>';
+    if (h) return x + '<div><span class="ctag event">Holiday: ' + esc(h.name) + '</span></div><p class="pm" style="margin:0">No classes.</p></section>';
+    return x + (list.length ? list.map(function (o) { return periodBtn(o, false); }).join('') : '<p class="pm" style="margin:0">No classes.</p>') + '</section>';
+  }
+  function weekGrid(days, sid) {
+    return '<div class="scrollx" data-week><div class="tt-week">' + days.map(function (d) {
+      var k = Dd.dateKey(d), h = Dd.holidayOn(d), list = dayFor(sid, k);
+      return '<div class="tt-col" data-col="' + k + '"><div class="dh">' + esc(Dd.fmtDay(d)) + '</div>' + (h ? '<span class="ctag event">Holiday</span>' : list.length ? list.map(function (o) { return periodBtn(o, true); }).join('') : '<p class="pm">No classes</p>') + '</div>';
+    }).join('') + '</div></div>';
+  }
+  function changesBox(sid, days) {
+    var keys = days.map(Dd.dateKey);
+    var l = log.filter(function (x) { return x.recipients.indexOf(sid) !== -1 && x.dates.some(function (k) { return keys.indexOf(k) !== -1; }); }).slice().reverse();
+    if (!l.length) return '';
+    return '<section class="notice amber" data-changes aria-label="Changes this week"><strong>Changes this week · ' + l.length + '</strong><ul style="margin:4px 0 0;padding-left:18px">' + l.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul></section>';
+  }
+  function popup(sid) {
+    if (!view.popup) return '';
+    var k = view.popup.split('@')[1], list = onDate(k).concat(overrides[view.popup] && overrides[view.popup].date ? onDate(overrides[view.popup].date) : []);
+    var o = list.filter(function (x) { return x.key === view.popup && x.date === view.popupDate && x.state === view.popupState; })[0] || list.filter(function (x) { return x.key === view.popup && x.date === view.popupDate; })[0] || list.filter(function (x) { return x.key === view.popup; })[0];
+    if (!o) return '';
+    var u = o.unit ? Dd.unit(o.unit) : null, rows = [];
+    rows.push(['When', Dd.fmtDay(Dd.fromKey(o.date)) + ', ' + o.start + '–' + o.end]);
+    if (u) {
+      rows.push(['Course', u.name + ' (' + u.code + ')']);
+      if (u.group) rows.push(['Group', u.group]);
+      if (u.section) rows.push(['Section', 'Section ' + u.section]);
+      rows.push(['Faculty', u.facultyName]);
+      rows.push(['Room', o.room + (o.roomNote ? '. ' + o.roomNote : '')]);
+      if (o.block) rows.push(['Timetable block', o.block]);
+    } else {
+      rows.push(['Activity', o.common]);
+      rows.push(['Who', o.exceptUnits.length ? 'Your section, except students in ' + o.exceptUnits.join(' and ') : 'Everyone in your section']);
+    }
+    if (o.note) rows.push(['Note', o.note]);
+    if (stateLine(o)) rows.push(['What changed', stateLine(o)]);
+    return '<div class="tt-modal-bg"><div class="tt-modal" role="dialog" aria-modal="true" aria-labelledby="ttd-h" id="tt-dialog"><div class="mhead"><h3 id="ttd-h">' + esc(u ? u.label : o.common) + '</h3><button type="button" class="btn btn-s" id="tt-dialog-close" data-act="ttClose">Close</button></div>' +
+      (stateTag(o) ? '<p style="margin:0">' + stateTag(o) + '</p>' : '') + '<dl class="tt-dl">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      (u ? '<p class="help" style="margin:0">Shown because you take ' + esc(u.label) + '.</p>' : '') + '</div></div>';
+  }
+  function studentTab() {
+    var sid = view.as, s = Dd.student(sid), days = weekDays(), k = selectedDay(days);
+    var h = '<div class="mhead"><h3>My timetable</h3><span class="pm">' + esc(Dd.batches[2].name + ' · ' + Dd.batches[2].term) + '</span></div>';
+    h += '<p style="margin:0"><strong>' + esc(s.name) + '</strong> · ' + (s.section === 'BA' ? 'Section BA (PGDM BA)' : 'Section ' + esc(s.section)) + '</p>';
+    h += '<p class="pm" style="margin:0">Your courses: ' + Dd.unitsOf(sid).map(function (u) { return esc(u.replace(/^IB-[A-D]$/, 'IB')); }).join(' · ') + '</p>';
+    h += U.field('tt-as', 'Preview as (demo)', U.select('tt-as', 'timetable', 'as', Dd.students.filter(function (x) { return x.year === 2; }).map(function (x) { return [x.id, x.name + ' · Section ' + x.section]; }), sid));
+    h += changesBox(sid, days);
+    h += U.chips('ttMode', [['day', 'Day'], ['week', 'Week']], view.mode, 'Timetable view');
+    h += '<div class="rowflex"><button type="button" class="btn btn-s" data-act="ttWeek" data-v="-1">Previous week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="0" aria-pressed="' + (view.week === 0) + '">This week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="1">Next week</button></div>';
+    h += '<p class="pm" style="margin:0">Week of ' + esc(Dd.fmtDay(days[0])) + '. Tap a period for details.</p>';
+    if (view.mode === 'week') h += weekGrid(days, sid);
+    else {
+      h += '<div class="sub" role="group" aria-label="Choose a day">' + days.map(function (d) { var dk = Dd.dateKey(d); return '<button type="button" class="mchip" data-act="ttDay" data-v="' + dk + '" aria-pressed="' + (dk === k) + '">' + Dd.DAYS[d.getDay()] + ' ' + d.getDate() + '</button>'; }).join('') + '</div>';
+      h += dayCard(k, sid);
+    }
+    h += attTable(sid);
+    return h + popup(sid);
+  }
+
+  /* ---------- attendance (ADD-03) ---------- */
   function att(sid) {
     var rec = Dd.attendance[sid] || {};
-    return Dd.coursesOf(sid).map(function (c) {
-      var r = rec[c.id] || [0, 0], h = r[0], a = r[1], pct = h ? Math.round(1000 * a / h) / 10 : 100;
-      var low = 100 * a < BAR * h;
-      return { c: c, held: h, attended: a, pct: pct, low: low,
-        need: low ? Math.ceil((BAR * h - 100 * a) / (100 - BAR)) : 0,
-        canMiss: low ? 0 : Math.floor((100 * a - BAR * h) / BAR) };
+    return Dd.coursesOf(sid).filter(function (c) { return rec[c.id]; }).map(function (c) {
+      var r = rec[c.id], h = r[0], a = r[1], pct = h ? Math.round(1000 * a / h) / 10 : 100, low = 100 * a < BAR * h;
+      return { c: c, held: h, attended: a, pct: pct, low: low, need: low ? Math.ceil((BAR * h - 100 * a) / (100 - BAR)) : 0, canMiss: low ? 0 : Math.floor((100 * a - BAR * h) / BAR) };
     });
   }
   function attTable(sid) {
     var rows = att(sid);
+    if (!rows.length) return '<p class="pm" style="margin:0">Attendance is shown for the signed-in student only.</p>';
     return '<section class="stack" aria-labelledby="att-h"><div class="mhead"><h3 id="att-h">Attendance · ' + esc(Dd.batches[2].term) + '</h3><span class="pm">Minimum ' + BAR + '% in each course</span></div><div class="mlist" role="list">' +
       rows.map(function (r) {
-        return '<div class="post" role="listitem"><div class="pt">' + esc(r.c.name) + '</div><div class="bar"><div class="meter' + (r.low ? ' low' : '') + '" aria-hidden="true"><i style="width:' + Math.min(100, r.pct) + '%"></i></div><span class="mono">' + r.pct.toFixed(1) + '%</span></div><p class="pm">Attended ' + r.attended + ' of ' + r.held + ' classes</p><p style="margin:0">' +
-          (r.low ? '<span class="ctag warn">Below ' + BAR + '%</span> Attend the next ' + r.need + ' classes to get back to ' + BAR + '%.' : (r.canMiss ? '<span class="ctag ok">On track</span> You can miss ' + r.canMiss + ' more and stay at ' + BAR + '% or above.' : '<span class="ctag warn">At the limit</span> Missing one more class takes you below ' + BAR + '%.')) + '</p></div>';
-      }).join('') + '</div><p class="help">Counts are sample data for this prototype. Absence for illness or official work still counts towards the ' + (100 - BAR) + '% limit.</p></section>';
+        return '<div class="post" role="listitem"><div class="pt">' + esc(r.c.label) + '</div><div class="bar"><div class="meter' + (r.low ? ' low' : '') + '" aria-hidden="true"><i style="width:' + Math.min(100, r.pct) + '%"></i></div><span class="mono">' + r.pct.toFixed(1) + '%</span></div><p class="pm">Attended ' + r.attended + ' of ' + r.held + ' classes</p><p style="margin:0">' +
+          (r.low ? '<span class="ctag warn">Below ' + BAR + '%</span> Attend the next ' + r.need + ' classes to get back to ' + BAR + '%.' : r.canMiss ? '<span class="ctag ok">On track</span> You can miss ' + r.canMiss + ' more and stay at ' + BAR + '% or above.' : '<span class="ctag warn">At the limit</span> Missing one more class takes you below ' + BAR + '%.') + '</p></div>';
+      }).join('') + '</div><p class="help">Counts are sample data. Absence for illness or official work still counts towards the ' + (100 - BAR) + '% limit.</p></section>';
   }
 
+  /* ---------- faculty view ---------- */
+  function slotValue(s) { return s.date + '|' + s.start + '|' + s.end; }
+  function slotText(s) { return Dd.fmtDay(Dd.fromKey(s.date)) + ', ' + s.start + '–' + s.end; }
+  function parseSlot(v) { var p = String(v || '').split('|'); return p.length === 3 ? { date: p[0], start: p[1], end: p[2] } : null; }
+  function facultyTab() {
+    var fid = Dd.persona(), list = occurrencesFor(fid), mineUnits = Dd.unitsTaughtBy(fid);
+    var h = '<div class="mhead"><h3>Your classes · next 2 weeks</h3></div>' + U.personaSelect();
+    h += '<p class="help" style="margin:0">A change reaches only the students in that course group. A free slot is one where no section has a class, outside lunch, holidays and Sundays.</p>';
+    if (!mineUnits.length) return h + '<p class="muted" style="margin:0">No Term 5 classes for this faculty member.</p>';
+    var byDay = {};
+    list.forEach(function (o) { (byDay[o.date] = byDay[o.date] || []).push(o); });
+    h += '<div class="mlist">' + Object.keys(byDay).sort().map(function (k) {
+      return '<section class="day" aria-label="' + esc(Dd.fmtDay(Dd.fromKey(k))) + '"><div class="dh"><span>' + esc(Dd.fmtDay(Dd.fromKey(k))) + '</span></div>' + byDay[k].map(function (o) {
+        return '<div class="post"><div class="ph"><span class="mono">' + o.start + '–' + o.end + '</span><strong>' + esc(unitLabel(o.unit)) + '</strong>' + stateTag(o) + '</div><p class="pm">' + esc(o.room) + ' · class of about ' + (Dd.unit(o.unit).size || '?') + ' (sample)</p>' +
+          '<div><button type="button" class="btn btn-s" data-act="ttFacOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit) + '" data-date="' + o.date + '" aria-expanded="' + (fac.open === o.key) + '">Reschedule or cancel</button></div></div>' + (fac.open === o.key ? facPanel(o) : '');
+      }).join('') + '</section>';
+    }).join('') + '</div>';
+    var unit = fac.addUnit && Dd.teaches(fid, fac.addUnit) ? fac.addUnit : mineUnits[0].id, free = freeSlots(null, 20, Dd.dateKey(Dd.now()), '00:00');
+    h += '<section class="box stack" aria-labelledby="tta-h"><h4 id="tta-h">Add a session</h4>' + U.err(fac.addErr);
+    h += U.field('tt-add-unit', 'Course group', U.select('tt-add-unit', 'timetable', 'addUnit', mineUnits.map(function (u) { return [u.id, u.label]; }), unit));
+    h += U.field('tt-add-slot', 'Free time', U.select('tt-add-slot', 'timetable', 'addSlot', [['', 'Choose a free time']].concat(free.map(function (s) { return [slotValue(s), slotText(s)]; })), fac.addSlot), 'Only times when every section is free are listed.');
+    h += U.field('tt-add-reason', 'Topic or reason students will see', U.input('tt-add-reason', 'timetable', 'addReason', fac.addReason));
+    h += '<div><button type="button" class="btn btn-p" data-act="ttAdd">Add and tell students</button></div></section>';
+    var l = log.filter(function (x) { return Dd.teaches(fid, x.unit); }).slice().reverse();
+    if (l.length) h += '<div class="sec-t">Your recent changes</div><ul style="margin:0;padding-left:18px">' + l.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul>';
+    return h;
+  }
+  function facPanel(o) {
+    var h = '<div class="box stack" aria-label="Change ' + esc(unitLabel(o.unit)) + '">' + U.err(fac.err);
+    h += U.chips('ttFacMode', [['next', 'Next free slot'], ['pick', 'Another free time'], ['cancel', 'Cancel class']], fac.mode, 'What to do');
+    if (fac.mode === 'next') {
+      var sug = freeSlots(o.key, 3), cur = fac.choice || (sug[0] ? slotValue(sug[0]) : '');
+      h += sug.length ? '<div class="sub" role="group" aria-label="Next free slots">' + sug.map(function (s) { var v = slotValue(s); return '<button type="button" class="mchip" data-act="ttChoose" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + esc(slotText(s)) + '</button>'; }).join('') + '</div>' : '<p class="pm" style="margin:0">No free slot in the next 2 weeks.</p>';
+    } else if (fac.mode === 'pick') {
+      var all = freeSlots(null, 30, Dd.dateKey(Dd.now()), '00:00');
+      h += U.field('tt-pick', 'Free time', U.select('tt-pick', 'timetable', 'pick', [['', 'Choose a free time']].concat(all.map(function (s) { return [slotValue(s), slotText(s)]; })), fac.pick));
+    }
+    h += U.field('tt-reason', 'Reason students will see', U.input('tt-reason', 'timetable', 'reason', fac.reason));
+    h += '<p class="help" style="margin:0">Everyone in ' + esc(unitLabel(o.unit)) + ' is told.</p>';
+    return h + '<div class="rowflex"><button type="button" class="btn btn-p" data-act="ttSave">' + (fac.mode === 'cancel' ? 'Cancel and tell students' : 'Move and tell students') + '</button><button type="button" class="btn btn-s" data-act="ttFacClose">Close</button></div></div>';
+  }
+  function facSave() {
+    var o = find(fac.open), err;
+    if (fac.mode === 'cancel') err = cancel(fac.open, fac.reason);
+    else {
+      var first = freeSlots(fac.open, 1)[0];
+      var target = fac.mode === 'next' ? parseSlot(fac.choice || (first ? slotValue(first) : '')) : parseSlot(fac.pick);
+      err = move(fac.open, target, fac.reason);
+    }
+    if (err) { fac.err = err; return C.rerender(); }
+    fac = Object.assign(blankFac(), { addUnit: fac.addUnit });
+    C.flash('faculty', 'Saved. Students in ' + unitLabel(o.unit) + ' were told.'); C.rerender();
+  }
+
+  /* ---------- home ---------- */
   function nextClass(sid) {
     var n = Dd.now();
-    for (var i = 0; i < 14; i++) {
-      var d = dayItems(Dd.addDays(Dd.day0(n), i), { student: sid });
-      for (var j = 0; j < d.items.length; j++) { var it = d.items[j]; if ((it.state === 'normal' || it.state === 'changed') && at(d.key, it.start) > n) return { it: it, d: d }; }
+    for (var i = 0; i < HORIZON; i++) {
+      var k = Dd.dateKey(Dd.addDays(Dd.day0(n), i)), l = dayFor(sid, k).filter(function (o) { return o.unit && ACTIVE[o.state] && at(k, o.start) > n; });
+      if (l.length) return l[0];
     }
     return null;
   }
-
-  function studentTab() {
-    var ws = Dd.addDays(Dd.weekStart(Dd.now()), 7 * view.week), sid = Dd.me;
-    var h = '<div class="mhead"><h3>Timetable</h3><span class="pm">' + esc(Dd.batches[2].name + ' · ' + Dd.batches[2].term) + '</span></div>';
-    var mine = log.filter(function (l) { return l.recipients.indexOf(sid) !== -1; }).slice(-3).reverse();
-    if (mine.length) h += '<div class="notice amber" role="status"><strong>Recent changes</strong><ul style="margin:4px 0 0;padding-left:18px">' + mine.map(function (l) { return '<li>' + esc(l.text) + '</li>'; }).join('') + '</ul></div>';
-    h += '<div class="rowflex"><button type="button" class="btn btn-s" data-act="ttWeek" data-v="-1">Previous week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="0"' + (view.week === 0 ? ' aria-pressed="true"' : '') + '>This week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="1">Next week</button></div>';
-    h += '<p class="pm" style="margin:0">Week of ' + esc(Dd.fmtDay(ws)) + '</p><div class="mlist">';
-    for (var i = 0; i < 6; i++) { var d = dayItems(Dd.addDays(ws, i), { student: sid }); if (i < 5 || d.items.length) h += dayCard(d, true); }
-    return h + '</div>' + attTable(sid);
-  }
-
-  function facultyTab() {
-    var n = Dd.day0(Dd.now()), rows = [];
-    for (var i = 0; i < 14; i++) {
-      var d = dayItems(Dd.addDays(n, i), { faculty: ME_FAC });
-      if (d.holiday) { if (Dd.sessions.some(function (s) { return s.faculty === ME_FAC && s.day === d.date.getDay(); })) rows.push('<div class="post"><div class="ph"><strong>' + esc(Dd.fmtDay(d.date)) + '</strong><span class="ctag event">Holiday: ' + esc(d.holiday.name) + '</span></div><p class="pm">No classes.</p></div>'); continue; }
-      d.items.forEach(function (it) {
-        var editable = it.state !== 'movedOut';
-        rows.push('<div class="post"><div class="ph"><strong>' + esc(Dd.fmtDay(Dd.fromKey(d.key))) + '</strong></div>' + slotHtml(it, false) + '<p class="pm">' + Dd.studentsOf(it.s.course).length + ' students enrolled</p>' + (editable ? '<div><button type="button" class="btn btn-s" data-act="ttEdit" data-key="' + it.key + '">Change this class</button></div>' : '') + '</div>');
-        if (edit && edit.key === it.key) rows.push(editForm(it));
-      });
-    }
-    return '<div class="mhead"><h3>Your classes · next 2 weeks</h3></div><p class="help" style="margin:0">A change reaches only the students enrolled in that course, with your reason.</p><div class="mlist">' + rows.join('') + '</div>';
-  }
-  function editForm(it) {
-    var e = edit, c = Dd.course(it.s.course);
-    var h = '<div class="box stack" aria-label="Change ' + esc(c.name) + '">' + U.err(e.err);
-    h += U.field('tt-action', 'What do you want to do?', U.select('tt-action', 'timetable', 'action', [['move', 'Move it to another time or room'], ['cancel', 'Cancel this class']], e.action));
-    if (e.action === 'move') {
-      h += U.field('tt-date', 'New date', U.input('tt-date', 'timetable', 'date', e.date, ' type="date"'));
-      h += U.field('tt-start', 'Starts', U.input('tt-start', 'timetable', 'start', e.start, ' type="time"'));
-      h += U.field('tt-end', 'Ends', U.input('tt-end', 'timetable', 'end', e.end, ' type="time"'));
-      h += U.field('tt-room', 'Room', U.input('tt-room', 'timetable', 'room', e.room));
-    }
-    h += U.field('tt-reason', 'Reason students will see', U.input('tt-reason', 'timetable', 'reason', e.reason));
-    h += '<p class="help" style="margin:0">' + Dd.studentsOf(c.id).length + ' students in ' + esc(c.name) + ' will be told.</p>';
-    return h + '<div class="rowflex"><button type="button" class="btn btn-p" data-act="ttSave">Save and tell students</button><button type="button" class="btn btn-s" data-act="ttClose">Close</button></div></div>';
-  }
-
-  /* A move must not overlap any class of the same faculty member or of any student enrolled in the course. */
-  function clashFor(s, key, dateK, st, en) {
-    var date = Dd.fromKey(dateK), viewers = [{ faculty: s.faculty, who: Dd.facultyName(s.faculty) }].concat(Dd.studentsOf(s.course).map(function (id) { return { student: id, who: 'enrolled students' }; }));
-    for (var i = 0; i < viewers.length; i++) {
-      var items = dayItems(date, viewers[i]).items;
-      for (var j = 0; j < items.length; j++) { var it = items[j];
-        if (it.key === key || it.state === 'cancelled' || it.state === 'movedOut') continue;
-        if (mins(it.start) < mins(en) && mins(st) < mins(it.end)) return { name: Dd.course(it.s.course).name, start: it.start, end: it.end, who: viewers[i].who };
-      }
-    }
-    return null;
-  }
-  function save() {
-    var e = edit, p = e.key.split('@'), s = Dd.sessions.filter(function (x) { return x.id === p[0]; })[0], c = Dd.course(s.course), from = Dd.fromKey(p[1]);
-    var reason = e.reason.trim(), ov;
-    if (reason.length < 3) { e.err = 'Give a reason students will see.'; return C.rerender(); }
-    if (e.action === 'move') {
-      if (!e.date) { e.err = 'Choose the new date.'; return C.rerender(); }
-      var nd = Dd.fromKey(e.date), hol = Dd.holidayOn(nd), st = e.start || s.start, en = e.end || s.end;
-      if (hol) { e.err = 'That day is a holiday (' + hol.name + '). Choose another day.'; return C.rerender(); }
-      if (nd.getDay() === 0) { e.err = 'Classes are not held on Sundays.'; return C.rerender(); }
-      if (at(e.date, st) < Dd.now()) { e.err = 'The new time is already past.'; return C.rerender(); }
-      if (mins(en) <= mins(st)) { e.err = 'The class must end after it starts.'; return C.rerender(); }
-      var clash = clashFor(s, e.key, e.date, st, en);
-      if (clash) { e.err = 'That time clashes with ' + clash.name + ' (' + clash.start + '–' + clash.end + ') for ' + clash.who + '. Choose another time.'; return C.rerender(); }
-      ov = { type: 'move', date: e.date, start: st, end: en, room: e.room.trim() || s.room, reason: reason };
-    } else ov = { type: 'cancel', reason: reason };
-    overrides[e.key] = ov;
-    var text = c.name + ': ' + Dd.fmtDay(from) + ' ' + s.start + (ov.type === 'cancel' ? ' cancelled' : ' moved to ' + Dd.fmtDay(Dd.fromKey(ov.date)) + ' ' + ov.start + ' (' + ov.room + ')') + '. Reason: ' + reason;
-    var recipients = Dd.studentsOf(c.id);
-    log.push({ key: e.key, course: c.id, action: ov.type, recipients: recipients, text: text, at: Dd.now().toISOString() });
-    if (recipients.indexOf(Dd.me) !== -1) C.notify('student', 'Timetable change · ' + text, 'go:tt');
-    edit = null;
-    C.flash('faculty', 'Saved. ' + recipients.length + ' students told.');
-    C.rerender();
-  }
-
   function homeAcademics() {
-    var rows = att(Dd.me), held = 0, got = 0, low = rows.filter(function (r) { return r.low; });
+    var rows = att(Dd.me), held = 0, got = 0, low = rows.filter(function (r) { return r.low; }), nx = nextClass(Dd.me);
     rows.forEach(function (r) { held += r.held; got += r.attended; });
-    var nx = nextClass(Dd.me);
     var tile = function (k, v, sub) { return '<button type="button" class="tile go" data-act="tab" data-portal="student" data-v="tt"><span class="k">' + k + '</span><span class="v">' + v + '</span><span class="k">' + sub + '</span></button>'; };
+    var when = nx ? nx.start + ' ' + (nx.date === Dd.dateKey(Dd.now()) ? 'today' : Dd.fmtDay(Dd.fromKey(nx.date))) : 'None soon';
     return '<section data-mod="timetable" aria-labelledby="acad-h"><div class="sec-t" id="acad-h">Academics · ' + esc(Dd.batches[2].term) + '</div><div class="tiles">' +
-      tile('Next class', nx ? esc(nx.it.start) + ' ' + esc(Dd.fmtDay(nx.d.date) === Dd.fmtDay(Dd.now()) ? 'today' : Dd.fmtDay(nx.d.date)) : 'None this fortnight', nx ? esc(Dd.course(nx.it.s.course).name + ' · ' + nx.it.room) : 'Enjoy the break') +
+      tile('Next class', esc(when), nx ? esc(Dd.unit(nx.unit).label + ' · ' + nx.room) : 'Nothing in the next 2 weeks') +
       tile('Attendance', (held ? (Math.round(1000 * got / held) / 10).toFixed(1) : '0') + '%', low.length ? 'Below ' + BAR + '% in ' + low.length + (low.length === 1 ? ' course' : ' courses') : 'All courses at ' + BAR + '% or more') +
-      tile('Courses', String(rows.length), 'Electives this term') + '</div></section>';
+      tile('Courses', String(Dd.unitsOf(Dd.me).length), 'Including IB for your section') + '</div></section>';
   }
 
-  window.DigiiTimetable = { log: function () { return log.slice(); }, dayItems: dayItems, attendance: att };
+  /* ---------- popup open/close, Esc and focus trap ---------- */
+  function openPopup(el) {
+    view.popup = el.dataset.key; view.popupDate = el.dataset.date; view.popupState = el.dataset.state; C.rerender();
+    var c = document.getElementById('tt-dialog-close'); if (c) c.focus();
+  }
+  function closePopup() {
+    var key = view.popup, d = view.popupDate, st = view.popupState; view.popup = null; view.popupDate = null; view.popupState = null; C.rerender();
+    if (key) { var sel = '[data-act="ttOpen"][data-key="' + CSS.escape(key) + '"]'; var b = document.querySelector(sel + '[data-date="' + d + '"][data-state="' + st + '"]') || document.querySelector(sel + '[data-date="' + d + '"]') || document.querySelector(sel); if (b) b.focus(); }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!view.popup) return;
+    if (e.key === 'Escape') { e.preventDefault(); closePopup(); return; }
+    if (e.key !== 'Tab') return;
+    var dlg = document.getElementById('tt-dialog'); if (!dlg) return;
+    var f = dlg.querySelectorAll('button, [href], input, select, textarea'); if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (!dlg.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  window.DigiiTimetable = {
+    log: function () { return log.slice(); }, onDate: onDate, dayFor: dayFor, busy: busy, freeSlots: freeSlots, occurrencesFor: occurrencesFor, attendance: att,
+    move: function (k, t, r) { var e = move(k, t, r); C.rerender(); return e; },
+    cancel: function (k, r) { var e = cancel(k, r); C.rerender(); return e; },
+    add: function (u, t, r) { var e = add(u, t, r); C.rerender(); return e; }
+  };
   C.register({
     id: 'timetable',
     tabs: { student: [['tt', 'Timetable', 10]], faculty: [['tt', 'Timetable', 55]] },
     render: function (role) { return role === 'faculty' ? facultyTab() : studentTab(); },
     hooks: { homeAcademics: homeAcademics },
     actions: {
-      ttWeek: function (el) { var v = +el.dataset.v; view.week = v === 0 ? 0 : view.week + v; C.rerender(); },
-      ttEdit: function (el) { edit = { key: el.dataset.key, action: 'move', date: '', start: '', end: '', room: '', reason: '', err: '' }; C.rerender(); },
-      ttClose: function () { edit = null; C.rerender(); },
-      ttSave: save
+      ttWeek: function (el) { var v = +el.dataset.v; view.week = v === 0 ? 0 : view.week + v; view.day = null; C.rerender(); },
+      ttDay: function (el) { view.day = el.dataset.v; C.rerender(); },
+      ttMode: function (el) { view.mode = el.dataset.v; C.rerender(); },
+      ttOpen: openPopup,
+      ttClose: closePopup,
+      ttFacOpen: function (el) { var k = el.dataset.key; fac = Object.assign(blankFac(), { addUnit: fac.addUnit, open: fac.open === k ? null : k }); C.rerender(); },
+      ttFacClose: function () { fac.open = null; fac.err = ''; C.rerender(); },
+      ttFacMode: function (el) { fac.mode = el.dataset.v; fac.err = ''; C.rerender(); },
+      ttChoose: function (el) { fac.choice = el.dataset.v; fac.err = ''; C.rerender(); },
+      ttSave: facSave,
+      ttAdd: function () {
+        var fid = Dd.persona(), u = fac.addUnit && Dd.teaches(fid, fac.addUnit) ? fac.addUnit : (Dd.unitsTaughtBy(fid)[0] || {}).id;
+        var err = add(u, parseSlot(fac.addSlot), fac.addReason);
+        if (err) { fac.addErr = err; return C.rerender(); }
+        fac.addSlot = ''; fac.addReason = ''; fac.addErr = ''; C.flash('faculty', 'Session added. Students were told.'); C.rerender();
+      }
     },
-    input: function (el) { if (edit) edit[el.dataset.k] = el.value; },
-    change: function (el) { if (!edit) return; edit[el.dataset.k] = el.value; edit.err = ''; if (el.dataset.k === 'action') C.rerender(); },
+    input: function (el) { var k = el.dataset.k; if (k === 'reason' || k === 'addReason') fac[k] = el.value; },
+    change: function (el) {
+      var k = el.dataset.k;
+      if (k === 'as') { view.as = el.value; view.popup = null; return C.rerender(); }
+      fac[k] = el.value; fac.err = ''; fac.addErr = '';
+      if (k === 'addUnit') C.rerender();
+    },
     search: function (q) {
-      var seen = {};
-      return Dd.coursesOf(Dd.me).filter(function (c) {
-        var f = Dd.facultyName(c.faculty), rooms = Dd.sessions.filter(function (s) { return s.course === c.id; }).map(function (s) { return s.room; }).join(' ');
-        return (c.id + ' ' + c.name + ' ' + f + ' ' + rooms).toLowerCase().indexOf(q) !== -1 && !seen[c.id] && (seen[c.id] = true);
-      }).map(function (c) {
-        var ss = Dd.sessions.filter(function (s) { return s.course === c.id; });
-        return { group: 'Timetable', key: 'TT-' + c.id, title: c.name, sub: ss.map(function (s) { return Dd.DAYS[s.day] + ' ' + s.start; }).join(', ') + ' · ' + ss[0].room + ' · ' + Dd.facultyName(c.faculty), link: 'go:tt' };
+      return Dd.coursesOf(Dd.me).filter(function (u) { return (u.id + ' ' + u.name + ' ' + u.facultyName + ' ' + u.room).toLowerCase().indexOf(q) !== -1; }).map(function (u) {
+        var t = Dd.template.filter(function (x) { return x.unit === u.id; });
+        return { group: 'Timetable', key: 'TT-' + u.id, title: u.label, sub: t.map(function (x) { return Dd.DAYS[x.day] + ' ' + x.start; }).join(', ') + ' · ' + u.room + ' · ' + u.facultyName, link: 'go:tt' };
       });
     },
     reset: reset

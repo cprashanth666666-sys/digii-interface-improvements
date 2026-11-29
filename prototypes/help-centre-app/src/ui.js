@@ -44,14 +44,33 @@
     '.kpi div{border:1px solid var(--line);border-radius:10px;padding:10px}.kpi b{display:block;font-size:18px;font-family:var(--mono)}.kpi span{font-size:12px;color:var(--muted)}',
     '.passcode{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:.12em}',
     '.bar{display:flex;align-items:center;gap:8px;font-size:12px}.bar .meter{flex:1}',
-    '.sub{display:flex;flex-wrap:wrap;gap:6px}'
+    '.sub{display:flex;flex-wrap:wrap;gap:6px}',
+    '.tt-p{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;background:var(--fog);color:var(--ink)}',
+    '.tt-p:hover{background:var(--surface)}',
+    '.tt-p.common{border-left-color:var(--amber)}',
+    '.tt-p.chg{border-left-color:var(--clay)}',
+    '.tt-p.cx{border-left-color:var(--gray)}.tt-p.cx .tt-t,.tt-p.cx .tt-n{text-decoration:line-through;color:var(--muted)}',
+    '.tt-p .tt-n{font-weight:600;overflow-wrap:anywhere}.tt-p .tt-why{color:var(--ink-2)}',
+    '.tt-week{display:grid;grid-template-columns:repeat(6,minmax(118px,1fr));gap:8px;min-width:740px}',
+    '.tt-col{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}',
+    '.tt-modal-bg{position:fixed;inset:0;background:rgba(9,9,11,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}',
+    '@media (min-width:640px){.tt-modal-bg{align-items:center}}',
+    '.tt-modal{background:var(--surface);color:var(--ink);border-radius:14px;padding:16px;width:min(520px,100%);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}',
+    '.tt-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}.tt-dl div{display:contents}.tt-dl dt{color:var(--muted)}.tt-dl dd{margin:0;overflow-wrap:anywhere}',
+    '[aria-disabled="true"].mchip{opacity:.55;cursor:not-allowed}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'portal-css'; st.textContent = css; document.head.appendChild(st);
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var live = document.createElement('div'); live.id = 'sr-live'; live.className = 'vh'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); document.body.appendChild(live);
   var liveT = null;
+  function personaSelect() {
+    var Dd = window.DigiiData, real = Dd.teachingFaculty(), sample = Dd.faculty.filter(function (f) { return f.sample; });
+    var opts = real.map(function (f) { return [f.id, f.name]; }).concat(sample.map(function (f) { return [f.id, f.name + ' (Term 3 sample)']; }));
+    return '<div><label class="lbl" for="fac-persona">Teaching as (demo)</label><select id="fac-persona" class="inp" data-m="persona" data-k="persona">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === Dd.persona() ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select><p class="help">Timetable, results and feedback show this faculty member&#39;s courses.</p></div>';
+  }
   window.DigiiUI = {
+    personaSelect: personaSelect,
     announce: function (text) { clearTimeout(liveT); liveT = setTimeout(function () { live.textContent = text; }, 350); },
     esc: esc,
     field: function (id, label, control, help) { return '<div><label class="lbl" for="' + id + '">' + esc(label) + '</label>' + control + (help ? '<p class="help">' + esc(help) + '</p>' : '') + '</div>'; },
@@ -62,4 +81,5 @@
     err: function (msg) { return msg ? '<p class="err" role="alert">' + esc(msg) + '</p>' : ''; },
     pct: function (a, b) { return b ? Math.round(1000 * a / b) / 10 : 0; }
   };
+  if (window.DigiiCore) window.DigiiCore.register({ id: 'persona', change: function (el) { window.DigiiData.setPersona(el.value); window.DigiiCore.rerender(); } });
 })();

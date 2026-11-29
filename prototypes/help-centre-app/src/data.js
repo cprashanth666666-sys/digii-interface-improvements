@@ -1,11 +1,13 @@
-/* Shared fake data model for the student portal, shaped on XIME Bangalore's public PGDM structure
-   (xime.org/pgdm, read 28 Nov 2026): 2-year fully residential PGDM in six trimesters; Term 2 (Oct–Dec)
-   is first-year core courses, Term 5 (Oct–Dec) is second-year electives; absence in a course may not
-   exceed 15% (so the attendance bar is 85%); end-term carries up to 40%, the rest is continuous
-   assessment; 8-point grade scale A+ to F.
-   People, elective titles, rooms, marks and attendance are SAMPLE data. Faculty names are fictional. */
+/* Shared data model for the student portal.
+   Term 5 timetable, courses, groups, faculty and rooms come from the team's timetable sheet
+   (data/timetable-term5.json, inlined at build time as window.DIGII_TT).
+   Programme structure from xime.org/pgdm: trimesters, 85% attendance bar, end-term up to 40%.
+   Students, their electives, marks, attendance counts and class sizes are SAMPLE data.
+   A "unit" is what a student attends: a course, or one group of a course (e.g. "MA G1"),
+   or one section of International Business (e.g. "IB-B"). */
 (function () {
   'use strict';
+  var TT = window.DIGII_TT || { slots: { weekday: [], saturday: [] }, courses: [], sessions: [] };
   function now() { return window.DIGII_NOW ? new Date(window.DIGII_NOW) : new Date(); }
   function day0(d) { var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
   function weekStart(d) { var x = day0(d), wd = x.getDay(); x.setDate(x.getDate() - (wd === 0 ? 6 : wd - 1)); return x; }
@@ -16,76 +18,102 @@
   var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fmtDay(d) { return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONS[d.getMonth()]; }
   function fmtDateTime(d) { return fmtDay(d) + ', ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
   var institute = { name: 'XIME Bangalore', programme: 'PGDM', attendanceBar: 85, endTermMaxWeight: 40 };
   var batches = { 1: { name: 'PGDM 2026–28', term: 'Term 2', label: 'Year 1 (PGDM 2026–28)' }, 2: { name: 'PGDM 2025–27', term: 'Term 5', label: 'Year 2 (PGDM 2025–27, final year)' } };
-  var faculty = [
-    { id: 'meera', name: 'Dr. Meera Iyer', area: 'Finance' }, { id: 'thomas', name: 'Prof. Joseph Thomas', area: 'Marketing' },
-    { id: 'sen', name: 'Dr. Anirban Sen', area: 'IT & Analytics' }, { id: 'nair', name: 'Prof. Lakshmi Nair', area: 'OB & HR' },
-    { id: 'gupta', name: 'Dr. Rohan Gupta', area: 'Marketing' }, { id: 'rao', name: 'Dr. Kavitha Rao', area: 'General Management' }
-  ];
-  // The PGDM is fully residential, so every student has a hostel.
+
+  /* ---------- faculty: real names from the sheet, plus sample names used only for Term 3 results ---------- */
+  var faculty = [], facById = {};
+  function addFac(name, sample) { var id = slug(name); if (!facById[id]) { facById[id] = { id: id, name: name, sample: !!sample }; faculty.push(facById[id]); } return id; }
+  function splitNames(s) { return String(s || '').replace(/\(anchor faculty\)/i, '').split(/\s*\/\s*|\s+and\s+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  [['meera', 'Dr. Meera Iyer'], ['thomas', 'Prof. Joseph Thomas'], ['sen', 'Dr. Anirban Sen'], ['nair', 'Prof. Lakshmi Nair'], ['gupta', 'Dr. Rohan Gupta'], ['rao', 'Dr. Kavitha Rao']]
+    .forEach(function (f) { facById[f[0]] = { id: f[0], name: f[1], sample: true }; faculty.push(facById[f[0]]); });
+
+  /* ---------- units from the sheet's legend ---------- */
+  var SIZE = { group: 40, single: 55, section: 60, ba: 30 }; // sample class sizes for counts shown to faculty
+  var units = [], unitById = {}, codeOf = {};
+  function addUnit(u) { units.push(u); unitById[u.id] = u; }
+  TT.courses.forEach(function (c) {
+    codeOf[c.code] = c.code; (c.aliases || []).forEach(function (a) { codeOf[a] = c.code; });
+    var base = { code: c.code, name: c.name, stream: c.stream, credits: c.stream === 'BA' ? 3 : 3, programme: c.programme || 'PGDM', year: 2 };
+    function mk(id, group, info, extra) {
+      var names = splitNames(info.faculty), ids = names.map(function (n) { return addFac(n); });
+      addUnit(Object.assign({}, base, extra || {}, { id: id, group: group, faculty: ids[0], facultyIds: ids, facultyName: info.faculty.replace(/\s*\(anchor faculty\)/i, ' (anchor faculty)'), room: info.room,
+        label: c.name + (group ? ' · ' + group : '') + (extra && extra.section ? ' · Section ' + extra.section : '') }));
+    }
+    if (c.bySection) Object.keys(c.bySection).forEach(function (sec) { mk('IB-' + sec, null, c.bySection[sec], { section: sec, size: SIZE.section, core: true }); });
+    else if (c.groups) Object.keys(c.groups).forEach(function (g) { mk(c.code + ' ' + g, g, c.groups[g], { size: SIZE.group }); });
+    else mk(c.code, null, c, { size: c.stream === 'BA' ? SIZE.ba : SIZE.single });
+  });
+  function parseItem(item) {
+    var it = item.trim();
+    Object.keys(codeOf).sort(function (a, b) { return b.length - a.length; }).some(function (alias) {
+      if (it === alias) { it = codeOf[alias]; return true; }
+      if (it.indexOf(alias + ' G') === 0) { it = codeOf[alias] + it.slice(alias.length); return true; }
+      return false;
+    });
+    return unitById[it] ? it : null;
+  }
+
+  /* ---------- students (sample), each with a section and clash-free electives ---------- */
   var students = [
-    { id: 'ananya', name: 'Ananya Rao', roll: 'XB25-014', programme: 'PGDM', year: 2, hostel: 'Hostel B', room: '214', age: 22, guardian: 'Mr. Suresh Rao', majors: 'Finance and Marketing' },
-    { id: 'fatima', name: 'Fatima Khan', roll: 'XB25-021', programme: 'PGDM', year: 2, hostel: 'Hostel B', room: '118', age: 23, guardian: 'Mrs. Nasreen Khan', majors: 'Marketing and IT & Analytics' },
-    { id: 'karthik', name: 'Karthik S', roll: 'XB26-003', programme: 'PGDM', year: 1, hostel: 'Hostel A', room: '305', age: 22, guardian: 'Mr. Srinivasan K', majors: '' },
-    { id: 'rahul', name: 'Rahul Menon', roll: 'XB25-030', programme: 'PGDM', year: 2, hostel: 'Hostel A', room: '221', age: 24, guardian: 'Mr. Vinod Menon', majors: 'Finance and Operations' },
-    { id: 'priya', name: 'Priya Das', roll: 'XB25-033', programme: 'PGDM', year: 2, hostel: 'Hostel B', room: '207', age: 23, guardian: 'Mrs. Rita Das', majors: 'Finance and HR' },
-    { id: 'neha', name: 'Neha Joshi', roll: 'XB25-041', programme: 'PGDM', year: 2, hostel: 'Hostel B', room: '233', age: 22, guardian: 'Mr. Anil Joshi', majors: 'Marketing and Finance' },
-    { id: 'arjun', name: 'Arjun Nair', roll: 'XB25-002', programme: 'PGDM', year: 2, hostel: 'Hostel A', room: '112', age: 24, guardian: 'Mrs. Geeta Nair', majors: 'Finance and IT & Analytics' }
+    { id: 'ananya', name: 'Ananya Rao', roll: 'XB25-014', programme: 'PGDM', year: 2, section: 'B', hostel: 'Hostel B', room: '214', age: 22, guardian: 'Mr. Suresh Rao', majors: 'Finance and Marketing', electives: ['B2B G2', 'BM&IMC G1', 'FRM G1', 'MA G1', 'AIM', 'VA&AI G1'] },
+    { id: 'fatima', name: 'Fatima Khan', roll: 'XB25-021', programme: 'PGDM', year: 2, section: 'A', hostel: 'Hostel B', room: '118', age: 23, guardian: 'Mrs. Nasreen Khan', majors: 'Marketing and Operations', electives: ['B2B G1', 'BM&IMC G2', 'DM&GAI', 'MA G2', 'ERP', 'APD G2'] },
+    { id: 'rahul', name: 'Rahul Menon', roll: 'XB25-030', programme: 'PGDM', year: 2, section: 'C', hostel: 'Hostel A', room: '221', age: 24, guardian: 'Mr. Vinod Menon', majors: 'Finance and Operations', electives: ['FRM G2', 'FIS', 'M&A', 'ERP', 'DT', 'VA&AI G2'] },
+    { id: 'priya', name: 'Priya Das', roll: 'XB25-033', programme: 'PGDM', year: 2, section: 'D', hostel: 'Hostel B', room: '207', age: 23, guardian: 'Mrs. Rita Das', majors: 'HR and Marketing', electives: ['C&BM', 'HRC&OE', 'B2B G2', 'MA G2', 'HR TECH', 'APD G2'] },
+    { id: 'neha', name: 'Neha Joshi', roll: 'XB25-041', programme: 'PGDM', year: 2, section: 'A', hostel: 'Hostel B', room: '233', age: 22, guardian: 'Mr. Anil Joshi', majors: 'Marketing and Finance', electives: ['B2B G2', 'BM&IMC G1', 'DM&GAI', 'MA G1', 'AIM', 'APD G1'] },
+    { id: 'arjun', name: 'Arjun Nair', roll: 'XB25-002', programme: 'PGDM BA', year: 2, section: 'BA', hostel: 'Hostel A', room: '112', age: 24, guardian: 'Mrs. Geeta Nair', majors: 'Business Analytics', electives: ['FRM G2', 'ERP'] },
+    { id: 'karthik', name: 'Karthik S', roll: 'XB26-003', programme: 'PGDM', year: 1, section: '', hostel: 'Hostel A', room: '305', age: 22, guardian: 'Mr. Srinivasan K', majors: '', electives: [] }
   ];
-  // Year 2 = Term 5 electives (sample titles in the site's elective areas). Year 1 = Term 2 core courses named on xime.org/pgdm.
-  var courses = [
-    { id: 'FIN511', name: 'Investment Analysis and Portfolio Management', faculty: 'meera', year: 2, credits: 3, area: 'Finance' },
-    { id: 'FIN512', name: 'Financial Derivatives', faculty: 'meera', year: 2, credits: 2, area: 'Finance' },
-    { id: 'MKT521', name: 'Consumer Behaviour', faculty: 'thomas', year: 2, credits: 3, area: 'Marketing' },
-    { id: 'MKT522', name: 'Digital Marketing', faculty: 'gupta', year: 2, credits: 3, area: 'Marketing' },
-    { id: 'ITA531', name: 'Business Analytics with Python', faculty: 'sen', year: 2, credits: 3, area: 'IT & Analytics' },
-    { id: 'GM541', name: 'Negotiation Skills', faculty: 'nair', year: 2, credits: 2, area: 'General Management' },
-    { id: 'CMA201', name: 'Cost & Management Accounting', faculty: 'meera', year: 1, credits: 3, area: 'Core' },
-    { id: 'MKF202', name: 'Marketing Fundamentals', faculty: 'thomas', year: 1, credits: 3, area: 'Core' },
-    { id: 'OPM203', name: 'Operations Management', faculty: 'sen', year: 1, credits: 3, area: 'Core' },
-    { id: 'BLW204', name: 'Business Law', faculty: 'rao', year: 1, credits: 2, area: 'Core' },
-    { id: 'OBH205', name: 'Organisational Behaviour - II', faculty: 'nair', year: 1, credits: 2, area: 'Core' },
-    { id: 'MAC206', name: 'Macroeconomics', faculty: 'gupta', year: 1, credits: 3, area: 'Core' }
-  ];
-  var enrolments = [];
-  students.forEach(function (s) {
-    courses.forEach(function (c) {
-      if (c.year !== s.year) return;
-      if (s.id === 'fatima' && c.id === 'FIN512') return; // Fatima did not choose this elective
-      enrolments.push({ student: s.id, course: c.id });
+  function student(id) { return students.filter(function (s) { return s.id === id; })[0] || null; }
+  function unitsOf(sid) {
+    var s = student(sid); if (!s || s.year !== 2) return [];
+    var own = s.section === 'BA' ? ['DE&BDA', 'C&IOT', 'CP'] : s.section ? ['IB-' + s.section] : [];
+    return own.concat(s.electives).filter(function (u) { return unitById[u]; });
+  }
+
+  /* ---------- weekly template from the sheet ---------- */
+  var slotsById = {};
+  (TT.slots.weekday || []).concat(TT.slots.saturday || []).forEach(function (s) { slotsById[s[0]] = { id: s[0], start: s[1], end: s[2] }; });
+  var DAYNUM = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  var template = [], unresolved = [];
+  TT.sessions.forEach(function (s, i) {
+    var t = s.slot ? slotsById[s.slot] : { start: s.start, end: s.end };
+    var rows = String(s.rows || 'A-D').split(',').reduce(function (a, r) { r = r.trim(); return a.concat(r === 'A-D' ? ['A', 'B', 'C', 'D'] : [r]); }, []);
+    s.items.forEach(function (item, j) {
+      var base = { tid: 'T' + i + '-' + j, day: DAYNUM[s.day], start: t.start, end: t.end, slot: s.slot || null, block: s.label || '', rows: rows, note: s.note || '' };
+      if (s.common) { template.push(Object.assign(base, { common: item, exceptUnits: s.exceptUnits || [] })); return; }
+      if (s.perSection) { rows.forEach(function (sec) { var u = unitById['IB-' + sec]; template.push(Object.assign({}, base, { tid: base.tid + '-' + sec, unit: 'IB-' + sec, room: u ? u.room : '', roomNote: '' })); }); return; }
+      var u = parseItem(item);
+      if (!u) { if (/placement/i.test(item)) template.push(Object.assign(base, { common: item, exceptUnits: [] })); else unresolved.push(s.day + ' ' + item); return; }
+      var room = s.roomOverride && s.roomOverride[item] ? s.roomOverride[item] : unitById[u].room;
+      template.push(Object.assign(base, { unit: u, room: room, roomNote: s.roomOverride && s.roomOverride[item] ? 'Held in ' + room + ' this slot (note on the timetable)' : '' }));
     });
   });
-  // Weekly pattern: day 1 = Monday. Faculty always comes from the course (checked by tests); no faculty teaches two classes at once.
-  var pattern = [
-    ['FIN511', 1, '09:00', '10:30', 'LH-3'], ['MKT521', 1, '11:00', '12:30', 'LH-2'], ['ITA531', 1, '14:00', '15:30', 'Analytics lab'],
-    ['FIN512', 2, '09:00', '10:30', 'Bloomberg Finance Lab'], ['MKT522', 2, '11:00', '12:30', 'LH-2'], ['GM541', 2, '14:00', '15:30', 'Seminar room'],
-    ['FIN511', 3, '09:00', '10:30', 'LH-3'], ['MKT521', 3, '11:00', '12:30', 'LH-2'], ['ITA531', 3, '14:00', '15:30', 'Analytics lab'],
-    ['FIN512', 4, '09:00', '10:30', 'Bloomberg Finance Lab'], ['MKT522', 4, '11:00', '12:30', 'LH-2'], ['GM541', 4, '14:00', '15:30', 'Seminar room'],
-    ['FIN511', 5, '11:00', '12:30', 'LH-3'], ['MKT522', 5, '14:00', '15:30', 'LH-2'],
-    ['CMA201', 1, '14:00', '15:30', 'LH-4'], ['MKF202', 2, '09:00', '10:30', 'LH-4'], ['CMA201', 4, '11:00', '12:30', 'LH-4'],
-    ['OPM203', 5, '09:00', '10:30', 'LH-4'], ['BLW204', 3, '11:00', '12:30', 'LH-5'], ['OBH205', 1, '11:00', '12:30', 'LH-4'], ['MAC206', 3, '14:00', '15:30', 'LH-4']
-  ];
-  function courseOf(id) { for (var i = 0; i < courses.length; i++) if (courses[i].id === id) return courses[i]; return null; }
-  var sessions = pattern.map(function (p, i) { return { id: 'S' + (i + 1), course: p[0], faculty: courseOf(p[0]).faculty, day: p[1], start: p[2], end: p[3], room: p[4] }; });
-  // Holidays. Christmas and Republic Day are national holidays; the mid-term break is a sample institute holiday.
-  var holidays = [{ date: '2026-12-03', name: 'Mid-term break' }, { date: '2026-12-25', name: 'Christmas' }, { date: '2027-01-26', name: 'Republic Day' }];
-  // Term 5 attendance so far for Ananya: [classes held, classes attended].
-  var attendance = { ananya: { FIN511: [20, 19], FIN512: [18, 16], MKT521: [20, 16], MKT522: [18, 17], ITA531: [20, 18], GM541: [12, 12] } };
 
+  var holidays = [{ date: '2026-12-03', name: 'Mid-term break' }, { date: '2026-12-25', name: 'Christmas' }, { date: '2027-01-26', name: 'Republic Day' }];
+  // Term 5 attendance so far for Ananya (held, attended). SAMPLE.
+  var attendance = { ananya: { 'IB-B': [18, 17], 'B2B G2': [20, 18], 'BM&IMC G1': [20, 16], 'FRM G1': [18, 16], 'MA G1': [20, 19], 'AIM': [10, 10], 'VA&AI G1': [18, 17] } };
+
+  var persona = 'dr-manoj-kumar'; // whom the faculty pane teaches as; switchable in the faculty tabs
   window.DigiiData = {
     now: now, day0: day0, weekStart: weekStart, addDays: addDays, dateKey: dateKey, fromKey: fromKey,
-    fmtDay: fmtDay, fmtDateTime: fmtDateTime, DAYS: DAYS, MONS: MONS,
-    institute: institute, batches: batches,
-    me: 'ananya', faculty: faculty, students: students, courses: courses, enrolments: enrolments,
-    sessions: sessions, holidays: holidays, attendance: attendance,
-    course: courseOf,
-    student: function (id) { return students.filter(function (s) { return s.id === id; })[0] || null; },
-    facultyName: function (id) { var f = faculty.filter(function (x) { return x.id === id; })[0]; return f ? f.name : id; },
-    coursesOf: function (sid) { return enrolments.filter(function (e) { return e.student === sid; }).map(function (e) { return courseOf(e.course); }); },
-    studentsOf: function (cid) { return enrolments.filter(function (e) { return e.course === cid; }).map(function (e) { return e.student; }); },
-    enrolled: function (sid, cid) { return enrolments.some(function (e) { return e.student === sid && e.course === cid; }); },
+    fmtDay: fmtDay, fmtDateTime: fmtDateTime, DAYS: DAYS, MONS: MONS, slug: slug,
+    institute: institute, batches: batches, tt: TT, slots: TT.slots, template: template, unresolved: unresolved,
+    me: 'ananya', faculty: faculty, students: students, courses: units, units: units, enrolments: [],
+    holidays: holidays, attendance: attendance,
+    course: function (id) { return unitById[id] || null; }, unit: function (id) { return unitById[id] || null; },
+    student: student, unitsOf: unitsOf,
+    facultyName: function (id) { return facById[id] ? facById[id].name : id; },
+    coursesOf: function (sid) { return unitsOf(sid).map(function (u) { return unitById[u]; }); },
+    studentsOf: function (uid) { return students.filter(function (s) { return unitsOf(s.id).indexOf(uid) !== -1; }).map(function (s) { return s.id; }); },
+    enrolled: function (sid, uid) { return unitsOf(sid).indexOf(uid) !== -1; },
+    teaches: function (fid, uid) { var u = unitById[uid]; return !!u && u.facultyIds.indexOf(fid) !== -1; },
+    unitsTaughtBy: function (fid) { return units.filter(function (u) { return u.facultyIds.indexOf(fid) !== -1; }); },
+    teachingFaculty: function () { return faculty.filter(function (f) { return !f.sample && units.some(function (u) { return u.facultyIds.indexOf(f.id) !== -1; }); }); },
+    persona: function () { return persona; }, setPersona: function (id) { if (facById[id]) persona = id; },
     holidayOn: function (d) { var k = dateKey(d); return holidays.filter(function (h) { return h.date === k; })[0] || null; }
   };
+  window.DigiiData.enrolments = students.reduce(function (a, s) { return a.concat(unitsOf(s.id).map(function (u) { return { student: s.id, course: u }; })); }, []);
 })();

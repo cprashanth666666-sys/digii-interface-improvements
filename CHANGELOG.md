@@ -39,6 +39,21 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.8.0] - 2026-11-29
+#### Added
+- **Personal timetable from the Term 5 sheet.** The sheet's grid, legend, faculty and rooms are transcribed into `prototypes/help-centre-app/data/timetable-term5.json` (analysis: `docs/timetable/TIMETABLE-ANALYSIS.md`). Students see only their section's periods, their elective groups and their common periods, in a day or week view. A "Preview as" switch shows other sample students.
+- **Tap a period for details.** A popup shows the course, group, faculty, room, room notes, timetable block and what changed. Esc closes it, and keyboard focus stays inside while it's open.
+- **Faculty rescheduling.**
+  - Move a class to one of the next 3 free slots: every section free, not lunch, a holiday or a Sunday.
+  - Pick another free time, cancel, or add a session.
+  - Only that course group is told. Times that clash are refused.
+  - A "Teaching as" switch picks the faculty member.
+#### Changed
+- Results, feedback, notices, attendance, search and deadlines use the sheet's electives. Demo student Ananya Rao is in Section B taking B2B G2, BM&IMC G1, FRM G1, MA G1, AIM and VA&AI G1 (clash-free). Real faculty names are shown, by team decision. Term 3 courses and their faculty remain sample data.
+- Thursday 15:15–17:15 is an extended MA G1 and ERP class; everyone else has placement talks.
+#### Fixed
+- International Business periods had no room.
+
 ### [0.7.1] - 2026-11-29
 #### Changed
 - The Help Centre interaction is decided and fixed in the build: one-tap approval with confirmation; furniture, room changes and quotes need approval; vertical timeline; quick-update chips; tickets close when fixed (the student can reopen); bell badge and pop-up alerts. See PRD 6.7.

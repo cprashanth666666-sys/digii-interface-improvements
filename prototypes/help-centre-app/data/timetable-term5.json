@@ -1,0 +1,787 @@
+{
+ "source": "Screenshot of 'D3 & BA Sec T5 Timetable: All Sections' shared by the team on 2026-11-29. Transcribed by hand; cells marked 'unsure' need checking. Thursday 15:15-17:15 confirmed by the team as an MA G1 and ERP class.",
+ "slots": {
+  "weekday": [
+   [
+    "s1",
+    "08:00",
+    "09:00"
+   ],
+   [
+    "s2",
+    "09:00",
+    "10:10"
+   ],
+   [
+    "s3",
+    "10:25",
+    "11:35"
+   ],
+   [
+    "s4",
+    "11:45",
+    "12:55"
+   ],
+   [
+    "s5",
+    "14:00",
+    "15:10"
+   ],
+   [
+    "s6",
+    "15:20",
+    "16:30"
+   ],
+   [
+    "s7",
+    "16:35",
+    "17:45"
+   ],
+   [
+    "s8",
+    "17:50",
+    "19:00"
+   ]
+  ],
+  "saturday": [
+   [
+    "a1",
+    "08:00",
+    "09:10"
+   ],
+   [
+    "a2",
+    "09:15",
+    "10:25"
+   ],
+   [
+    "a3",
+    "10:30",
+    "11:40"
+   ],
+   [
+    "a4",
+    "11:45",
+    "12:55"
+   ],
+   [
+    "a5",
+    "13:30",
+    "17:00"
+   ]
+  ]
+ },
+ "saturdays": "1st, 3rd and 5th Saturdays and 2nd and 4th Saturdays have the same timetable in the screenshot",
+ "courses": [
+  {
+   "code": "IB",
+   "name": "International Business",
+   "stream": "Section",
+   "core": true,
+   "bySection": {
+    "A": {
+     "faculty": "Prof. Girish Vasudevan",
+     "room": "10th Batch Hall"
+    },
+    "B": {
+     "faculty": "Prof. Krishna Kumar",
+     "room": "1st Batch Hall"
+    },
+    "C": {
+     "faculty": "Dr VJ Sebastian",
+     "room": "VOS Hall"
+    },
+    "D": {
+     "faculty": "Prof. Suryanarayanan",
+     "room": "G1"
+    }
+   }
+  },
+  {
+   "code": "B2B",
+   "name": "B2B Marketing",
+   "stream": "S1",
+   "groups": {
+    "G1": {
+     "faculty": "Dr. Anand TR",
+     "room": "10th Batch Hall"
+    },
+    "G2": {
+     "faculty": "Dr. Ganaraj",
+     "room": "G1"
+    },
+    "G3": {
+     "faculty": "Ms. Vinitha V",
+     "room": "VOS Hall"
+    }
+   }
+  },
+  {
+   "code": "C&BM",
+   "name": "Compensation & Benefits Management",
+   "stream": "S2",
+   "faculty": "Dr. Joy Varghese",
+   "room": "1st Batch Hall"
+  },
+  {
+   "code": "BM&IMC",
+   "name": "Brand Management and IMC",
+   "stream": "S2",
+   "groups": {
+    "G1": {
+     "faculty": "Prof. Vejay Anand",
+     "room": "1st Batch Hall"
+    },
+    "G2": {
+     "faculty": "Dr Sanjeev Chinnamanthur",
+     "room": "10th Batch Hall"
+    }
+   }
+  },
+  {
+   "code": "PS&MM",
+   "name": "Procurement, Sourcing & Materials Management",
+   "stream": "S2",
+   "faculty": "Dr. LRS Mani",
+   "room": "VOS Hall"
+  },
+  {
+   "code": "M&A",
+   "name": "Mergers and Acquisitions",
+   "stream": "S2",
+   "faculty": "Prof. Biswajit Mohanty",
+   "room": "F3"
+  },
+  {
+   "code": "HRC&OE",
+   "name": "HR Consulting & Organisational Effectiveness",
+   "stream": "S3",
+   "faculty": "Dr. Shradha Kundra",
+   "room": "Alexander Hall 1"
+  },
+  {
+   "code": "DM&GAI",
+   "name": "Digital Marketing with Gen AI",
+   "stream": "S3",
+   "faculty": "Dr. Cristina M Alexander",
+   "room": "VOS Hall"
+  },
+  {
+   "code": "FRM",
+   "name": "Financial Risk Management",
+   "stream": "S3",
+   "groups": {
+    "G1": {
+     "faculty": "Dr. Johnsy Mary Johnson",
+     "room": "10th Batch Hall"
+    },
+    "G2": {
+     "faculty": "Dr. S. Rajkumar",
+     "room": "1st Batch Hall"
+    }
+   }
+  },
+  {
+   "code": "MA",
+   "name": "Marketing Analytics",
+   "stream": "S4",
+   "groups": {
+    "G1": {
+     "faculty": "Dr. Manoj Kumar",
+     "room": "1st Batch Hall"
+    },
+    "G2": {
+     "faculty": "Prof. Anshu Sharma",
+     "room": "Alexander Hall 1"
+    }
+   }
+  },
+  {
+   "code": "FIS",
+   "name": "Fixed Income Securities",
+   "stream": "S4",
+   "faculty": "Dr. Raju G",
+   "room": "G1"
+  },
+  {
+   "code": "AIM",
+   "name": "AI for Marketing",
+   "stream": "S5",
+   "faculty": "Mr. Srikanth / Dr. Manoj Kumar (anchor faculty)",
+   "room": "VOS Hall",
+   "aliases": [
+    "AI MKT"
+   ]
+  },
+  {
+   "code": "ERP",
+   "name": "Enterprise Resource Planning",
+   "stream": "S5",
+   "faculty": "Dr. Dakshina Murthy",
+   "room": "G1"
+  },
+  {
+   "code": "DT",
+   "name": "Design Thinking",
+   "stream": "S6",
+   "faculty": "Dr. NMK Bhatta",
+   "room": "F1"
+  },
+  {
+   "code": "VA&AI",
+   "name": "Visual Analytics and AI Storytelling",
+   "stream": "S7",
+   "aliases": [
+    "VA & AIS"
+   ],
+   "groups": {
+    "G1": {
+     "faculty": "Prof. Vijay Narasimhamurthy",
+     "room": "Computer Lab"
+    },
+    "G2": {
+     "faculty": "Mr. Briti Deb",
+     "room": "VOS Hall"
+    },
+    "G3": {
+     "faculty": "Mr. Briti Deb",
+     "room": "10th Batch Hall"
+    }
+   }
+  },
+  {
+   "code": "APD",
+   "name": "Agile Product Development",
+   "stream": "S8",
+   "groups": {
+    "G1": {
+     "faculty": "Mr. Madhu Kumar PS",
+     "room": "10th Batch Hall"
+    },
+    "G2": {
+     "faculty": "Dr. NMK Bhatta",
+     "room": "F1"
+    }
+   }
+  },
+  {
+   "code": "HR TECH",
+   "name": "AI, HR Tech & Analytics",
+   "stream": "S9",
+   "faculty": "Prof. Prem Anand / Dr. Subha K (anchor faculty)",
+   "room": "1st Batch Hall"
+  },
+  {
+   "code": "DE&BDA",
+   "name": "Data Engineering and Big Data Analytics",
+   "stream": "BA",
+   "programme": "PGDM BA",
+   "faculty": "Mr. Nikhil D Jonathan",
+   "room": "Alexander Hall 1"
+  },
+  {
+   "code": "C&IOT",
+   "name": "Cloud & IOT Strategy for Business",
+   "stream": "BA",
+   "programme": "PGDM BA",
+   "faculty": "Prof. Purohit Yogesh",
+   "room": "Alexander Hall 1"
+  },
+  {
+   "code": "CP",
+   "name": "Capstone Project",
+   "stream": "BA",
+   "programme": "PGDM BA",
+   "faculty": "Mr. Nikhil D Jonathan and Dr. Dakshina Murthy",
+   "room": "Alexander Hall 1"
+  }
+ ],
+ "notes": [
+  "APD G1 on Tuesday from 3:20 PM to 4:30 PM will be held in the G1 classroom."
+ ],
+ "sessions": [
+  {
+   "day": "Mon",
+   "slot": "s1",
+   "items": [
+    "APD G2"
+   ],
+   "rows": "A-D",
+   "unsure": "An APD G2 cell sits in the 8:00-9:00 column next to the Stream 8 cell; read as an extra APD G2 hour"
+  },
+  {
+   "day": "Mon",
+   "slot": "s2",
+   "label": "Stream 8",
+   "items": [
+    "APD G2",
+    "VA&AI G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Mon",
+   "slot": "s2",
+   "items": [
+    "DE&BDA"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Mon",
+   "slot": "s3",
+   "label": "Stream 2",
+   "items": [
+    "BM&IMC G2",
+    "PS&MM",
+    "M&A"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Mon",
+   "slot": "s4",
+   "label": "Stream 5",
+   "items": [
+    "ERP",
+    "MA G1"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Mon",
+   "slot": "s5",
+   "label": "Stream 6",
+   "items": [
+    "DT",
+    "MA G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Mon",
+   "slot": "s6",
+   "label": "Stream 6",
+   "items": [
+    "DT",
+    "MA G2",
+    "APD G1"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Mon",
+   "slot": "s7",
+   "items": [
+    "IB"
+   ],
+   "rows": "A,B,C,D",
+   "perSection": true
+  },
+  {
+   "day": "Tue",
+   "slot": "s2",
+   "label": "Stream 8",
+   "items": [
+    "APD G1",
+    "APD G2",
+    "VA&AI G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Tue",
+   "slot": "s2",
+   "items": [
+    "C&IOT"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Tue",
+   "slot": "s3",
+   "items": [
+    "IB"
+   ],
+   "rows": "A,B,C,D",
+   "perSection": true
+  },
+  {
+   "day": "Tue",
+   "slot": "s3",
+   "items": [
+    "CP"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Tue",
+   "slot": "s4",
+   "label": "Stream 8",
+   "items": [
+    "APD G2",
+    "VA&AI G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Tue",
+   "slot": "s4",
+   "items": [
+    "DE&BDA"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Tue",
+   "slot": "s5",
+   "label": "Stream 3",
+   "items": [
+    "DM&GAI",
+    "FRM G1",
+    "FRM G2",
+    "HRC&OE"
+   ],
+   "rows": "A-D,BA",
+   "unsure": "The Stream 3 block appears to run down to the BA row"
+  },
+  {
+   "day": "Tue",
+   "slot": "s6",
+   "label": "Stream 6",
+   "items": [
+    "DT",
+    "MA G2",
+    "APD G1"
+   ],
+   "rows": "A-D,BA",
+   "roomOverride": {
+    "APD G1": "G1"
+   }
+  },
+  {
+   "day": "Tue",
+   "slot": "s7",
+   "label": "Stream 2",
+   "items": [
+    "BM&IMC G1",
+    "MA G2"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Tue",
+   "slot": "s8",
+   "label": "Stream 2",
+   "items": [
+    "BM&IMC G1"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Wed",
+   "slot": "s2",
+   "label": "Stream 1",
+   "items": [
+    "B2B G1",
+    "B2B G3",
+    "HR TECH",
+    "FIS"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Wed",
+   "slot": "s3",
+   "label": "Stream 2",
+   "items": [
+    "C&BM",
+    "BM&IMC G2",
+    "PS&MM",
+    "M&A"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Wed",
+   "slot": "s4",
+   "label": "Stream 7",
+   "items": [
+    "VA&AI G3",
+    "B2B G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Wed",
+   "slot": "s4",
+   "items": [
+    "DE&BDA"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Wed",
+   "slot": "s5",
+   "items": [
+    "IB"
+   ],
+   "rows": "A,B,C,D",
+   "perSection": true
+  },
+  {
+   "day": "Wed",
+   "slot": "s5",
+   "items": [
+    "CP"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Wed",
+   "start": "15:15",
+   "end": "17:15",
+   "items": [
+    "Placement Talks & Club Activities"
+   ],
+   "rows": "A-D",
+   "common": true,
+   "unsure": "Whether this block also covers Section BA"
+  },
+  {
+   "day": "Wed",
+   "start": "17:20",
+   "end": "18:30",
+   "items": [
+    "Research & Club Activities"
+   ],
+   "rows": "A-D",
+   "common": true
+  },
+  {
+   "day": "Thu",
+   "slot": "s2",
+   "label": "Stream 3",
+   "items": [
+    "DM&GAI",
+    "FRM G1",
+    "FRM G2",
+    "HRC&OE"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Thu",
+   "slot": "s3",
+   "label": "Stream 7",
+   "items": [
+    "VA&AI G3",
+    "B2B G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Thu",
+   "slot": "s3",
+   "items": [
+    "C&IOT"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Thu",
+   "slot": "s4",
+   "label": "Stream 1",
+   "items": [
+    "B2B G1",
+    "B2B G3",
+    "C&BM",
+    "FIS"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Thu",
+   "slot": "s5",
+   "label": "Stream 5",
+   "items": [
+    "ERP",
+    "MA G1"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Thu",
+   "start": "15:15",
+   "end": "17:15",
+   "items": [
+    "MA G1",
+    "ERP"
+   ],
+   "rows": "A-D,BA",
+   "note": "Extended MA G1 and ERP class (confirmed by the team, 2026-11-29)"
+  },
+  {
+   "day": "Thu",
+   "start": "15:15",
+   "end": "17:15",
+   "items": [
+    "Placement Talks & Club Activities"
+   ],
+   "rows": "A-D,BA",
+   "common": true,
+   "exceptUnits": [
+    "MA G1",
+    "ERP"
+   ]
+  },
+  {
+   "day": "Thu",
+   "start": "17:20",
+   "end": "18:30",
+   "items": [
+    "Research & Club Activities"
+   ],
+   "rows": "A-D,BA",
+   "common": true
+  },
+  {
+   "day": "Fri",
+   "slot": "s2",
+   "label": "Stream 3",
+   "items": [
+    "DM&GAI",
+    "FRM G1",
+    "FRM G2",
+    "HRC&OE"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Fri",
+   "slot": "s3",
+   "label": "Stream 2",
+   "items": [
+    "C&BM",
+    "BM&IMC G2",
+    "M&A"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Fri",
+   "slot": "s4",
+   "label": "Stream 7",
+   "items": [
+    "VA&AI G3",
+    "B2B G2"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Fri",
+   "slot": "s4",
+   "items": [
+    "C&IOT"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Fri",
+   "slot": "s5",
+   "label": "Stream 1",
+   "items": [
+    "B2B G1",
+    "B2B G3",
+    "C&BM",
+    "FIS"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Fri",
+   "slot": "s6",
+   "label": "Stream 5",
+   "items": [
+    "ERP",
+    "MA G1"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Fri",
+   "slot": "s7",
+   "label": "Stream 7",
+   "items": [
+    "VA&AI G1",
+    "PS&MM"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Sat",
+   "slot": "a1",
+   "label": "Stream 2",
+   "items": [
+    "BM&IMC G1"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Sat",
+   "slot": "a1",
+   "items": [
+    "C&IOT"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Sat",
+   "slot": "a2",
+   "label": "Stream 2",
+   "items": [
+    "BM&IMC G1"
+   ],
+   "rows": "A-D"
+  },
+  {
+   "day": "Sat",
+   "slot": "a2",
+   "items": [
+    "C&IOT"
+   ],
+   "rows": "BA"
+  },
+  {
+   "day": "Sat",
+   "slot": "a3",
+   "label": "Stream 7",
+   "items": [
+    "VA&AI G1",
+    "HR TECH"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Sat",
+   "slot": "a4",
+   "label": "Stream 7",
+   "items": [
+    "VA&AI G1",
+    "HR TECH"
+   ],
+   "rows": "A-D,BA"
+  },
+  {
+   "day": "Sat",
+   "slot": "a5",
+   "label": "Stream 5",
+   "items": [
+    "AIM",
+    "Placement Talks"
+   ],
+   "rows": "A-D,BA",
+   "unsure": "Read 'Stream 5 AI MKT / Placement Talks' as AI for Marketing (AIM) followed by placement talks in the same 1:30-5:00 block"
+  }
+ ]
+}
