@@ -43,19 +43,20 @@ def test_weighted_components_add_up_to_the_total(app):
 def test_unpublished_end_term_stays_hidden_until_published(app):
     page = app()
     s = results(page, "t5")
-    card = s.locator('[data-course="T5-FIN511"]')
+    card = s.locator('[data-course="T5-MA-G1"]')
     assert "Not yet published" in card.inner_text()
     assert card.locator('[data-comp="end"][data-w]').count() == 0
     go(page, "faculty", "results")
-    pane(page, "faculty").locator('[data-act="rsPublish"][data-id="T5-FIN511"]').click()
+    pane(page, "faculty").locator('[data-act="rsPublish"][data-id="T5-MA-G1"]').click()
     s = results(page, "t5")
-    card = s.locator('[data-course="T5-FIN511"]')
+    card = s.locator('[data-course="T5-MA-G1"]')
     assert card.locator('[data-comp="end"][data-w]').count() == 1
     assert "Grade" in card.inner_text()
 
 
 def test_marks_query_is_answered_and_revised_mark_updates_total(app):
     page = app()
+    page.evaluate("DigiiData.setPersona('meera')")  # Corporate Finance (Term 3) is taught by Dr. Meera Iyer in the sample
     s = results(page, "t3")
     card = s.locator('[data-course="T3-CFN"]')
     before = float(card.get_attribute("data-total"))
@@ -104,7 +105,7 @@ def test_faculty_sets_the_submission_window(app):
     page = app()
     go(page, "faculty", "feedback")
     f = pane(page, "faculty")
-    f.locator("#ff-course").select_option("FIN512")
+    f.locator("#ff-course").select_option("AIM")
     f.locator("#ff-title").fill("Financial Derivatives: end-of-course feedback")
     f.locator("#ff-opens").fill("2026-11-30T09:00")
     f.locator("#ff-closes").fill("2026-11-29T09:00")

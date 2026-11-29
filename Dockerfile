@@ -4,6 +4,7 @@ FROM node:22.12.0-alpine AS build
 WORKDIR /app
 COPY prototypes/help-centre-app/build.mjs prototypes/help-centre-app/index.html ./prototypes/help-centre-app/
 COPY prototypes/help-centre-app/src ./prototypes/help-centre-app/src
+COPY prototypes/help-centre-app/data ./prototypes/help-centre-app/data
 COPY site/package.json site/package-lock.json ./site/
 RUN cd site && npm ci --no-audit --no-fund
 COPY site ./site

@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   var C = window.DigiiCore, Dd = window.DigiiData, U = window.DigiiUI, esc = U.esc;
-  var ME_FAC = 'meera';
+  function teachesC(fid, c) { return c.unit ? Dd.teaches(fid, c.unit) : c.faculty === fid; }
+  function fname(c) { return c.unit ? Dd.unit(c.unit).facultyName : Dd.facultyName(c.faculty); }
+  function slugId(u) { return u.replace(/[^A-Za-z0-9]+/g, '-'); }
   var COMP = [['quiz', 'Quiz', 10, 10], ['asg', 'Assignment', 15, 15], ['proj', 'Project and presentation', 15, 20], ['mid', 'Mid-term exam', 20, 30], ['end', 'End-term exam', 40, 60]];
   var SCALE = [['A+', 8, 85], ['A', 7, 75], ['B+', 6, 65], ['B', 5, 55], ['C+', 4, 50], ['C', 3, 45], ['D', 2, 40], ['F', 0, 0]];
   var T3 = [
@@ -14,8 +16,8 @@
     ['MPI', 'Marketing Planning and Implementation', 'thomas', 3, [8, 13, 16, 23, 45]], ['HRM', 'Human Resource Management', 'nair', 3, [9, 12, 17, 24, 47]],
     ['CFN', 'Corporate Finance', 'meera', 3, [7, 12, 16, 23, 42]], ['QAD', 'Quantitative Approaches for Decision Making', 'sen', 3, [6, 11, 14, 19, 38]]
   ];
-  // Term 5 so far: quiz, assignment and mid-term published; FIN511's project is done and its end-term is entered but not published.
-  var T5 = { FIN511: [8, 13, 17, 25, 48], FIN512: [9, 14, null, 24, null], MKT521: [7, 12, null, 21, null], MKT522: [9, 13, null, 26, null], ITA531: [8, 14, null, 27, null], GM541: [10, 14, null, 25, null] };
+  // Term 5 so far for Ananya's units (SAMPLE marks): quiz, assignment and mid-term published; MA G1's project is done and its end-term is entered but not published.
+  var T5 = { 'IB-B': [8, 13, null, 24, null], 'B2B G2': [9, 14, null, 24, null], 'BM&IMC G1': [7, 12, null, 21, null], 'FRM G1': [9, 13, null, 26, null], 'MA G1': [8, 13, 17, 25, 48], 'AIM': [10, 14, null, 25, null], 'VA&AI G1': [8, 14, null, 27, null] };
   var courses, queries, view, qd, ans;
 
   function build() {
@@ -23,9 +25,10 @@
     T3.forEach(function (c) {
       out.push({ id: 'T3-' + c[0], term: 't3', name: c[1], faculty: c[2], credits: c[3], components: COMP.map(function (k, i) { return { id: k[0], name: k[1], weight: k[2], max: k[3], score: c[4][i], published: true }; }) });
     });
-    Object.keys(T5).forEach(function (cid) {
-      var c = Dd.course(cid), s = T5[cid];
-      out.push({ id: 'T5-' + cid, term: 't5', name: c.name, faculty: c.faculty, credits: c.credits, components: COMP.map(function (k, i) { return { id: k[0], name: k[1], weight: k[2], max: k[3], score: s[i], published: s[i] != null && k[0] !== 'end' }; }) });
+    Object.keys(T5).forEach(function (uid) {
+      var c = Dd.unit(uid), s = T5[uid];
+      if (!c) return;
+      out.push({ id: 'T5-' + slugId(uid), unit: uid, term: 't5', name: c.label, faculty: c.faculty, credits: c.credits, components: COMP.map(function (k, i) { return { id: k[0], name: k[1], weight: k[2], max: k[3], score: s[i], published: s[i] != null && k[0] !== 'end' }; }) });
     });
     return out;
   }
@@ -54,11 +57,11 @@
       sub = x.weight + '% · ' + x.score + ' of ' + x.max + ' marks';
       right = '<td class="num">' + w.toFixed(2) + '</td>';
       var h = '<tr data-comp="' + x.id + '" data-w="' + w.toFixed(2) + '"><td><strong>' + x.name + '</strong><br><span class="pm">' + sub + '</span>';
-      if (q && q.status === 'open') h += '<br><span class="ctag warn">Query open</span> <span class="pm">Query sent on ' + esc(Dd.fmtDateTime(new Date(q.at))) + '. Waiting for ' + esc(Dd.facultyName(c.faculty)) + '.</span>';
+      if (q && q.status === 'open') h += '<br><span class="ctag warn">Query open</span> <span class="pm">Query sent on ' + esc(Dd.fmtDateTime(new Date(q.at))) + '. Waiting for ' + esc(fname(c)) + '.</span>';
       else if (q && q.status === 'upheld') h += '<br><span class="ctag ok">Revised after your query</span> <span class="pm">' + q.oldScore + ' → ' + q.newScore + '. ' + esc(q.answer) + '</span>';
       else if (q && q.status === 'explained') h += '<br><span class="ctag news">Query answered</span> <span class="pm">No change. ' + esc(q.answer) + '</span>';
       else h += '<br><button type="button" class="btn btn-t" data-act="rqOpen" data-id="' + c.id + '" data-comp="' + x.id + '">Query this mark</button>';
-      if (qd && qd.course === c.id && qd.comp === x.id) h += '<div class="box stack" style="margin-top:8px">' + U.err(qd.err) + U.field('rq-text', 'What should be rechecked?', U.textarea('rq-text', 'results', 'q', qd.text), 'Your query goes to ' + Dd.facultyName(c.faculty) + '. Be specific: question number and why.') + '<div class="rowflex"><button type="button" class="btn btn-p" data-act="rqSend">Send query</button><button type="button" class="btn btn-s" data-act="rqClose">Cancel</button></div></div>';
+      if (qd && qd.course === c.id && qd.comp === x.id) h += '<div class="box stack" style="margin-top:8px">' + U.err(qd.err) + U.field('rq-text', 'What should be rechecked?', U.textarea('rq-text', 'results', 'q', qd.text), 'Your query goes to ' + fname(c) + '. Be specific: question number and why.') + '<div class="rowflex"><button type="button" class="btn btn-p" data-act="rqSend">Send query</button><button type="button" class="btn btn-s" data-act="rqClose">Cancel</button></div></div>';
       return h + '</td>' + right + '</tr>';
     }
     var why = x.score != null ? 'Not yet published' : x.id === 'end' ? 'After the end-term exam' : 'Not yet held';
@@ -67,7 +70,7 @@
   function card(c) {
     var t = totals(c), g = t.complete ? grade(t.total) : null, hasQ = queries.some(function (q) { return q.course === c.id; }) || (qd && qd.course === c.id);
     var open = view.all || view.open[c.id] || hasQ;
-    var head = '<article class="post" data-course="' + c.id + '" data-total="' + t.total.toFixed(2) + '"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + esc(Dd.facultyName(c.faculty)) + ' · ' + c.credits + ' credits</p>' +
+    var head = '<article class="post" data-course="' + c.id + '" data-total="' + t.total.toFixed(2) + '"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + esc(fname(c)) + ' · ' + c.credits + ' credits</p>' +
       '<p style="margin:0"><span class="mono">' + t.total.toFixed(2) + '</span>' + (t.complete ? ' / 100 · ' : ' so far (' + t.weight + '% assessed) · ') + (g ? '<strong>Grade ' + g[0] + '</strong> (' + g[1] + ' points)' : '<span class="pm">Grade after all marks are published</span>') + '</p>' +
       '<div><button type="button" class="btn btn-t" style="padding:0" data-act="rsToggle" data-id="' + c.id + '" aria-expanded="' + !!open + '">' + (open ? 'Hide the breakdown' : 'Show the breakdown (' + c.components.length + ' components)') + '</button></div>';
     if (!open) return head + '</article>';
@@ -89,14 +92,14 @@
   }
 
   function facultyTab() {
-    var mine = courses.filter(function (c) { return c.faculty === ME_FAC; });
-    var h = '<div class="mhead"><h3>Marks and queries</h3></div><div class="mlist">' + mine.map(function (c) {
+    var fid = Dd.persona(), mine = courses.filter(function (c) { return teachesC(fid, c); });
+    var h = '<div class="mhead"><h3>Marks and queries</h3></div>' + U.personaSelect() + (mine.length ? '' : '<p class="muted" style="margin:0">No courses with marks for this faculty member.</p>') + '<div class="mlist">' + mine.map(function (c) {
       var pend = c.components.filter(function (x) { return x.score != null && !x.published; });
-      return '<div class="post"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + (c.term === 't5' ? 'Term 5' : 'Term 3') + ' · ' + (c.term === 't5' ? Dd.studentsOf(c.id.slice(3)).length : Dd.students.filter(function (s) { return s.year === 2; }).length) + ' students</p>' +
+      return '<div class="post"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + (c.term === 't5' ? 'Term 5' : 'Term 3') + ' · ' + (c.term === 't5' ? Dd.studentsOf(c.unit).length : Dd.students.filter(function (s) { return s.year === 2; }).length) + ' students</p>' +
         (pend.length ? '<p style="margin:0">' + pend.map(function (x) { return x.name; }).join(', ') + ' entered, not yet visible to students.</p><div><button type="button" class="btn btn-p" data-act="rsPublish" data-id="' + c.id + '">Publish ' + esc(pend.map(function (x) { return x.name.toLowerCase(); }).join(', ')) + '</button></div>' : '<p class="pm">Everything entered is published.</p>') + '</div>';
     }).join('') + '</div>';
-    var open = queries.filter(function (q) { return q.status === 'open' && byId(q.course).faculty === ME_FAC; });
-    var done = queries.filter(function (q) { return q.status !== 'open' && byId(q.course).faculty === ME_FAC; });
+    var open = queries.filter(function (q) { return q.status === 'open' && teachesC(fid, byId(q.course)); });
+    var done = queries.filter(function (q) { return q.status !== 'open' && teachesC(fid, byId(q.course)); });
     h += '<div class="sec-t">Open marks queries · ' + open.length + '</div>' + (open.length ? '<div class="mlist">' + open.map(function (q) {
       var c = byId(q.course), x = c.components.filter(function (y) { return y.id === q.comp; })[0], a = ans[q.id] || { mark: '', text: '', err: '' };
       return '<div class="post stack"><div class="pt">' + esc(c.name) + ' · ' + x.name + '</div><p class="pm">' + esc(Dd.student(q.student).name) + ' · current mark ' + x.score + ' of ' + x.max + ' · ' + esc(Dd.fmtDateTime(new Date(q.at))) + '</p><p>“' + esc(q.text) + '”</p>' + U.err(a.err) +
@@ -113,8 +116,8 @@
     if (t.length < 10) { qd.err = 'Say what should be rechecked, in at least 10 characters.'; return C.rerender(); }
     var q = { id: 'Q' + (queries.length + 1), course: c.id, comp: x.id, student: Dd.me, text: t, status: 'open', at: Dd.now().toISOString() };
     queries.push(q); qd = null;
-    if (c.faculty === ME_FAC) C.notify('faculty', 'Marks query: ' + c.name + ' (' + x.name + ') from ' + C.profile().name, 'go:results');
-    C.flash('student', 'Query sent to ' + Dd.facultyName(c.faculty) + '.' + (c.faculty === ME_FAC ? '' : ' (Only Dr. Meera Iyer has a pane in this prototype.)'));
+    if (teachesC(Dd.persona(), c)) C.notify('faculty', 'Marks query: ' + c.name + ' (' + x.name + ') from ' + C.profile().name, 'go:results');
+    C.flash('student', 'Query sent to ' + fname(c) + '.' + (teachesC(Dd.persona(), c) ? '' : ' (In this demo, set "Teaching as" in the faculty pane to ' + fname(c) + ' to answer it.)'));
     C.rerender();
   }
   function answer(id, uphold) {
@@ -149,7 +152,7 @@
       rqSend: sendQuery,
       raUphold: function (el) { answer(el.dataset.id, true); },
       raExplain: function (el) { answer(el.dataset.id, false); },
-      rsPublish: function (el) { var c = byId(el.dataset.id); c.components.forEach(function (x) { if (x.score != null) x.published = true; }); if (Dd.enrolled(Dd.me, c.id.slice(3))) C.notify('student', 'New marks published: ' + c.name, 'go:results'); C.flash('faculty', 'Published to students.'); C.rerender(); }
+      rsPublish: function (el) { var c = byId(el.dataset.id); c.components.forEach(function (x) { if (x.score != null) x.published = true; }); if (c.unit && Dd.enrolled(Dd.me, c.unit)) C.notify('student', 'New marks published: ' + c.name, 'go:results'); C.flash('faculty', 'Published to students.'); C.rerender(); }
     },
     input: function (el) {
       if (el.dataset.k === 'q') { if (qd) qd.text = el.value; return; }

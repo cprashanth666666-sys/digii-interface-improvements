@@ -9,10 +9,10 @@
   var view = { all: false };
   function seeds() {
     return [
-      { kind: 'assignment', label: 'Assignment', title: 'Digital Marketing: campaign plan', due: at(2, 23, 59), link: 'go:tt' },
-      { kind: 'assignment', label: 'Assignment', title: 'Business Analytics with Python: lab assignment 3', due: at(7, 18), link: 'go:tt' },
-      { kind: 'quiz', label: 'Quiz', title: 'Financial Derivatives: quiz 2 (in class)', due: at(8, 9), link: 'go:tt' },
-      { kind: 'project', label: 'Project', title: 'Consumer Behaviour: group project presentation', due: at(9, 11), link: 'go:tt' },
+      { kind: 'assignment', label: 'Assignment', title: 'B2B Marketing (G2): case write-up', due: at(2, 23, 59), link: 'go:tt' },
+      { kind: 'assignment', label: 'Assignment', title: 'Visual Analytics and AI Storytelling (G1): dashboard assignment', due: at(7, 18), link: 'go:tt' },
+      { kind: 'quiz', label: 'Quiz', title: 'Financial Risk Management (G1): quiz 2 (in class)', due: at(8, 14), link: 'go:tt' },
+      { kind: 'project', label: 'Project', title: 'Brand Management and IMC (G1): group project presentation', due: at(8, 16, 35), link: 'go:tt' },
       { kind: 'fee', label: 'Fee', title: 'Hostel and mess fee, instalment 2', due: at(10, 17), link: '' }
     ];
   }
@@ -28,7 +28,7 @@
     return (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : Dd.fmtDay(d)) + ', ' + t + (days > 1 ? ' · in ' + days + ' days' : '');
   }
   function card() {
-    var list = items(), shown = view.all ? list : list.slice(0, 8);
+    var list = items(), shown = view.all ? list : list.slice(0, 10);
     var row = function (x) {
       var inner = '<span class="ph"><span class="ctag ' + (x.kind === 'outpass' || x.kind === 'fee' ? 'warn' : 'news') + '">' + x.label + '</span><span class="pm">' + esc(when(x.due)) + '</span></span><span class="t">' + esc(x.title) + '</span>';
       return x.link ? '<button type="button" class="hit" data-act="open" data-portal="student" data-id="' + x.link + '" data-due="' + x.due.toISOString() + '" data-kind="' + x.kind + '">' + inner + '</button>'
@@ -36,7 +36,7 @@
     };
     return '<section class="stack" data-mod="deadlines" aria-labelledby="dl-h"><div class="mhead"><h3 id="dl-h">Coming up · next ' + HORIZON + ' days</h3></div>' +
       (shown.length ? '<div class="hits">' + shown.map(row).join('') + '</div>' : '<p class="muted" style="margin:0">Nothing due in the next two weeks.</p>') +
-      (list.length > 8 ? '<button type="button" class="btn btn-t" data-act="dlAll">' + (view.all ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') + '</section>';
+      (list.length > 10 ? '<button type="button" class="btn btn-t" data-act="dlAll">' + (view.all ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') + '</section>';
   }
   window.DigiiDeadlines = { items: items };
   C.register({ id: 'deadlines', hooks: { homeTop: card }, actions: { dlAll: function () { view.all = !view.all; C.rerender(); } }, reset: function () { view = { all: false }; } });

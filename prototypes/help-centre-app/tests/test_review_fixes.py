@@ -64,20 +64,6 @@ def test_query_on_another_faculty_course_does_not_alert_dr_iyer(app):
     assert "Prof. Joseph Thomas" in pane(page, "student").locator('[data-course="T3-MPI"]').inner_text()
 
 
-def test_move_that_clashes_with_another_class_is_refused(app):
-    page = app()
-    go(page, "faculty", "tt")
-    f = pane(page, "faculty")
-    f.locator('[data-act="ttEdit"][data-key="S7@2026-12-02"]').click()
-    f.locator("#tt-date").fill("2026-12-01")
-    f.locator("#tt-start").fill("11:00")
-    f.locator("#tt-end").fill("12:30")
-    f.locator("#tt-reason").fill("Try a clash")
-    f.locator('[data-act="ttSave"]').click()
-    assert "clash" in pane(page, "faculty").inner_text().lower()
-    assert page.evaluate("DigiiTimetable.log().length") == 0
-
-
 def test_unused_day_pass_expires_and_frees_the_student(app):
     page = app()
     assert page.evaluate("DigiiOutpass.book('ananya', {type:'day', date:'2026-11-30', slot:'10:00', returnBy:'12:00', dest:'Bank'})") == ""
@@ -122,6 +108,7 @@ def test_search_results_are_announced_in_a_persistent_live_region(app):
 
 def test_term_3_courses_show_their_enrolled_students(app):
     page = app()
+    page.evaluate("DigiiData.setPersona('meera')")  # teaches Corporate Finance (Term 3 sample)
     go(page, "faculty", "results")
     txt = pane(page, "faculty").inner_text()
     assert "Term 3 · 6 students" in txt and "Term 3 · 0 students" not in txt

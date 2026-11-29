@@ -4,7 +4,7 @@
 |---|---|
 | Product | Digii (Digiicampus) admin experience: legacy shell + V2 modules |
 | Document owner | Prashant C |
-| Status | Draft v1.6 |
+| Status | Draft v1.7 |
 | Created | 2026-11-14 |
 | Evidence | [Interface review & risk analysis](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) |
 | Process | [Safe change process](docs/SAFE-CHANGE-PROCESS.md) |
@@ -168,7 +168,7 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | D3 | Sentiment scores | Used to sort and summarise only; a person reads comments before acting |
 | D4 | Messenger "private space" | Deferred until the scope is decided |
 | D5 | Who may post to Home | Named publishers; a category and audience on every post; students can mute non-mandatory categories |
-| D6 | Source of timetable, mess and marks data | One shared sample model shaped on XIME Bangalore's public PGDM structure (trimesters, Term 2 core courses, 85% attendance bar, end-term up to 40%); ask the vendor which Digii modules own the real data |
+| D6 | Source of timetable, mess and marks data | Term 5 timetable, courses, groups, faculty and rooms from the team's timetable sheet (data/timetable-term5.json); marks, attendance and students are sample data shaped on XIME Bangalore's public PGDM structure (trimesters, Term 2 core courses, 85% attendance bar, end-term up to 40%); ask the vendor which Digii modules own the real data |
 
 | ID | Requirement | Acceptance criteria | Lane | Status |
 |---|---|---|---|---|
@@ -176,8 +176,12 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | HOME-01 | Home shows news, official updates and achievements | Each post has a category, publisher and date; students filter by category | C → B | Prototyped |
 | HOME-02 | Event announcements without spam | Only named publishers post; each post targets an audience; the same post twice within 7 days is refused | C → B | Prototyped |
 | ADD-06 | Notification preferences | Official posts cannot be muted; other categories can; only urgent posts send a notification | C → B | Prototyped |
-| TT-01 | Timetable updates itself | A faculty change to a session reaches only the students enrolled in that course, marked "Changed" with the reason; a move that clashes with the faculty member's or any enrolled student's class is refused | C → B | Prototyped |
-| TT-02 | Holidays highlighted | Holidays are labelled in text in the week view and their classes are not shown | C → B | Prototyped |
+| TT-01 | Timetable updates itself | A faculty change reaches only the students in that course group, marked "Moved", "Cancelled" or "New" with the reason, and they get a notification | C → B | Prototyped |
+| TT-02 | Holidays highlighted | Holidays are labelled in text and their classes are not shown | C → B | Prototyped |
+| TT-03 | Personal timetable from the master sheet | A student sees only their section's periods (IB or BA courses), the groups of their electives, and common periods for their section; day and week views | C → B | Prototyped |
+| TT-04 | Tap a period for details | A popup shows course, code, group, faculty, room (with room notes), timetable block and what changed; Esc closes it and focus returns | C → B | Prototyped |
+| TT-05 | Reschedule to the next free slot | Faculty see the next 3 slots where every section is free (no lunch, holiday or Sunday) and confirm one; a clashing time is refused | C → B | Prototyped |
+| TT-06 | Add a session | Faculty add an extra session in a free slot; students in that group see it marked "New" and are notified | C → B | Prototyped |
 | ADD-03 | Attendance by subject | Each subject shows held, attended and %; below 75% shows how many classes are needed | C → B | Prototyped |
 | MESS-01 | Consistent mess timetable with venue | Every meal shows time and venue; a change is announced | C → B | Prototyped |
 | MESS-02 | Special mess events | An event shows date, time and place, on the mess page and the notice board | C → B | Prototyped |
@@ -218,3 +222,4 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | 1.4 | 2026-11-28 | Prashant C (with Claude) | Added 6.10 Student portal (SRCH, HOME, TT, MESS, RES, FDBK, OUT, ADD items) with provisional decisions D1–D6 |
 | 1.5 | 2026-11-28 | Prashant C (with Claude) | 18 student-portal items set to Prototyped; D1 and D6 updated for XIME's PGDM |
 | 1.6 | 2026-11-29 | Prashant C (with Claude) | Help Centre interaction decided and fixed in the build (6.7); HELP-04 and HELP-07 follow it |
+| 1.7 | 2026-11-29 | Prashant C (with Claude) | Timetable rebuilt from the Term 5 sheet: TT-03 to TT-06 added; electives across tabs follow the sheet; real faculty names shown (team decision) |

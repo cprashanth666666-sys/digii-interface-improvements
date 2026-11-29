@@ -43,7 +43,7 @@
     if (aud === 'hostel') return 'All hostel residents';
     var p = aud.split(':');
     if (p[0] === 'year') return (Dd.batches[p[1]] ? Dd.batches[p[1]].label : 'Year ' + p[1]) + ' students';
-    if (p[0] === 'course') { var c = Dd.course(p[1]); return (c ? c.name : p[1]) + ' students'; }
+    if (p[0] === 'course') { var c = Dd.course(p.slice(1).join(':')); return (c ? c.label : p[1]) + ' students'; }
     return aud;
   }
   function reach(aud) { return Dd.students.filter(function (s) { return matches(aud, s.id); }).length; }
@@ -77,7 +77,7 @@
   function facultyTab() {
     var d = draft, ev = d.cat === 'event';
     var opts = [['all', 'All students'], ['year:1', Dd.batches[1].label], ['year:2', Dd.batches[2].label], ['hostel', 'All hostel residents']].concat(
-      Dd.courses.filter(function (c) { return c.faculty === 'meera'; }).map(function (c) { return ['course:' + c.id, c.name + ' students']; }));
+      Dd.unitsTaughtBy(Dd.persona()).map(function (c) { return ['course:' + c.id, c.label + ' students']; }));
     var h = '<div class="mhead"><h3>Post a notice</h3></div><p class="help" style="margin:0">You post as ' + esc(ME) + '. Students only see posts meant for them.</p>';
     h += U.err(d.err) + '<div class="stack">';
     h += U.field('nt-cat', 'Category', U.select('nt-cat', 'notices', 'cat', CATS, d.cat));

@@ -6,16 +6,15 @@ def test_data_model_integrity(app):
     page = app()
     r = page.evaluate("""() => {
       const D = window.DigiiData, bad = [];
-      const course = id => D.courses.find(c => c.id === id);
-      const student = id => D.students.find(s => s.id === id);
-      D.enrolments.forEach(e => { if (!course(e.course)) bad.push('enrol course ' + e.course); if (!student(e.student)) bad.push('enrol student ' + e.student); });
-      D.sessions.forEach(s => { const c = course(s.course); if (!c) bad.push('session course ' + s.course); else if (s.faculty !== c.faculty) bad.push('session faculty ' + s.id); });
-      return {bad, courses: D.courses.length, mine: D.coursesOf('ananya').length, students: D.studentsOf(D.courses[0].id).length};
+      D.template.forEach(t => { if (t.unit && !D.unit(t.unit)) bad.push('template unit ' + t.unit); });
+      D.students.forEach(s => D.unitsOf(s.id).forEach(u => { if (!D.unit(u)) bad.push('student unit ' + u); }));
+      D.units.forEach(u => u.facultyIds.forEach(f => { if (!D.facultyName(f)) bad.push('faculty ' + f); }));
+      return {bad, unresolved: D.unresolved, units: D.units.length, mine: D.coursesOf('ananya').length, ma: D.studentsOf('MA G1').length};
     }""")
-    assert r["bad"] == []
-    assert r["courses"] >= 6
-    assert r["mine"] == 6
-    assert r["students"] >= 2
+    assert r["bad"] == [] and r["unresolved"] == []
+    assert r["units"] >= 25
+    assert r["mine"] == 7
+    assert r["ma"] >= 2
 
 
 def test_clock_override(app):

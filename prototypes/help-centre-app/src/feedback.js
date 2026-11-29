@@ -4,22 +4,21 @@
 (function () {
   'use strict';
   var C = window.DigiiCore, Dd = window.DigiiData, U = window.DigiiUI, esc = U.esc;
-  var ME_FAC = 'meera';
   var QUESTIONS = ['The course objectives were clear', 'Classes were well organised', 'Concepts were explained clearly', 'Assessments were fair'];
   var SCALE = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'];
   var forms, drafts, fd;
 
   function at(dayOffset, h, m) { var d = Dd.addDays(Dd.day0(Dd.now()), dayOffset); d.setHours(h, m || 0, 0, 0); return d; }
   function seedResponses(list) { return list.map(function (r) { return { ratings: r[0], comment: r[1] }; }); }
-  function blankFd() { return { course: 'FIN511', title: '', opens: '', closes: '', err: '' }; }
+  function blankFd() { var u = Dd.unitsTaughtBy(Dd.persona())[0]; return { course: u ? u.id : '', title: '', opens: '', closes: '', err: '' }; }
   function reset() {
     forms = [
-      { id: 'F1', course: 'FIN511', title: 'Investment Analysis and Portfolio Management: mid-term feedback', opens: at(-2, 9), closes: at(3, 18), respondents: ['rahul', 'priya', 'neha', 'arjun'],
+      { id: 'F1', course: 'MA G1', title: 'Marketing Analytics (G1): mid-term feedback', opens: at(-2, 9), closes: at(3, 18), respondents: ['s01', 's02', 's03', 's04'],
         responses: seedResponses([[[5, 4, 5, 4], 'Very clear explanations and useful Bloomberg sessions.'], [[4, 4, 4, 3], 'Good course but the pace is too fast.'], [[3, 2, 3, 3], 'Slides are confusing and classes start late.'], [[5, 5, 4, 4], 'Excellent faculty, really helpful.']]) },
-      { id: 'F2', course: 'MKT521', title: 'Consumer Behaviour: mid-term feedback', opens: at(2, 9), closes: at(6, 18), respondents: [], responses: [] },
-      { id: 'F3', course: 'ITA531', title: 'Business Analytics with Python: mid-term feedback', opens: at(-10, 9), closes: at(-1, 18), respondents: ['fatima', 'rahul', 'priya', 'neha', 'arjun', 'ananya'],
+      { id: 'F2', course: 'B2B G2', title: 'B2B Marketing (G2): mid-term feedback', opens: at(2, 9), closes: at(6, 18), respondents: [], responses: [] },
+      { id: 'F3', course: 'VA&AI G1', title: 'Visual Analytics and AI Storytelling (G1): mid-term feedback', opens: at(-10, 9), closes: at(-1, 18), respondents: ['s11', 's12', 's13', 's14', 's15', 'ananya'],
         responses: seedResponses([[[5, 5, 5, 4], 'Loved the hands-on labs, very practical.'], [[4, 4, 5, 4], 'Good examples, assignments were useful.'], [[2, 2, 3, 2], 'Too much content, not enough time to practise.'], [[4, 3, 4, 4], 'Labs were good but the projector kept failing.'], [[5, 4, 5, 5], 'Best course this term!'], [[3, 3, 2, 3], 'Explanations were not clear for beginners.']]) },
-      { id: 'F4', course: 'CMA201', title: 'Cost & Management Accounting: mid-term feedback', opens: at(-1, 9), closes: at(4, 18), respondents: ['karthik'], responses: seedResponses([[[4, 4, 4, 4], 'Nice course.']]) }
+      { id: 'F4', course: 'FRM G1', title: 'Financial Risk Management (G1): mid-term feedback', opens: at(-1, 9), closes: at(4, 18), respondents: ['s21'], responses: seedResponses([[[4, 4, 4, 4], 'Nice course.']]) }
     ];
     forms.forEach(function (f) { f.respondents.sort(); sortResponses(f); });
     drafts = {}; fd = blankFd();
@@ -30,7 +29,7 @@
   function sortResponses(f) { f.responses.sort(function (a, b) { return a.comment.toLowerCase().localeCompare(b.comment.toLowerCase()) || a.ratings.join('').localeCompare(b.ratings.join('')); }); }
   function form(id) { return forms.filter(function (f) { return f.id === id; })[0] || null; }
   function state(f) { var n = Dd.now(); return n < f.opens ? 'upcoming' : n >= f.closes ? 'closed' : 'open'; }
-  function cname(id) { var c = Dd.course(id); return c ? c.name : id; }
+  function cname(id) { var c = Dd.course(id); return c ? c.label : id; }
   function submit(sid, fid, ratings, comment) {
     var f = form(fid);
     if (!f) return 'Form not found.';
@@ -68,16 +67,17 @@
   }
 
   function facultyTab() {
-    var mine = forms.filter(function (f) { var c = Dd.course(f.course); return c && c.faculty === ME_FAC; });
-    var opts = Dd.courses.filter(function (c) { return c.faculty === ME_FAC; }).map(function (c) { return [c.id, c.name]; });
-    var h = '<div class="mhead"><h3>Course feedback</h3></div><section class="box stack" aria-labelledby="ff-h"><h4 id="ff-h">Create a feedback form</h4>' + U.err(fd.err);
+    var fid = Dd.persona(), mine = forms.filter(function (f) { return Dd.teaches(fid, f.course); });
+    var opts = Dd.unitsTaughtBy(fid).map(function (c) { return [c.id, c.label]; });
+    if (opts.length && !opts.some(function (o) { return o[0] === fd.course; })) fd.course = opts[0][0];
+    var h = '<div class="mhead"><h3>Course feedback</h3></div>' + U.personaSelect() + (opts.length ? '' : '<p class="muted" style="margin:0">No Term 5 courses for this faculty member.</p>') + '<section class="box stack" aria-labelledby="ff-h"><h4 id="ff-h">Create a feedback form</h4>' + U.err(fd.err);
     h += U.field('ff-course', 'Course', U.select('ff-course', 'feedback', 'f.course', opts, fd.course));
     h += U.field('ff-title', 'Title', U.input('ff-title', 'feedback', 'f.title', fd.title));
     h += U.field('ff-opens', 'Opens', U.input('ff-opens', 'feedback', 'f.opens', fd.opens, ' type="datetime-local"'));
     h += U.field('ff-closes', 'Closes', U.input('ff-closes', 'feedback', 'f.closes', fd.closes, ' type="datetime-local"'), 'Students can submit only between these times.');
     h += '<p class="help" style="margin:0">Questions: ' + QUESTIONS.map(esc).join(' · ') + ', each rated 1–5, plus an optional comment.</p><div><button type="button" class="btn btn-p" data-act="ffCreate">Create form</button></div></section>';
     h += '<div class="sec-t">Your forms</div><div class="mlist">' + mine.map(function (f) {
-      var s = state(f), n = Dd.studentsOf(f.course).length;
+      var s = state(f), n = 'about ' + ((Dd.unit(f.course) || {}).size || '?');
       return '<div class="post" data-fform="' + f.id + '"><div class="pt">' + esc(f.title) + '</div><p class="pm">' + (s === 'open' ? 'Open until ' : s === 'upcoming' ? 'Opens ' + esc(Dd.fmtDateTime(f.opens)) + ', closes ' : 'Closed ') + esc(Dd.fmtDateTime(f.closes)) + ' · ' + f.responses.length + ' of ' + n + ' replied</p>' +
         (s !== 'closed' ? '<div class="rowflex"><button type="button" class="btn btn-s" data-act="ffExtend" data-id="' + f.id + '">Extend by 1 day</button><button type="button" class="btn btn-s" data-act="ffCloseNow" data-id="' + f.id + '">Close now</button></div>' : '') +
         (window.DigiiAnalytics ? window.DigiiAnalytics.summary(f) : '') + '</div>';
