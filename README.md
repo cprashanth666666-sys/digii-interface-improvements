@@ -1,6 +1,6 @@
 # Digii Interface Improvements
 
-A private working repository for reviewing and improving the Digii (Digiicampus) admin interface, as part of a design-thinking project.
+A public working repository for reviewing and improving the Digii (Digiicampus) admin interface, as part of a design-thinking project.
 
 > This repository contains no Digii source code, and it changes nothing on the live platform. It holds the evidence, the requirements, the process and the change log.
 

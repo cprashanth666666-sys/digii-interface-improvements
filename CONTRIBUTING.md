@@ -89,7 +89,7 @@ All portal code is in `prototypes/help-centre-app/`:
 
 Don't edit anything in `dist/`. The build overwrites it.
 
-Each feature file registers itself with `window.DigiiCore.register`. The comment above “module API” in `index.html` lists what a module can provide, and `src/mess.js` is a short, complete example. To add a module, create a file in `src/` and add its `<script src="src/your_module.js"></script>` line at the end of `index.html`.
+Each feature file registers itself with `window.DigiiCore.register`. The comment under the “module API” heading in `index.html` lists what a module can provide, and `src/mess.js` is a short, complete example. To add a module, create a file in `src/` and add its `<script src="src/your_module.js"></script>` line at the end of `index.html`.
 
 Follow these rules in the code:
 
