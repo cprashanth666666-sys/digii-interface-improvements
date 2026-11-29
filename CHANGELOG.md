@@ -39,6 +39,10 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.8.2] - 2026-11-29
+#### Docs
+- **No PRD ID** (Lane —): onboarding for a second contributor. Added `CONTRIBUTING.md`, `CLAUDE.md`, `.github/CODEOWNERS` and `requirements-dev.txt`; CI now installs test tools from that file. `docs/SAFE-CHANGE-PROCESS.md` no longer says the repository is private. Rollback: revert the pull request.
+
 ### [0.8.1] - 2026-11-29
 #### Changed
 - **The student timetable is now a grid, like the master sheet.** It is the default view. Days run down the side and time slots across, with Saturday in its own small table.

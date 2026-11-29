@@ -27,7 +27,7 @@ Digii is a vendor-hosted SaaS product. Its source code belongs to the vendor (Co
 5. **Each risk has a test.** Function, roles and permissions, accessibility, security and performance are each checked with a named method (Step 6).
 6. **Everything is logged.** The PRD records the decision, the CHANGELOG records the change, and Digii's own **Audit Logs** module records configuration edits on the platform.
 7. **Real personal data stays out of testing.** Use demo or test accounts, never real students or staff.
-8. **Security issues are disclosed privately.** Security findings go to the vendor through private channels. They never go in public issues, social media or public repositories. This repository is **private** for that reason.
+8. **Security issues are disclosed privately.** Security findings go to the vendor through private channels. They never go in public issues, social media or public repositories. This repository has been **public** since 2026-11-29 by the owner's decision, so keep new findings out of it.
 
 ---
 
@@ -99,5 +99,5 @@ For the vendor's developers (include this in the request):
 ## 7. Do not
 - Edit the live site through DevTools or browser extensions, or "test" on production with real records.
 - Share login credentials in chats, tickets or this repository. Use the vendor's user invitations or SSO instead.
-- Post security findings publicly or make this repository public without removing them.
+- Post new security findings publicly, including in this repository, its issues or its pull requests.
 - Bundle several unrelated changes into one release or one CHANGELOG entry.
