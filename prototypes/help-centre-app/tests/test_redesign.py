@@ -244,12 +244,11 @@ def test_wide_student_view_defaults_to_the_week_grid_and_follows_resize(app):
     page.wait_for_selector("table[data-grid]", state="detached")
 
 
-def test_later_today_times_do_not_wrap(app):
+def test_next_class_time_does_not_wrap(app):
+    # Batch 4 removed the Next class tile; the time now sits in Right Now.
     page = student(app, width=375)
-    spans = page.locator(".sw-later li .mono")
-    assert spans.count() >= 1
-    for i in range(spans.count()):
-        assert spans.nth(i).evaluate("e => e.getClientRects().length === 1 && e.offsetHeight < 30")
+    b = pane(page, "student").locator('[data-now="class"] b')
+    assert b.evaluate("e => e.getClientRects().length === 1 && e.offsetHeight < 45")
 
 
 # ---------------- Today: Right Now strip and attendance pulse ----------------
@@ -264,18 +263,6 @@ def test_right_now_strip(app):
     assert "Lunch" in meal and "12:30–14:30" in meal and "Main mess hall" in meal
     gate = s.locator('[data-now="gate"]').inner_text()
     assert "None" in gate
-
-
-def test_attendance_pulse_shows_the_three_riskiest(app):
-    page = student(app)
-    tile = pane(page, "student").locator('[data-tile="pulse"]')
-    rows = tile.locator("[data-risk]")
-    assert rows.evaluate_all("els => els.map(e => e.dataset.risk)") == ["below", "limit", "ok"]
-    txt = tile.inner_text()
-    assert "91.1% overall" in txt and "80.0% · attend next 7" in txt and "88.9% · 0 skips left" in txt
-    assert "90.0% · 1 skip left" in txt and "4 more courses are on track" in txt
-    tile.locator('[data-act="ttAttendance"]').click()
-    assert pane(page, "student").locator('[data-act="ttMode"][data-v="att"]').get_attribute("aria-pressed") == "true"
 
 
 def test_attendance_tab_sorted_by_risk_with_what_if(app):
@@ -453,7 +440,7 @@ AUDIT_JS = r"""() => {
   });
   const vw = document.documentElement.clientWidth;
   p.querySelectorAll('*').forEach(e => {
-    if (!vis(e) || e.closest('.scrollx, .tbl-wrap, .tabs, .stepper')) return;
+    if (!vis(e) || e.closest('.scrollx, .tbl-wrap, .tabs, .stepper, [data-car-id]')) return;
     if (e.getBoundingClientRect().right > vw + 1) out.push('past edge: ' + e.tagName + '.' + e.className);
     const o = getComputedStyle(e).overflowX;
     if (o === 'hidden' && e.scrollWidth > e.clientWidth + 1) out.push('clipped: ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30));

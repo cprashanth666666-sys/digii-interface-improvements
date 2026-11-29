@@ -307,6 +307,14 @@ Differences from the Figma batch 3:
 - "Choose a pod" is a drop-down of free pods, with "Any free pod" as the default.
 - The warden has no private inbox in this prototype; a concern sent to the warden only raises a notice saying so.
 
+**Redesign batch 4 is built** from the Figma page "Redesign · Batch 4" (Me settings, warden's private inbox, feedback motion, phone carousels). Tests: `tests/test_batch4.py`.
+
+Differences from the Figma batch 4:
+- The warden's inbox is a tab in the faculty pane, not a separate rail.
+- Today no longer shows the attendance, My request and Next class tiles; Right Now covers the next class.
+- Deadline reminders are saved but not sent.
+- The warden can ask for a hidden name once; after the student says no, the button goes away.
+
 ## Next step
 
 P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.

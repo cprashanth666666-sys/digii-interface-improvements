@@ -1,5 +1,5 @@
 """Sprint 2: notice board (HOME-01/02), notification preferences (ADD-06), common search (SRCH-01), phone layout."""
-from helpers import a11y_issues, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane
 
 
 def open_faculty_notices(page):
@@ -19,7 +19,8 @@ def publish(page, cat, title, body, audience="all", urgent=False):
 
 
 def student_home(page):
-    page.click('nav [data-portal="student"][data-v="home"]')
+    # Batch 4 moved the notice board from Today to Campus.
+    go(page, "student", "campus")
     return pane(page, "student").inner_text()
 
 

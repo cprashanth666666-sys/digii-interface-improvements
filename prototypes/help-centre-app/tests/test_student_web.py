@@ -4,7 +4,6 @@ import pytest
 
 from helpers import a11y_issues, go, layout, overflows, pane
 
-TILES = ["next", "due", "request", "news", "events"]
 
 FIT_JS = r"""
 () => {
@@ -33,25 +32,24 @@ def student(app, width=1440, theme=None):
     return page
 
 
-def test_today_has_hero_and_bento_tiles(app):
+def test_today_has_hero_and_short_list(app):
+    # Batch 4: Today keeps Right Now, To do and Coming up, and links to Campus for notices and events.
     page = student(app)
     s = page.locator(".sw")
     assert s.locator(".sw-hero h2").inner_text().startswith("Good morning, Ananya")
     assert "class" in s.locator(".sw-hero p").first.inner_text()
-    for t in TILES:
-        assert s.locator(f'[data-tile="{t}"]').count() == 1, t
     txt = pane(page, "student").inner_text()
-    for words in ["Next class", "Coming up", "My request", "Notice board", "Events"]:
+    for words in ["Next class", "Coming up", "To do", "Campus"]:
         assert words in txt
     assert page.js_errors == []
 
 
-def test_events_tile_uses_social_colour_not_a_button_colour(app):
+def test_campus_events_use_no_primary_buttons(app):
     page = student(app)
-    tile = page.locator('[data-tile="events"]')
-    bg = tile.evaluate("e => getComputedStyle(e).backgroundColor")
-    assert bg == "rgb(204, 251, 241)"  # Lagoon wash #CCFBF1
-    assert tile.locator(".btn-p").count() == 0
+    go(page, "student", "campus")
+    pane(page, "student").locator('[data-act="cpView"][data-v="events"]').click()
+    ev = pane(page, "student").locator(".cp-events")
+    assert ev.count() == 1 and ev.locator(".btn-p").count() == 0
 
 
 def test_wide_portal_has_a_rail_with_every_section(app):

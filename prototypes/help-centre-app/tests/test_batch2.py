@@ -231,6 +231,8 @@ def test_apply_to_an_eligible_drive_moves_it_along(app):
 
 def test_event_rsvp_and_calendar_file(app):
     page = student(app)
+    go(page, "student", "campus")  # events moved from Today to Campus in batch 4
+    pane(page, "student").locator('[data-act="cpView"][data-v="events"]').click()
     ev = pane(page, "student").locator('[data-event="Bloomberg terminal workshop"]')
     before = ev.inner_text()
     assert "23 going" in before

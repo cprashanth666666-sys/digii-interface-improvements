@@ -30,10 +30,12 @@ def test_attendance_below_85_says_how_many_classes_are_needed(app):
 
 
 def test_home_academics_uses_real_data(app):
+    # Batch 4: Today shows the next class in Right Now; the attendance detail lives in Timetable › Attendance.
     page = app()
-    txt = pane(page, "student").inner_text()
-    assert "sample data" not in txt.split("Notice board")[0].split("Academics")[-1][:40]
-    assert "Next class" in txt and "Below 85%" in txt
+    assert "Next class" in pane(page, "student").locator('[data-now="class"]').inner_text()
+    go(page, "student", "tt")
+    pane(page, "student").locator('[data-act="ttMode"][data-v="att"]').click()
+    assert "Below 85%" in pane(page, "student").inner_text()
 
 
 def test_mess_meals_show_time_and_venue(app):
@@ -57,7 +59,7 @@ def test_mess_change_is_announced(app):
     go(page, "student", "mess")
     txt = pane(page, "student").inner_text()
     assert "Mess lawn" in txt and "Changed" in txt and "Hall flooring repair" in txt
-    go(page, "student", "home")
+    go(page, "student", "campus")  # the notice board moved from Today to Campus in batch 4
     assert "Dinner moves" in pane(page, "student").inner_text()
 
 

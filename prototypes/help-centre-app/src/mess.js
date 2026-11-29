@@ -119,7 +119,7 @@
         '<div class="mlist">' + meals.map(function (m) { return '<div class="post"><div class="ph"><strong>' + m.name + '</strong><span class="pm">' + m.start + '–' + m.end + ' · ' + esc(m.venue) + '</span></div><p>' + esc(MENU[dayIdx][m.id]) + '</p><ul class="ms-diet" aria-label="Diet labels">' + diet(MENU[dayIdx][m.id]).map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>';
     } else {
       h += '<div class="ms-now" role="status">' + status() + '</div>';
-      h += '<div class="ms-grid">' + meals.map(function (m) { return mealCard(m, MENU[n.getDay()]); }).join('') + '</div>';
+      h += '<div class="ms-grid" data-car-id="meals" tabindex="-1">' + meals.map(function (m) { return mealCard(m, MENU[n.getDay()]); }).join('') + '</div>' + C.carDots('meals', meals.map(function (m) { return m.name; }));
       h += '<p class="pm" style="margin:0">Diet labels are worked out from the menu text. For allergies, check with the mess before you eat.</p>';
       h += '<div class="ms-side">' + rebateCard() + weekChart() + '</div>';
     }

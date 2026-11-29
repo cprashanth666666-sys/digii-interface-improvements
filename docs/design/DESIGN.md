@@ -83,6 +83,10 @@ In dark mode two pairs sit at ΔE 7.3 for colour-blind readers, which is why the
 - No animation on keyboard actions: the search palette (Ctrl+K, /) and keyboard tab changes appear at once.
 - Reduced motion: opacity fades of 140ms or less, no movement and no press scaling.
 - Current checkpoint: `@keyframes pulse` scales a ring from 1 to 1.6 while fading opacity .45 → 0 over 1.8s, infinite. Disabled under `prefers-reduced-motion`.
+- Toast (batch 4): slides up 16px in 240ms; a success toast from a tap draws its check in 280ms; a 3px hairline shrinks over the 4.5s it stays.
+- Segmented tabs (batch 4): on a pointer press the dark pill slides from the old tab to the new one in 180ms.
+- Pull to refresh (batch 4, phones): at the top of Today and Help the arrow turns with the pull; past 72px it reads "Release to check for updates". The browser's own pull to refresh is off on phones.
+- Carousels (batch 4, phones): Right Now and the meals scroll-snap with an 85% card and a peek of the next; the dots are 44px buttons and arrow keys move between cards.
 - New items enter with a 120ms opacity fade. The Today stagger is the only staggered reveal; no marketing reveals in a work tool.
 
 ## 7. Anti-Patterns (Banned)
