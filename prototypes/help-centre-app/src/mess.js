@@ -112,6 +112,12 @@
     ev = blankEv(); C.flash('maint', 'Event announced.'); C.rerender();
   }
 
+  window.DigiiMess = {
+    meals: function () { return meals.map(function (m) { return Object.assign({}, m); }); },
+    menu: function (d) { return Object.assign({}, MENU[d]); },
+    upcoming: upcoming,
+    mins: mins
+  };
   C.register({
     id: 'mess',
     tabs: { student: [['mess', 'Mess', 45]], maint: [['mess', 'Mess', 30]] },

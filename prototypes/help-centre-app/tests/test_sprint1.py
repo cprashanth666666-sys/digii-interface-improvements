@@ -1,5 +1,5 @@
 """Sprint 1: shared data model, module API, build, and the existing flows still working."""
-from helpers import a11y_issues, layout, overflows, pane, tab
+from helpers import a11y_issues, go, layout, overflows, pane, tab
 
 
 def test_data_model_integrity(app):
@@ -27,7 +27,7 @@ def test_module_api_adds_a_student_tab(app):
     page = app()
     page.evaluate("""() => DigiiCore.register({id:'probe', tabs:{student:[['probe','Probe']]},
        render:(role, t) => '<p id="probe-ok">module rendered for '+role+'</p>'})""")
-    page.click('#pb-student >> xpath=.. >> nav [data-v="probe"]')
+    go(page, "student", "probe")
     assert pane(page, "student").locator("#probe-ok").inner_text() == "module rendered for student"
 
 
@@ -47,7 +47,7 @@ def test_raise_ticket_still_validates_and_confirms(app):
 
 def test_placements_tab_renders_without_database(app):
     page = app()
-    page.click('nav [data-portal="student"][data-v="place"]')
+    go(page, "student", "place")
     assert "Placements" in pane(page, "student").inner_text()
 
 

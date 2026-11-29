@@ -1,9 +1,5 @@
 """Sprint 4: transparent results (RES-01/02), marks queries (ADD-05), feedback forms with rating and window (FDBK-01/02)."""
-from helpers import a11y_issues, layout, overflows, pane
-
-
-def go(page, portal, v):
-    page.click(f'nav [data-portal="{portal}"][data-v="{v}"]')
+from helpers import a11y_issues, go, layout, overflows, pane
 
 
 def results(page, term=None, sub="marks", expand=True):

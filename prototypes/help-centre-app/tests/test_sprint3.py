@@ -1,9 +1,5 @@
 """Sprint 3: timetable auto-update (TT-01), holidays (TT-02), attendance (ADD-03), mess (MESS-01/02)."""
-from helpers import a11y_issues, layout, overflows, pane
-
-
-def go(page, portal, v):
-    page.click(f'nav [data-portal="{portal}"][data-v="{v}"]')
+from helpers import a11y_issues, go, layout, overflows, pane
 
 
 def reschedule(page, key, action="move", date="", start="", end="", room="", reason=""):

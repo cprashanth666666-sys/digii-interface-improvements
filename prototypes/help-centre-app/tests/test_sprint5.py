@@ -1,9 +1,5 @@
 """Sprint 5: outpass booked like a ticket (OUT-01) and informatory day outings (OUT-02), with gate check and overdue flag."""
-from helpers import a11y_issues, layout, overflows, pane
-
-
-def go(page, portal, v):
-    page.click(f'nav [data-portal="{portal}"][data-v="{v}"]')
+from helpers import a11y_issues, go, layout, overflows, pane
 
 
 def book(page, kind="day", slot="16:00", ret="20:30", dest="Electronic City market", rdate=None):

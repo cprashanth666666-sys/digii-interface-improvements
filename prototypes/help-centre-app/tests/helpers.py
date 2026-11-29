@@ -46,8 +46,17 @@ def layout(page, v):
     page.click(f'#layoutSeg [data-v="{v}"]')
 
 
+def go(page, portal, v):
+    """Open a portal section. In a narrow student view, Results, Mess and Outpass sit under More."""
+    sel = f'nav [data-portal="{portal}"][data-v="{v}"]'
+    more = page.locator(f'nav [data-act="swMore"][data-portal="{portal}"]')
+    if not page.locator(sel).first.is_visible() and more.count() and more.is_visible():
+        more.click()
+    page.click(sel)
+
+
 def tab(page, portal, v):
-    page.click(f'#pb-{portal} ~ nav [data-v="{v}"], section[aria-label] nav [data-portal="{portal}"][data-v="{v}"]')
+    go(page, portal, v)
 
 
 def pane(page, portal):

@@ -275,6 +275,15 @@ The three phases are in the Figma file "XIME Digii Campus — Student Web (Proto
 
 Text dimmed behind an overlay is left out of the contrast and line-length checks. This audit did not test overlap, truncation, headline line count, mobile side gutter, non-text contrast, status labels or sample data. Those need a visual review before the design is built in code.
 
+## In code
+
+**P1 is built** in the workbench's Student view (`prototypes/help-centre-app/`): Today, the rail and dock, the theme switch, the command palette and Ask Digii. Tests: `tests/test_student_web.py`.
+
+Differences from the Figma P1:
+- The dock has Today, Timetable, Help, Me and **More**. Placements, Results, Mess and Outpass sit under More. Six labelled slots don't fit at 375px with 14px labels.
+- Today at wide sizes uses two stacked columns (7:5) instead of a fixed bento grid, so tiles of different heights leave no gaps.
+- Ask Digii answers are scripted from the portal's own data. There is no AI model.
+
 ## Next step
 
-Possible next step: build these screens in `prototypes/help-centre-app/`, following CLAUDE.md (test first, plain HTML/CSS/JS).
+P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.

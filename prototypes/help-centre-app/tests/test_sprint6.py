@@ -1,7 +1,7 @@
 """Sprint 6: feedback analytics with a reply threshold and sentiment (FDBK-03), one deadlines view (ADD-04), full audit."""
 import pytest
 
-from helpers import a11y_issues, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane
 
 # Hand-labelled by the author (not by students). pos / neg / mixed / neutral.
 LABELLED = [
@@ -31,10 +31,6 @@ LABELLED = [
     ("Classes were held in LH-3 on Mondays and Wednesdays.", "neutral"),
     ("No comments.", "neutral"),
 ]
-
-
-def go(page, portal, v):
-    page.click(f'nav [data-portal="{portal}"][data-v="{v}"]')
 
 
 def test_sentiment_accuracy_on_labelled_set(app):
