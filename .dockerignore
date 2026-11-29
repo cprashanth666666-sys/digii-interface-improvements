@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+site/public/prototype
+**/__pycache__
+**/.pytest_cache
+.git
+.superpowers
+.claude
+docs
+*.md
+!site/**/*.md

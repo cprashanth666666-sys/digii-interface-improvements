@@ -1,0 +1,21 @@
+{
+  "name": "digii-student-portal-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Project website that hosts the Digii student portal design prototype (sample data, not an official service).",
+  "scripts": {
+    "prototype": "node ../prototypes/help-centre-app/build.mjs && node scripts/copy-prototype.mjs",
+    "build": "npm run prototype && vite build",
+    "dev": "npm run prototype && vite",
+    "preview": "vite preview --port 4173"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
