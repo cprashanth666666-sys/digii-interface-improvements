@@ -23,6 +23,7 @@ def day_card(page, label):
 def test_attendance_below_85_says_how_many_classes_are_needed(app):
     page = app()
     go(page, "student", "tt")
+    pane(page, "student").locator('[data-act="ttMode"][data-v="att"]').click()
     txt = pane(page, "student").inner_text()
     assert "80.0%" in txt and "Attend the next 7 classes" in txt and "85%" in txt
     assert "can miss" in txt.lower()

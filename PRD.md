@@ -178,22 +178,27 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | ADD-06 | Notification preferences | Official posts cannot be muted; other categories can; only urgent posts send a notification | C → B | Prototyped |
 | TT-01 | Timetable updates itself | A faculty change reaches only the students in that course group, marked "Moved", "Cancelled" or "New" with the reason, and they get a notification | C → B | Prototyped |
 | TT-02 | Holidays highlighted | Holidays are labelled in text and their classes are not shown | C → B | Prototyped |
-| TT-03 | Personal timetable from the master sheet | A student sees only their section's periods (IB or BA courses), the groups of their electives, and common periods for their section, in a grid like the master sheet (days by time slots, stream colours, long periods spanning their slots) with a list view for small screens | C → B | Prototyped |
+| TT-03 | Personal timetable from the master sheet | A student sees only their section's periods (IB or BA courses), the groups of their electives, and common periods for their section, in a grid like the master sheet (days by time slots, stream colours, long periods spanning their slots); an Agenda (one day at a time) is the default when the portal is narrower than 1000px, so phones never scroll sideways | C → B | Prototyped |
 | TT-04 | Tap a period for details | A popup shows course, code, group, faculty, room (with room notes), timetable block and what changed; Esc closes it and focus returns | C → B | Prototyped |
 | TT-05 | Reschedule to the next free slot | Faculty see the next 3 slots where every section is free (no lunch, holiday or Sunday) and confirm one; a clashing time is refused | C → B | Prototyped |
 | TT-06 | Add a session | Faculty add an extra session in a free slot; students in that group see it marked "New" and are notified | C → B | Prototyped |
 | ADD-03 | Attendance by subject | Each subject shows held, attended and %; below 75% shows how many classes are needed | C → B | Prototyped |
+| ADD-07 | Attendance at a glance | Today shows the 3 courses closest to the 85% line; the Attendance view sorts every course by risk with an 85% marker, a text label on every bar, and a what-if for missing more classes | C → B | Prototyped |
 | MESS-01 | Consistent mess timetable with venue | Every meal shows time and venue; a change is announced | C → B | Prototyped |
 | MESS-02 | Special mess events | An event shows date, time and place, on the mess page and the notice board | C → B | Prototyped |
 | RES-01 | Transparent scores | Every component shows weight, marks and weighted marks; they add up to the total | C → B | Prototyped |
 | RES-02 | Results in a separate tab | A Results tab; unpublished results are not shown | C → B | Prototyped |
+| RES-03 | Marks as charts | Term 5 weighted marks as stacked bars by component and Term 3 totals ranked with the TGPA; each has a text readout (tap, hover or focus) and a table view | C → B | Prototyped |
+| RES-04 | Exam schedule | An Exams view lists each end-term exam with date, time, room and seat, and the hall ticket status | C → B | Prototyped |
 | ADD-05 | Marks query | A student raises a query on a component; faculty answer it; a revised mark updates the total | C → B | Prototyped |
 | FDBK-01 | Rating in feedback | Each question takes a 1–5 rating; one response per student per form | C → B | Prototyped |
 | FDBK-02 | Dynamic submission time | Each form has open and close times; outside them submission is refused | C → B | Prototyped |
 | FDBK-03 | Sentiment and analytics | Averages, response count and sentiment shown only after the form closes and with 5+ replies; responses kept in an order that cannot be linked to respondents; no alert per reply; sentiment labelled as machine-suggested | C → B | Prototyped |
 | OUT-01 | Outpass booked like a ticket | Pick a slot with visible capacity; get a pass code at once; a full slot cannot be booked | C → B | Prototyped |
+| OUT-03 | Pass in hand | An active pass shows as a card with a large code, a full-screen view for the gate, the return countdown once out, and history under My passes; Today shows it too; gate traffic per hour is a chart with a slider and a table | C → B | Prototyped |
 | OUT-02 | Informatory outpass | Day outings within D1 rules need no approval; guardian and warden are informed; the gate allows exit only from 30 min before to 60 min after the booked slot; an unused pass expires; the gate logs exit and return; late returns are flagged | C → B | Prototyped |
 | ADD-04 | One deadlines view | Assignments, quizzes, fees, feedback forms and outpass returns in due order | C → B | Prototyped |
+| ADD-08 | Notifications that wait | The bell opens a popover (a bottom sheet on phones) with a close button and Mark all read; the badge stays until items are opened or marked read | C → B | Prototyped |
 | MSG-01 | Messenger private space | Scope decided (D4) | — | Deferred |
 
 ## 7. Release plan
@@ -223,3 +228,4 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | 1.5 | 2026-11-28 | Prashant C (with Claude) | 18 student-portal items set to Prototyped; D1 and D6 updated for XIME's PGDM |
 | 1.6 | 2026-11-29 | Prashant C (with Claude) | Help Centre interaction decided and fixed in the build (6.7); HELP-04 and HELP-07 follow it |
 | 1.7 | 2026-11-29 | Prashant C (with Claude) | Timetable rebuilt from the Term 5 sheet: TT-03 to TT-06 added; electives across tabs follow the sheet; real faculty names shown (team decision) |
+| 1.8 | 2026-11-29 | Prashant C (with Claude) | Student redesign batch 1 (UX recommendations document): TT-03 Agenda default on narrow screens; ADD-07, ADD-08, RES-03, RES-04 and OUT-03 added; placements (PLC) work on sample data kept in the browser when there is no college database |

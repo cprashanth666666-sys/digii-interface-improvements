@@ -5,7 +5,7 @@ This is a calm, trustworthy service desk, not a marketing site. People open it w
 
 - **Density 5, "Daily App Balanced":** lists use hairline dividers instead of stacked cards, so a warden or technician can scan 10 or more tickets without scrolling.
 - **Variance 4, "Offset Asymmetric":** a 5 : 7 split, with the list on the left and the ticket and its journey on the right. Collapses to one column below 768px.
-- **Motion 3, "Static Restrained":** 150–200 ms colour and transform transitions. The only perpetual loop is a soft pulse on the **current** checkpoint of a ticket journey, so the eye lands on "what happens next".
+- **Motion 4, "Restrained, with feedback":** 120–320 ms transform and opacity motion that confirms a press, a page change or a chart appearing (section 6). The only perpetual loop is a soft pulse on the **current** checkpoint of a ticket journey, so the eye lands on "what happens next".
 - **Feel:** like a well-run hospital front desk. Quiet surfaces, one confident accent, and status you can read from across the room.
 
 ## 2. Color Palette & Roles
@@ -17,6 +17,18 @@ This is a calm, trustworthy service desk, not a marketing site. People open it w
 - **Whisper Border** (#E4E4E7): 1px structural lines, dividers, input borders.
 - **Fog Fill** (#F4F4F5): hover rows, inactive chips, upcoming checkpoints.
 - **Signal Red** (#B42318): **the single accent.** Primary buttons, active tab, focus ring, the Digii mark, the current-checkpoint ring. Saturation about 76%. White text on it passes 6.4:1.
+
+**Chart colours** (student redesign batch 1, approved 2026-11-29). For data only: bars, legends and the Right Now tiles. Buttons, links and focus stay Signal Red. Text is never set in a chart colour, and every bar or segment has a text label beside it. Validated with the dataviz palette script against #FFFFFF and #18181B.
+
+| Token | Light | Dark | Wash light / dark |
+|---|---|---|---|
+| viz/teal | #0D9488 | #0F9F8F | #CCFBF1 / #0B2B28 |
+| viz/indigo | #4F46E5 | #6C70F2 | #E0E7FF / #1E1B4B |
+| viz/amber | #D97706 | #BC7F00 | #FEF3C7 / #2E2008 |
+| viz/rose | #E11D48 | #E8486B | #FFE4E6 / #3A0D17 |
+| viz/track | #E4E4E7 | #3F3F46 | |
+
+In dark mode two pairs sit at ΔE 7.3 for colour-blind readers, which is why the labels are required, not optional. Text on a wash uses Charcoal Ink or Graphite, never Muted Steel.
 
 **Status tints** (functional, never used for buttons or decoration; always paired with a text label so colour is never the only signal):
 
@@ -36,7 +48,7 @@ This is a calm, trustworthy service desk, not a marketing site. People open it w
 - **Banned:** Inter, system-serif stacks, Times/Georgia/Garamond, and any serif in this software UI.
 
 ## 4. Component Stylings
-- **Buttons:** 44px minimum height, 8px radius, flat. Primary = Signal Red fill with white text. Secondary = Pure Surface with a Whisper Border and Charcoal Ink text. Tertiary = text-only in Signal Red. Pressed state moves down 1px. No glows, no gradients.
+- **Buttons:** 44px minimum height, 8px radius, flat. Primary = Signal Red fill with white text. Secondary = Pure Surface with a Whisper Border and Charcoal Ink text. Tertiary = text-only in Signal Red. Pressed state scales to 0.97. No glows, no gradients.
 - **Chips (category, quick updates):** pill radius, 40px height, Fog Fill when inactive. Selected = Charcoal Ink fill with white text and `aria-pressed="true"`.
 - **Status pill:** 24px, pill radius, a status tint plus a 6px dot in the ink colour.
 - **List rows:** Pure Surface, 1px Whisper Border divider on top, 14px 16px padding. The selected row gets a 3px Signal Red inset bar on the left edge plus a Fog Fill background (an inset bar, not a coloured card border).
@@ -59,13 +71,19 @@ This is a calm, trustworthy service desk, not a marketing site. People open it w
 - No overlapping elements. The toast is the one fixed layer, pinned to the bottom, never covering the primary action.
 
 ## 6. Motion & Interaction
-- Transitions: background-color, border-color and transform at 160ms `cubic-bezier(.2,.8,.2,1)`. Animate only transform and opacity.
+- Animate only transform and opacity. Easing: out `cubic-bezier(0.23,1,0.32,1)`; sheets `cubic-bezier(0.32,0.72,0,1)`.
+- Press: every pressable scales to 0.97 (large rows 0.985) in 120ms.
+- Popover: scale 0.97 and fade from the bell, 180ms in and 140ms out. Bottom sheet: slides up in 320ms; drag or flick down closes it.
+- Page change: content fades and rises 8px in 180ms, only when the change came from a pointer. Today's blocks stagger by 40ms (240ms each).
+- Chart bars grow from the baseline once (400ms), the first time each chart is drawn. Scrubbing follows the finger or cursor with no delay.
+- No animation on keyboard actions: the search palette (Ctrl+K, /) and keyboard tab changes appear at once.
+- Reduced motion: opacity fades of 140ms or less, no movement and no press scaling.
 - Current checkpoint: `@keyframes pulse` scales a ring from 1 to 1.6 while fading opacity .45 → 0 over 1.8s, infinite. Disabled under `prefers-reduced-motion`.
-- New items enter with a 120ms opacity fade. No staggered marketing reveals in a work tool.
+- New items enter with a 120ms opacity fade. The Today stagger is the only staggered reveal; no marketing reveals in a work tool.
 
 ## 7. Anti-Patterns (Banned)
 - No emoji, no Inter, no pure black (#000000), no neon or outer glows, no purple-blue "AI" gradients.
-- No more than one accent. Status tints are never used as accents.
+- No more than one accent. Status tints and chart colours are never used as accents or on buttons.
 - No three-equal-card feature rows, no centred hero sections, no filler like "Scroll to explore".
 - No placeholder names (John Doe, Acme), no invented round metrics (99.9% resolved).
 - No clichés: "Elevate", "Seamless", "Unleash", "Next-gen".

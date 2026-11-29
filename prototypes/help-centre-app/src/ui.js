@@ -31,7 +31,7 @@
     '.dt th{font-size:12px;color:var(--ink-2);font-weight:600}',
     '.dt td.num,.dt th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}',
     '.dt tfoot td{font-weight:600;border-bottom:0}',
-    '.scrollx{overflow-x:auto;max-width:100%}',
+    '.scrollx{position:relative;overflow-x:auto;max-width:100%}',
     '.meter{height:8px;border-radius:4px;background:var(--fog);overflow:hidden}.meter i{display:block;height:100%;background:var(--sage)}.meter.low i{background:var(--amber)}',
     '.day{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}',
     '.day.hol{border-style:dashed;background:var(--fog)}',
@@ -95,6 +95,8 @@
     textarea: function (id, mod, key, val) { return '<textarea id="' + id + '" class="inp" rows="3" style="padding:8px 12px" data-m="' + mod + '" data-k="' + key + '">' + esc(val) + '</textarea>'; },
     select: function (id, mod, key, opts, val) { return '<select id="' + id + '" class="inp" data-m="' + mod + '" data-k="' + key + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; },
     chips: function (act, opts, cur, label) { return '<div class="sub" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<button type="button" class="mchip" data-act="' + act + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + esc(o[1]) + (o[2] != null ? '<span class="n">' + o[2] + '</span>' : '') + '</button>'; }).join('') + '</div>'; },
+    /* Segmented tabs for switching views in a section (student redesign): same buttons as chips, on one track. */
+    segs: function (act, opts, cur, label) { return '<div class="sw-seg" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<button type="button" class="mchip" data-act="' + act + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + esc(o[1]) + (o[2] != null ? '<span class="n">' + o[2] + '</span>' : '') + '</button>'; }).join('') + '</div>'; },
     err: function (msg) { return msg ? '<p class="err" role="alert">' + esc(msg) + '</p>' : ''; },
     pct: function (a, b) { return b ? Math.round(1000 * a / b) / 10 : 0; }
   };

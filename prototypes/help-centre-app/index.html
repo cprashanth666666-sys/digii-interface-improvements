@@ -8,17 +8,25 @@
   --bg:#FAFAFA; --surface:#FFFFFF; --ink:#18181B; --ink-2:#3F3F46; --muted:#71717A; --line:#E4E4E7; --fog:#F4F4F5;
   --accent:#B42318; --accent-ink:#B42318; --on-accent:#FFFFFF; --chrome:#18181B; --on-chrome:#FAFAFA; --chrome-line:#3F3F46;
   --amber-bg:#FEF3C7; --amber:#92400E; --blue-bg:#E3EDF9; --blue:#1D4E89; --sage-bg:#E3F1E6; --sage:#1F6B3B; --clay-bg:#FBEBDD; --clay:#8A4B0F; --gray-bg:#F1F1F2; --gray:#52525B; --social-bg:#CCFBF1; --social-ink:#115E59;
+  /* chart colours (data only; buttons stay Signal Red). Validated with the dataviz palette script. */
+  --viz-teal:#0D9488; --viz-indigo:#4F46E5; --viz-amber:#D97706; --viz-rose:#E11D48; --viz-track:#E4E4E7;
+  --wash-teal:#CCFBF1; --wash-indigo:#E0E7FF; --wash-amber:#FEF3C7; --wash-rose:#FFE4E6;
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-drawer:cubic-bezier(0.32,0.72,0,1);
   --font:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace; --sign:'Caveat','Segoe Script','Bradley Hand',cursive;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111113; --surface:#18181B; --ink:#F4F4F5; --ink-2:#D4D4D8; --muted:#A1A1AA; --line:#2E2E33; --fog:#232328;
   --accent:#B42318; --accent-ink:#FF8A7A; --on-accent:#FFFFFF; --chrome:#09090B; --on-chrome:#FAFAFA; --chrome-line:#3F3F46;
   --amber-bg:#3A2A0B; --amber:#F5C46B; --blue-bg:#14263F; --blue:#8FB8EE; --sage-bg:#13301F; --sage:#86D3A2; --clay-bg:#3A2414; --clay:#F0A86B; --gray-bg:#26262B; --gray:#C4C4CC; --social-bg:#0B2B28; --social-ink:#2DD4BF;
+  --viz-teal:#0F9F8F; --viz-indigo:#6C70F2; --viz-amber:#BC7F00; --viz-rose:#E8486B; --viz-track:#3F3F46;
+  --wash-teal:#0B2B28; --wash-indigo:#1E1B4B; --wash-amber:#2E2008; --wash-rose:#3A0D17;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111113; --surface:#18181B; --ink:#F4F4F5; --ink-2:#D4D4D8; --muted:#A1A1AA; --line:#2E2E33; --fog:#232328;
   --accent:#B42318; --accent-ink:#FF8A7A; --on-accent:#FFFFFF; --chrome:#09090B; --on-chrome:#FAFAFA; --chrome-line:#3F3F46;
   --amber-bg:#3A2A0B; --amber:#F5C46B; --blue-bg:#14263F; --blue:#8FB8EE; --sage-bg:#13301F; --sage:#86D3A2; --clay-bg:#3A2414; --clay:#F0A86B; --gray-bg:#26262B; --gray:#C4C4CC; --social-bg:#0B2B28; --social-ink:#2DD4BF;
+  --viz-teal:#0F9F8F; --viz-indigo:#6C70F2; --viz-amber:#BC7F00; --viz-rose:#E8486B; --viz-track:#3F3F46;
+  --wash-teal:#0B2B28; --wash-indigo:#1E1B4B; --wash-amber:#2E2008; --wash-rose:#3A0D17;
   color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
@@ -31,6 +39,8 @@ h1,h2,h3,h4{text-wrap:balance;margin:0}
 .muted{color:var(--muted)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top{background:var(--chrome);color:var(--on-chrome);position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+/* FIX-03: on phones the workbench bar scrolls away so it never covers the student portal. */
+@media (max-width:767px){.top{position:static}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--chrome)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:12px}
 .brand{font-weight:700;font-size:20px;letter-spacing:-.03em;color:#FF8A7A}
@@ -40,7 +50,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .seg button[aria-pressed="true"]{background:var(--on-chrome);color:var(--chrome)}
 .ghost-chrome{margin-left:auto;min-height:36px;border:1px solid var(--chrome-line);border-radius:8px;background:transparent;color:var(--on-chrome);padding:0 12px;font-size:13px}
 .btn{min-height:44px;border-radius:8px;padding:0 16px;font-weight:600;border:1px solid transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s}
-.btn:active{transform:translateY(1px)}
+.btn:active{transform:scale(.97)}
 .btn-p{background:var(--accent);color:var(--on-accent)}
 .btn-s{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:500}
 .btn-t{background:transparent;color:var(--accent-ink);padding:0 8px}
@@ -48,6 +58,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .status-line{font-size:13px;color:var(--muted)}
 .board{display:grid;gap:16px;padding-block:16px 48px}
 .board.all{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board.one{grid-template-columns:minmax(0,1fr)} /* a wide table scrolls inside its pane instead of widening the page */
 @media (max-width:1180px){.board.all{grid-template-columns:minmax(0,1fr)}}
 .portal{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0}
 .board.all .portal{max-height:min(900px,calc(100vh - 32px))}
@@ -172,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .msg .who{font-size:11px;color:var(--muted)}
 .slotbtn{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 12px;text-align:left;font-size:13px}
 .slotbtn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tbl-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:10px} /* keeps hidden labels inside the scroll box */
 table{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}
 th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
 thead th{border-top:0;background:var(--fog);font-size:12px;color:var(--ink-2);font-weight:600}
@@ -277,7 +288,8 @@ td .btn-t{min-height:36px}
 .sw-ask-raise{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .sw-ask-f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 .sw-ask-f .inp{flex:1;min-width:0;border-color:var(--muted);font-size:16px}
-@media (prefers-reduced-motion:no-preference){.sw-ask{animation:swIn .2s cubic-bezier(.2,.8,.2,1)}.sw-scrim,.hits.palette{animation:swFade .16s ease-out}}
+/* The search palette opens with no animation: it is a keyboard action used many times a day. */
+@media (prefers-reduced-motion:no-preference){.sw-ask{animation:swIn .2s var(--ease-out)}.sw-scrim{animation:swFade .16s var(--ease-out)}}
 @keyframes swIn{from{transform:translateX(16px);opacity:0}}
 @keyframes swFade{from{opacity:0}}
 /* wide portal: left rail */
@@ -299,6 +311,152 @@ td .btn-t{min-height:36px}
   .sw-col{display:flex;flex-direction:column;gap:16px;min-width:0}
   .sw-tile.wide{grid-column:1/-1}
 }
+/* ---------- Student redesign, batch 1 (Figma "Redesign · Batch 1"): charts, wallet pass, notifications, motion.
+   Chart colours are for data only; buttons and focus stay Signal Red. Every colour pair carries a text label. ---------- */
+.sw-page{display:flex;flex-direction:column;gap:20px;min-width:0}
+.sw-page>*{flex-shrink:0}
+.sw .sw-h2{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.sw .sw-h3,.sw [data-mod] .vz h3,.sw .vz h3{font-size:18px;font-weight:600;line-height:1.35}
+.sw .mhead h3{font-size:18px}
+/* segmented tabs */
+.sw-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:24px;background:var(--fog);align-self:flex-start;max-width:100%}
+.sw-seg .mchip{border:0;background:transparent;color:var(--ink);font-size:14px}
+.sw-seg .mchip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+/* phone header: icons only for the theme switch, no subtitle */
+.sw-theme .t{white-space:nowrap}
+@container (max-width:519px){
+  .sw-head{padding:10px 16px;gap:8px 10px}
+  .sw .p-sub{display:none}
+  .sw-theme button{padding:0;width:44px;justify-content:center}
+  .sw-theme .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+.sw-later li{align-items:baseline}.sw .count{font-size:14px;min-width:22px;height:22px}.sw-later li .mono{white-space:nowrap;flex:none}
+/* Right Now strip */
+.sw-nowrow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:720px){.sw-nowrow{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}}
+.sw-now{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-width:0;min-height:44px;padding:16px 18px;border:0;border-radius:16px;text-align:left;color:var(--ink);background:var(--wash-indigo)}
+.sw-now[data-now="meal"]{background:var(--wash-amber)}.sw-now[data-now="gate"]{background:var(--wash-teal)}
+.sw-now .k{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.sw-now .k i{width:8px;height:8px;border-radius:4px;background:var(--dotc)}
+.sw-now b{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.sw-now .s{font-size:14px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+@media (hover:hover) and (pointer:fine){.sw-now:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent)}}
+.sw-tile[data-tile="pulse"]{order:2}
+/* charts */
+.vz{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.vz.bare{padding:0;border:0;border-radius:0}
+.sw .vz .vz-sub,.vz .vz-sub{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.vz-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--ink-2)}
+.vz-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.vz-rows{display:flex;flex-direction:column;gap:4px}
+.vz-row{display:flex;flex-direction:column;gap:6px;width:100%;min-height:44px;padding:6px 0;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font-size:14px}
+.vz-lab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;line-height:1.4;font-size:14px}
+.vz-lab>span:first-child{overflow-wrap:anywhere;min-width:0}
+.vz-lab .v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.vz-track{position:relative;display:flex;height:10px;border-radius:4px;background:var(--viz-track)}
+.vz-fill{display:flex;gap:2px;width:100%;height:100%}
+.vz-seg{flex:none;height:100%;background:var(--c);border-radius:0}
+.vz-seg:first-child{border-radius:4px 0 0 4px}.vz-seg:last-child{border-radius:0 4px 4px 0}.vz-seg:only-child{border-radius:4px}
+.vz-tick{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink)}
+.vz-read{margin:0;padding:10px 12px;border-radius:10px;background:var(--fog);color:var(--ink);font-size:14px;line-height:1.5}
+.vz-read.gate{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.vz-read.gate strong{font-size:16px}
+.vz-read.gate .btn{margin-left:auto}
+.vz summary{min-height:44px;color:var(--accent-ink)}
+.vz .dt,.vz .dt th{font-size:14px}.vz .dt th[scope="row"]{font-weight:500}
+@media (hover:hover) and (pointer:fine){button.vz-row:hover .vz-lab>span:first-child{text-decoration:underline;text-underline-offset:3px}}
+.vz-plot{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;align-items:end;height:150px;border-bottom:1px solid var(--line);touch-action:pan-y;cursor:crosshair;user-select:none}
+.vz-col{display:block;height:var(--h);border-radius:4px 4px 0 0;background:var(--c);transform-origin:bottom}
+.vz-col.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.vz-axis{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;margin-top:-6px;font-family:var(--mono);font-size:14px;color:var(--muted)}
+.vz-axis span{white-space:nowrap}
+.vz .vz-scrub{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.vz-whatif{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:16px;background:var(--wash-indigo);color:var(--ink)}
+.vz-whatif p{margin:0;font-size:16px;line-height:1.5}
+.vz-whatif .sw-seg{background:var(--surface)}
+.vz-whatif .vz-read{background:var(--surface)}
+/* timetable agenda: day pills */
+.tt-days{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}
+.tt-dp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px}
+.tt-dp b{font-size:20px;font-weight:600;font-family:var(--mono)}
+.tt-dp[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* exams */
+.ex-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ex-list li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4}
+.ex-list li:first-child{border-top:0}
+.ex-d{font-size:14px;color:var(--ink-2)}
+/* placements */
+.pl-drive{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.pl-top{display:flex;gap:12px;align-items:center;min-width:0}
+.pl-mono{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--c);color:var(--ink);font-size:18px;font-weight:700}
+.pl-drive h3{font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.pl-drive .r,.pl-drive .pl-note{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.pl-drive .pl-note{font-size:16px;color:var(--ink)}
+/* outpass wallet and full-screen pass */
+.op-wallet{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:20px;background:var(--w);color:var(--ink);min-width:0}
+.op-wtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.op-wtop h3{font-size:16px;font-weight:600}
+.op-wallet .ctag{background:var(--surface)}
+.op-code{font-family:var(--mono);font-size:clamp(32px,11cqi,48px);font-weight:600;letter-spacing:.06em;line-height:1.1}
+.op-wallet p{margin:0;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.op-wallet .op-count{font-family:var(--mono);font-size:15px;color:var(--ink)}
+.op-wallet .s{font-size:14px;color:var(--ink-2)}
+.op-full-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--surface);overflow:auto}
+.op-full{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(520px,100%);text-align:center;color:var(--ink)}
+.op-full h2{font-size:20px;font-weight:600}
+.op-full p{margin:0;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.op-bigcode{font-family:var(--mono);font-size:clamp(44px,13vw,96px);font-weight:600;letter-spacing:.06em;line-height:1;padding:24px 20px;border-radius:20px;background:var(--wash-teal);max-width:100%}
+.op-full .op-count{font-family:var(--mono)}
+/* notifications: popover from the bell on PC, a bottom sheet on phones */
+.nt-scrim{display:none}
+.nt-panel{position:absolute;right:16px;z-index:41;width:min(400px,calc(100% - 32px));max-height:min(70vh,560px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 16px 40px rgba(24,24,27,.18);transform-origin:top right}
+.nt-grab{display:none}
+.nt-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nt-h h2{font-size:18px;font-weight:600;line-height:1.3}
+.nt-list{display:flex;flex-direction:column;gap:8px}
+.nt-i{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;padding:12px 14px;border:0;border-radius:12px;background:var(--fog);color:var(--ink);text-align:left;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.nt-i.new{background:var(--wash-indigo)}
+.nt-i .m{font-size:14px;font-weight:600;color:var(--ink-2)}
+.nt-empty{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+@media (max-width:719px){
+  .nt-scrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(9,9,11,.45)}
+  .nt-panel{position:fixed;left:0;right:0;bottom:0;top:auto!important;width:auto;max-height:85vh;padding:4px 16px calc(16px + env(safe-area-inset-bottom,0px));border-width:1px 0 0;border-radius:16px 16px 0 0;transform-origin:bottom center}
+  .nt-grab{display:block;align-self:center;position:relative;width:64px;height:44px;flex:none;touch-action:none;cursor:grab}
+  .nt-grab::before{content:"";position:absolute;left:12px;right:12px;top:14px;height:5px;border-radius:3px;background:var(--line)}
+}
+/* ---------- motion (DESIGN.md section 6): transform and opacity only; nothing on keyboard actions ---------- */
+.btn,.mchip,.chip,.sw-ni,.sw-askbtn,.bell,.sw-theme button,.sw-icon,.sw-now,.tt-dp,.nt-i,.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn{transition:transform 120ms var(--ease-out)}
+:is(.btn,.mchip,.chip,.sw-ni,.sw-askbtn,.bell,.sw-theme button,.sw-icon,.tt-dp):active{transform:scale(.97)}
+:is(.sw-now,.nt-i,button.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn):active{transform:scale(.985)}
+@keyframes swRise{from{opacity:0;transform:translateY(8px)}}
+@keyframes vzGrowX{from{transform:scaleX(.02)}}
+@keyframes vzGrowY{from{transform:scaleY(.02)}}
+@keyframes ntPop{from{opacity:0;transform:scale(.97)}}
+@keyframes ntUp{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:no-preference){
+  .sw-enter:not(.home){animation:swRise 180ms var(--ease-out)}
+  .sw-enter.home>*{animation:swRise 240ms var(--ease-out) backwards}
+  .sw-enter.home>:nth-child(2){animation-delay:40ms}.sw-enter.home>:nth-child(3){animation-delay:80ms}.sw-enter.home>:nth-child(4){animation-delay:120ms}.sw-enter.home>:nth-child(5){animation-delay:160ms}
+  .vz-grow{animation:vzGrowX 400ms var(--ease-out) backwards;transform-origin:left center}
+  .vz-col.vz-grow{animation-name:vzGrowY;transform-origin:bottom}
+  .nt-panel{animation:ntPop 180ms var(--ease-out)}
+  .nt-panel.out{opacity:0;transform:scale(.97);transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
+  .nt-scrim{animation:swFade 180ms var(--ease-out)}
+  .nt-scrim.out{opacity:0;transition:opacity 180ms var(--ease-out)}
+  .op-full-bg{animation:swFade 200ms var(--ease-out)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:719px){
+  .nt-panel{animation:ntUp 320ms var(--ease-drawer)}
+  .nt-panel.out{opacity:1;transform:translateY(100%);transition:transform 180ms var(--ease-drawer)}
+}
+@media (prefers-reduced-motion:reduce){
+  #board *,#board *::before,#board *::after{transition-duration:0s!important}
+  :is(.btn,.mchip,.chip,.sw-ni,.sw-askbtn,.bell,.sw-theme button,.sw-icon,.tt-dp,.sw-now,.nt-i,button.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn):active{transform:none}
+  .sw-enter,.sw-enter.home>*,.vz-grow,.nt-panel,.nt-scrim,.op-full-bg{animation:swFade 140ms linear}
+  .nt-panel.out,.nt-scrim.out{opacity:0}
+}
+/* browser surfaces in the student view */
+.sw ::selection{background:var(--wash-indigo);color:var(--ink)}
 </style>
 
 <div class="top"><div class="wrap">
@@ -311,7 +469,7 @@ td .btn-t{min-height:36px}
 
 
 <main class="wrap"><div id="board" class="board all"></div></main>
-<div class="wrap foot">Prototype with sample data. There is no sign-in: the three panes stand in for three people on their own devices. Complaint tickets reset with “Reset demo tickets”. Placement records, placement updates and the student profile are stored in this page’s database, so they persist and update live for everyone who opens it.</div>
+<div class="wrap foot">Prototype with sample data. There is no sign-in: the three panes stand in for three people on their own devices. Complaint tickets reset with “Reset demo tickets”. Placement records, placement updates and the student profile are kept in this browser on the public site, and the reset button restores them too (opened in Claude, they use the page’s shared database instead).</div>
 
 <script>
 (function(){
@@ -369,13 +527,14 @@ function fresh(){return {
   layout:'all', tickets:seed(), nextId:1046,
   p:{student:{tab:'home',mview:'dash',sel:null,inbox:false,filter:'all',confirmId:null,more:false},faculty:{tab:'approvals',view:'list',sel:null,inbox:false},maint:{tab:'queue',view:'list',sel:null,inbox:false,filter:'all',sort:'priority'}},
   unread:{student:1,faculty:2,maint:1},
-  inbox:{student:[{text:'HC-1038 was marked fixed. Please confirm it works.',id:'HC-1038'}],faculty:[{text:'Quote ₹4,500 for HC-1045 needs your approval',id:'HC-1045'},{text:'New approval request HC-1043: study chair broken',id:'HC-1043'}],maint:[{text:'New urgent job HC-1044: tap leaking continuously',id:'HC-1044'}]},
+  inbox:{student:[{text:'HC-1038 was marked fixed. Please confirm it works.',id:'HC-1038',unread:true}],faculty:[{text:'Quote ₹4,500 for HC-1045 needs your approval',id:'HC-1045'},{text:'New approval request HC-1043: study chair broken',id:'HC-1043'}],maint:[{text:'New urgent job HC-1044: tap leaking continuously',id:'HC-1044'}]},
   toast:{student:null,faculty:null,maint:null},
   d:{student:blankDraft(),faculty:blankDraft(),maint:blankDraft()},
   form:blankForm()
 };}
 
 var S=fresh();
+var ptrClick=false, enterNext=false;
 var D=Object.freeze(Object.assign({},DEFAULTS)), db=null;
 var PL={ready:false,records:[],updates:[],seenUpdates:null};
 var PF=blankPF(), PU=blankPU(), PFILTER={q:'',status:'all'};
@@ -472,8 +631,8 @@ function notify(role,text,id,actor){
   if(role===actor)return;
   var t=byId(id);
   if(role==='student'&&t&&!visibleToStudent(t))return;
-  S.inbox[role]=[{text:text,id:id}].concat(S.inbox[role]).slice(0,10);
-  if(D.alerts!=='toast')S.unread[role]++;
+  S.inbox[role]=[{text:text,id:id,unread:D.alerts!=='toast'}].concat(S.inbox[role]).slice(0,10);
+  if(D.alerts!=='toast')S.unread[role]=role==='student'?unreadCount():S.unread[role]+1;
   if(D.alerts!=='badge')flash(role,text);
 }
 function flash(role,text){
@@ -511,6 +670,8 @@ function renderBoard(){
   if(activeId){var again=document.getElementById(activeId);if(again&&again!==document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(again.tagName)){again.focus();try{if(selStart!=null)again.setSelectionRange(selStart,selStart);}catch(e){}}}
   if(btnSel){var nb=b.querySelector(btnSel);if(nb&&nb!==document.activeElement)nb.focus({preventScroll:true});}
   bindPads();
+  if(S.p.student.inbox)placeInbox();
+  MODS.forEach(function(m){if(m.afterRender)m.afterRender();});
 }
 function bell(role){
   if(D.alerts==='toast')return '';
@@ -534,21 +695,54 @@ function swNav(list){
     '<div class="sw-moremenu" id="sw-moremenu">'+sec.map(b).join('')+'</div>'+
     '<button type="button" class="sw-ni sw-more'+(secOn?' on':'')+'" data-act="swMore" data-portal="student" aria-expanded="'+!!st.more+'" aria-controls="sw-moremenu">'+icon('more')+'<span>More</span>'+(secNew?'<span class="dot" aria-label="New in a section under More"></span>':'')+'</button></nav>';
 }
-function swTheme(){return '<div class="sw-theme" role="group" aria-label="Colour theme">'+[['light','Light','sun'],['dark','Dark','moon'],['system','System','monitor']].map(function(x){return '<button type="button" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(theme===x[0])+'">'+icon(x[2])+x[1]+'</button>';}).join('')+'</div>';}
+function swTheme(){return '<div class="sw-theme" role="group" aria-label="Colour theme">'+[['light','Light','sun'],['dark','Dark','moon'],['system','System','monitor']].map(function(x){return '<button type="button" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(theme===x[0])+'">'+icon(x[2])+'<span class="t">'+x[1]+'</span></button>';}).join('')+'</div>';}
 function renderStudentShell(){
   var P=people('student'), st=S.p.student;
   var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
-  var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
+  var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
   var h='<section class="portal sw" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
   h+=swNav(list)+'<div class="p-body" id="pb-student">';
   if(S.toast.student)h+='<div class="toast" role="status" id="toast-student">'+esc(S.toast.student)+'</div>';
-  if(st.inbox&&D.alerts!=='toast')h+='<div class="inbox"><h3>Notifications</h3>'+(S.inbox.student.length?S.inbox.student.map(function(n){return '<button type="button" data-act="open" data-portal="student" data-id="'+n.id+'">'+esc(n.text)+'</button>';}).join(''):'<div class="empty">Nothing new.</div>')+'</div>';
   h+=hook('top','student');
-  var owner=modFor('student',st.tab);
-  h+=owner?'<div class="stack" data-mod="'+owner.id+'">'+owner.render('student',st.tab)+'</div>':renderStudent();
-  return h+'</div></div></div>'+hook('overlay','student')+'</section>';
+  var owner=modFor('student',st.tab), enter=enterNext;enterNext=false;
+  h+='<div class="sw-page'+(enter?' sw-enter'+(st.tab==='home'?' home':''):'')+'">'+(owner?'<div class="stack" data-mod="'+owner.id+'">'+owner.render('student',st.tab)+'</div>':renderStudent())+'</div>';
+  return h+'</div></div></div>'+hook('overlay','student')+notifPanel()+'</section>';
 }
-function closeOverlays(){S.p.student.more=false;MODS.forEach(function(m){if(m.closeOverlay)m.closeOverlay();});}
+/* ---------- student notifications (FIX-06): a popover on PC, a bottom sheet on phones ---------- */
+function notifPanel(){
+  if(!S.p.student.inbox||D.alerts==='toast')return '';
+  var list=S.inbox.student, n=S.unread.student;
+  return '<div class="nt-scrim" data-act="inboxClose" aria-hidden="true"></div><div class="nt-panel" id="notif-panel" role="dialog" aria-labelledby="nt-h"><div class="nt-grab" aria-hidden="true"></div>'+
+    '<div class="nt-h"><h2 id="nt-h">Notifications'+(n?' · '+n+' new':'')+'</h2><button type="button" class="sw-icon" data-act="inboxClose" aria-label="Close notifications"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'+
+    (list.length?'<div class="nt-list">'+list.map(function(x,i){return '<button type="button" class="nt-i'+(x.unread?' new':'')+'" data-act="open" data-portal="student" data-id="'+esc(x.id)+'" data-n="'+i+'"><span>'+esc(x.text)+'</span>'+(x.unread?'<span class="m">New</span>':'')+'</button>';}).join('')+'</div>':'<p class="nt-empty">Nothing here yet. Updates on your requests, classes and passes appear here.</p>')+
+    (n?'<div><button type="button" class="btn btn-s" data-act="inboxReadAll">Mark all read</button></div>':'')+'</div>';
+}
+function unreadCount(){return S.inbox.student.filter(function(x){return x.unread;}).length;}
+function readOne(i){var x=S.inbox.student[i];if(x&&x.unread){x.unread=false;S.unread.student=Math.max(0,S.unread.student-1);}}
+var reduceMotion=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function closeInbox(animate,keepFocus){
+  var p=document.getElementById('notif-panel');
+  var done=function(){if(!S.p.student.inbox)return;S.p.student.inbox=false;renderBoard();if(keepFocus)return;var b=document.querySelector('.sw [data-act="inbox"]');if(b)b.focus({preventScroll:true});};
+  if(!p||!animate){done();return;}
+  p.classList.add('out');var sc=p.previousElementSibling;if(sc&&sc.classList.contains('nt-scrim'))sc.classList.add('out');
+  setTimeout(done,reduceMotion.matches?120:180);
+}
+/* The popover hangs from the bell. In a phone-sized window the CSS turns it into a bottom sheet instead. */
+function placeInbox(){
+  var p=document.getElementById('notif-panel'),b=document.querySelector('.sw [data-act="inbox"]'),sec=p&&p.closest('.portal');
+  if(!p||!b||!sec)return;
+  p.style.top=Math.round(b.getBoundingClientRect().bottom-sec.getBoundingClientRect().top+8)+'px';
+}
+/* Drag or flick the sheet's handle down to close it. */
+(function(){
+  var y0=0,t0=0,dy=0,panel=null;
+  document.addEventListener('pointerdown',function(e){var g=e.target.closest&&e.target.closest('.nt-grab');if(!g)return;panel=g.parentElement;y0=e.clientY;t0=Date.now();dy=0;try{g.setPointerCapture(e.pointerId);}catch(x){}panel.style.transition='none';});
+  document.addEventListener('pointermove',function(e){if(!panel)return;dy=e.clientY-y0;panel.style.transform='translateY('+(dy>0?dy:dy/6)+'px)';});
+  document.addEventListener('pointerup',function(){if(!panel)return;var p=panel;panel=null;var v=Math.abs(dy)/Math.max(1,Date.now()-t0);
+    if(dy>80||(dy>10&&v>0.11)){p.style.transition='transform 180ms var(--ease-drawer)';p.style.transform='translateY(100%)';closeInbox(true);return;}
+    p.style.transition='transform 240ms var(--ease-drawer)';p.style.transform='';});
+})();
+function closeOverlays(){S.p.student.more=false;S.p.student.inbox=false;MODS.forEach(function(m){if(m.closeOverlay)m.closeOverlay();});}
 function renderPortal(role){
   if(role==='student')return renderStudentShell();
   var P=people(role), st=S.p[role];
@@ -556,7 +750,7 @@ function renderPortal(role){
   var h='<section class="portal" aria-label="'+P.tag+'"><div class="p-head">'+av+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div>'+bell(role)+'</div>';
   if(role==='student'){
     var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
-    h+=tabs('student',withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]),st.tab);
+    h+=tabs('student',withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]),st.tab);
   }
   if(role==='faculty')h+=tabs('faculty',withModTabs('faculty',[['approvals','Approvals','',0],['place','Placements','',60]]),st.tab);
   if(role==='maint'&&modTabs('maint').length)h+=tabs('maint',withModTabs('maint',[['queue','Request queue','',0]]),st.tab);
@@ -596,6 +790,18 @@ function swSummary(){
   parts.push(open?open+(open===1?' open request':' open requests'):'no open requests');
   return parts.join(', ')+'.';
 }
+/* Right Now: the next class, the next meal and the gate pass, each a shortcut to its section. */
+function swNow(){
+  var Dd=window.DigiiData,T=window.DigiiTimetable,M=window.DigiiMess,O=window.DigiiOutpass;
+  if(!Dd)return '';
+  var tile=function(k,dot,kick,big,sub,link){return '<button type="button" class="sw-now" data-now="'+k+'" data-act="open" data-portal="student" data-id="'+link+'"><span class="k"><i style="--dotc:var(--viz-'+dot+')"></i>'+esc(kick)+'</span><b>'+esc(big)+'</b><span class="s">'+esc(sub)+'</span></button>';};
+  var out='', today=Dd.dateKey(Dd.now());
+  if(T){var nx=T.nextClass(Dd.me),u=nx&&Dd.unit(nx.unit);
+    out+=nx?tile('class','indigo','Next class',nx.date===today?nx.start:Dd.fmtDay(Dd.fromKey(nx.date)),(nx.date===today?'':nx.start+' · ')+u.name+' · '+nx.room,'go:tt'):tile('class','indigo','Next class','None','Nothing in the next 2 weeks','go:tt');}
+  if(M&&M.next){var m=M.next();out+=tile('meal','amber',m.serving?'Now serving':'Next meal',m.name,(m.serving?'Until '+m.end:(m.tomorrow?'Tomorrow, ':'')+m.start+'–'+m.end)+' · '+m.venue,'go:mess');}
+  if(O){var p=O.active(Dd.me);out+=p?tile('gate','teal','Gate pass',O.stateOf(p)==='pending'?'Waiting':p.code,O.countdown(p),'go:outpass'):tile('gate','teal','Gate pass','None','Book a day outing','go:outpass');}
+  return out?'<section class="sw-nowrow" aria-label="Right now">'+out+'</section>':'';
+}
 function swRequest(){
   var mine=S.tickets.filter(function(t){return visibleToStudent(t)&&isOpen(t)&&t.status!=='resolved';});
   var t=mine.filter(function(x){return x.raisedBy==='ananya'&&x.status==='in_progress';})[0]||mine[0];
@@ -607,7 +813,7 @@ function swRequest(){
 }
 function swPlacement(){
   var u=visibleUpdates()[0];
-  return '<h3>Placements <span class="live"><i></i>Live</span></h3><div class="sw-ev-t">'+esc(u.company||'Placement office')+'</div><p>'+esc(u.message)+'</p><button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="place">Open Placements</button>';
+  return '<h3>Placements '+(isLive()?'<span class="live"><i></i>Live</span>':'<span class="tag">Sample</span>')+'</h3><div class="sw-ev-t">'+esc(u.company||'Placement office')+'</div><p>'+esc(u.message)+'</p><button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="place">Open Placements</button>';
 }
 function swEvents(){
   var Dd=window.DigiiData,N=window.DigiiNotices,M=window.DigiiMess,out=[];
@@ -624,12 +830,13 @@ function renderStudentHome(){
   var Dd=window.DigiiData, n=Dd?Dd.now():new Date(), hr=n.getHours();
   var greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   var h='<section class="sw-hero" aria-labelledby="sw-hello"><div class="sw-date">'+esc(Dd?Dd.fmtDay(n):'')+'</div><h2 id="sw-hello">'+greet+', '+esc(profile.name.split(' ')[0])+'</h2><p>'+esc(swSummary())+'</p></section>';
-  h+=todoCard();
+  h+=swNow()+todoCard();
   var tile=function(k,inner,cls){return '<div class="sw-tile'+(cls?' '+cls:'')+'" data-tile="'+k+'">'+inner+'</div>';};
   var extra=MODS.filter(function(m){return m.hooks&&m.hooks.homeTop&&m.id!=='deadlines'&&m.id!=='notices';}).map(function(m){return m.hooks.homeTop('student')||'';}).join('')+hook('homeCards','student');
   /* Two stacked columns when wide (7:5), one column in reading order when narrow (CSS order). */
   return h+'<div class="sw-bento"><div class="sw-col">'+
     tile('next',hasHook('homeAcademics')?hook('homeAcademics','student'):'<h3>Next class</h3><p>The timetable is not loaded.</p>')+
+    (modHook('timetable','homePulse')?tile('pulse',modHook('timetable','homePulse')):'')+
     tile('news',modHook('notices','homeTop')||'<h3>Notice board</h3><p>Nothing here right now.</p>')+
     '</div><div class="sw-col">'+
     tile('due',modHook('deadlines','homeTop')||'<h3>Coming up</h3><p>Nothing due.</p>')+
@@ -723,14 +930,44 @@ function renderProfile(){
 }
 function renderStudentPlacements(){
   var mine=PL.records.filter(function(r){return r.studentKey==='ananya';})[0];
-  var h='<div class="rowflex" style="justify-content:space-between"><div style="font-size:16px;font-weight:600">Placements</div>'+(db?'<span class="live"><i></i>Live</span>':'')+'</div>';
-  if(!db)return h+'<p class="muted" style="margin:0">Placement updates load from the college database. Open this page in Claude to see them.</p>';
+  var h='<div class="mhead"><h2 class="sw-h2">Placements</h2>'+(isLive()?'<span class="live"><i></i>Live</span>':'')+'</div>';
   if(!PL.ready)return h+'<p class="muted" style="margin:0">Loading placement updates…</p>';
-  h+='<div class="box"><h4>Your status</h4>'+(mine?'<div class="stack" style="gap:4px">'+ppill(mine.status)+'<div><strong>'+esc(mine.company||'—')+'</strong>'+(mine.role?' · '+esc(mine.role):'')+'</div>'+(mine.round?'<div class="help" style="margin:0">'+esc(mine.round)+'</div>':'')+(mine.ctc?'<div class="help mono" style="margin:0">'+esc(mine.ctc)+' LPA</div>':'')+'</div>':'<p class="muted" style="margin:0">The placement office has not added your record yet.</p>')+'</div>';
+  h+='<p class="pm" style="margin:0">Sample drives with made-up companies.'+(isLive()?'':' Your replies are kept in this browser.')+'</p>'+pipeline()+DRIVES.map(driveCard).join('');
+  h+='<section class="stack" aria-labelledby="pl-st"><h3 id="pl-st" class="sw-h3">Your placement record</h3>'+(mine?'<div class="stack" style="gap:4px">'+ppill(mine.status)+'<div><strong>'+esc(mine.company||'—')+'</strong>'+(mine.role?' · '+esc(mine.role):'')+'</div>'+(mine.round?'<div class="help" style="margin:0">'+esc(mine.round)+'</div>':'')+(mine.ctc?'<div class="help mono" style="margin:0">'+esc(mine.ctc)+' LPA</div>':'')+'</div>':'<p class="muted" style="margin:0">The placement office has not added your record yet.</p>')+'</section>';
   var vis=visibleUpdates();
-  h+='<div><div class="sec-t">Updates for you</div>'+(vis.length?'<div class="feed">'+vis.map(function(u){return updHtml(u,'student');}).join('')+'</div>':'<p class="muted" style="margin:0">No updates yet. Interview schedules and results appear here as soon as they are posted.</p>')+'</div>';
+  h+='<section class="stack" aria-labelledby="pl-up"><h3 id="pl-up" class="sw-h3">Updates for you</h3>'+(vis.length?'<div class="feed">'+vis.map(function(u){return updHtml(u,'student');}).join('')+'</div>':'<p class="muted" style="margin:0">No updates yet. Interview schedules and results appear here as soon as they are posted.</p>')+'</section>';
   return h;
 }
+/* Sample drives with made-up companies (FIX-01). The pipeline counts each drive at every stage it has reached. */
+var STAGES=[['eligible','Eligible'],['applied','Applied'],['shortlisted','Shortlisted'],['interview','Interview'],['offer','Offer']];
+var DRIVES=[
+  {company:'Northwind Consulting',role:'Business analyst',stage:'interview',status:'Interview scheduled',tone:'blue',wash:'indigo',note:'Fri 4 Dec, 10:30 · Room 3',when:'Fri 4 Dec'},
+  {company:'Banyan Capital',role:'Equity research associate',stage:'applied',status:'Applied',tone:'amber',wash:'amber',note:'Shortlist expected next week'},
+  {company:'Kaveri Analytics',role:'Marketing analyst',stage:'eligible',status:'Eligible',tone:'sage',wash:'teal',note:'Apply by Mon 7 Dec'}
+];
+function stageRank(k){for(var i=0;i<STAGES.length;i++)if(STAGES[i][0]===k)return i;return 0;}
+function pipeline(){
+  var total=DRIVES.length;
+  return '<section class="vz" aria-labelledby="pl-pipe"><h3 id="pl-pipe">My pipeline</h3><div class="vz-rows">'+STAGES.map(function(s,i){
+    var n=DRIVES.filter(function(d){return stageRank(d.stage)>=i;}).length, at=DRIVES.filter(function(d){return stageRank(d.stage)===i&&d.when;})[0];
+    var v=i===0?n+(n===1?' drive':' drives'):String(n)+(at&&n?' · '+at.when:'');
+    return '<div class="vz-row static" data-stage="'+s[1]+'" data-n="'+n+'"><span class="vz-lab"><span>'+s[1]+'</span><span class="v">'+esc(v)+'</span></span><span class="vz-track" aria-hidden="true">'+(n?'<span class="vz-seg'+vzGrow('pipe')+'" style="width:'+(100*n/total)+'%;--c:var(--viz-indigo)"></span>':'')+'</span></div>';
+  }).join('')+'</div></section>';
+}
+function driveCard(d){
+  var u=visibleUpdates().filter(function(x){return x.rsvp&&x.company===d.company;})[0], mine=u&&u.rsvps?u.rsvps.ananya:'';
+  var h='<article class="pl-drive" data-drive="'+esc(d.company)+'"><div class="pl-top"><span class="pl-mono" style="--c:var(--wash-'+d.wash+')" aria-hidden="true">'+esc(d.company.charAt(0))+'</span><div><h3>'+esc(d.company)+'</h3><p class="r">'+esc(d.role)+'</p></div></div>';
+  h+='<div><span class="pill inline '+d.tone+'"><i aria-hidden="true"></i>'+esc(d.status)+'</span></div><p class="pl-note">'+esc(d.note)+'</p>';
+  if(u){
+    if(mine)h+='<p class="pl-note"><strong>You replied: '+(mine==='yes'?'I will attend':'I cannot attend')+'.</strong></p><div><button type="button" class="btn btn-s" data-act="rsvp" data-id="'+esc(u._id)+'" data-v="'+(mine==='yes'?'no':'yes')+'">'+(mine==='yes'?'Change to: I cannot attend':'Change to: I will attend')+'</button></div>';
+    else h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="rsvp" data-id="'+esc(u._id)+'" data-v="yes">Confirm I will attend</button><button type="button" class="btn btn-s" data-act="rsvp" data-id="'+esc(u._id)+'" data-v="no">I cannot attend</button></div>';
+  }
+  return h+'</article>';
+}
+function isLive(){return !!db&&!db.local;}
+/* Chart bars grow from the baseline once, the first time each chart is drawn. */
+var vzSeen={};
+function vzGrow(key){if(vzSeen[key]===true)return '';if(!vzSeen[key])vzSeen[key]=Date.now();else if(Date.now()-vzSeen[key]>50){vzSeen[key]=true;return '';}return ' vz-grow';}
 function audienceText(u,role){
   if(u.targetKey||u.targetRoll)return role==='faculty'?'Only '+(u.targetKey==='ananya'?profile.name:(u.targetName||'one student')):'Only you';
   if(isShortlist(u)){var n=shortlistOf(u.company).length;return 'Shortlisted for '+(u.company||'this drive')+(role==='faculty'?' · '+n+(n===1?' student':' students'):'');}
@@ -756,8 +993,7 @@ function renderFacultyList(){
   return h;
 }
 function renderFacultyPlacements(){
-  var h='<div class="rowflex" style="justify-content:space-between"><div style="font-size:16px;font-weight:600">Placements</div>'+(db?'<span class="live"><i></i>Live</span>':'')+'</div>';
-  if(!db)return h+'<p class="muted" style="margin:0">Placement records are kept in the college database. Open this page in Claude to load and edit them.</p>';
+  var h='<div class="rowflex" style="justify-content:space-between"><div style="font-size:16px;font-weight:600">Placements</div>'+(isLive()?'<span class="live"><i></i>Live</span>':'<span class="tag">Sample data in this browser</span>')+'</div>';
   if(!PL.ready)return h+'<p class="muted" style="margin:0">Loading placement records…</p>';
   var R=PL.records, cnt=function(s){return R.filter(function(r){return r.status===s;}).length;};
   h+='<div class="stats" role="group" aria-label="Filter by status">'+[['all','All students',R.length],['placed','Placed',cnt('placed')],['offer','Offers',cnt('offer')],['interviewing','Interviewing',cnt('interviewing')],['not_placed','Not yet placed',cnt('not_placed')]].map(function(x){return '<button type="button" class="stat" data-act="pfilter" data-v="'+x[0]+'" aria-pressed="'+(PFILTER.status===x[0])+'"><b>'+x[2]+'</b><span>'+x[1]+'</span></button>';}).join('')+'</div>';
@@ -1033,16 +1269,28 @@ function openTicket(role,id){
 }
 
 var A={
-  layout:function(el){S.layout=el.dataset.v;if(S.layout!=='all'&&D.alerts!=='toast'){S.unread[S.layout]=0;}renderBoard();},
-  reset:function(){S=fresh();MODS.forEach(function(m){if(m.reset)m.reset();});renderBoard();},
+  layout:function(el){S.layout=el.dataset.v;if(S.layout!=='all'&&S.layout!=='student'&&D.alerts!=='toast'){S.unread[S.layout]=0;}renderBoard();},
+  reset:function(){S=fresh();MODS.forEach(function(m){if(m.reset)m.reset();});
+    if(db&&db.local){try{localStorage.removeItem('hc-pl');}catch(e){}profile={name:'Ananya Rao',photo:''};PL={ready:false,records:[],updates:[],seenUpdates:null};attachDb(localDb());return;}
+    renderBoard();},
   theme:function(el){setTheme(el.dataset.v);},
   swMore:function(){var o=!S.p.student.more;closeOverlays();S.p.student.more=o;renderBoard();},
-  tab:function(el){var r=el.dataset.portal;if(r==='student')closeOverlays();S.p[r].tab=el.dataset.v;if(r==='student'&&el.dataset.v==='maint')S.p.student.mview='dash';if(r==='student'&&el.dataset.v==='profile'){prof={name:profile.name,photo:'',err:'',saving:false};}if(r==='faculty'&&el.dataset.v==='approvals')S.p.faculty.view='list';if(r==='maint'&&el.dataset.v==='queue')S.p.maint.view='list';S.p[r].inbox=false;renderBoard();var b=document.getElementById('pb-'+r);if(b)b.scrollTop=0;},
+  tab:function(el){var r=el.dataset.portal;if(r==='student'){closeOverlays();enterNext=ptrClick&&S.p.student.tab!==el.dataset.v;}S.p[r].tab=el.dataset.v;if(r==='student'&&el.dataset.v==='maint')S.p.student.mview='dash';if(r==='student'&&el.dataset.v==='profile'){prof={name:profile.name,photo:'',err:'',saving:false};}if(r==='faculty'&&el.dataset.v==='approvals')S.p.faculty.view='list';if(r==='maint'&&el.dataset.v==='queue')S.p.maint.view='list';S.p[r].inbox=false;renderBoard();var b=document.getElementById('pb-'+r);if(b)b.scrollTop=0;},
   mview:function(el){S.p.student.tab='maint';S.p.student.mview=el.dataset.v;S.d.student=blankDraft();renderBoard();},
   sfilter:function(el){S.p.student.filter=el.dataset.v;renderBoard();},
   mfilter:function(el){S.p.maint.filter=el.dataset.v;renderBoard();},
-  inbox:function(el){var r=el.dataset.portal;S.p[r].inbox=!S.p[r].inbox;if(S.p[r].inbox)S.unread[r]=0;renderBoard();},
-  open:function(el){var r=el.dataset.portal,id=el.dataset.id;if(id.indexOf('go:')===0){var g=id.split(':');go(r,g[1],g[2]);return;}if(id==='placements'){S.p[r].tab='place';S.p[r].inbox=false;renderBoard();return;}openTicket(r,id);},
+  inbox:function(el){
+    var r=el.dataset.portal;
+    if(r!=='student'){S.p[r].inbox=!S.p[r].inbox;if(S.p[r].inbox)S.unread[r]=0;renderBoard();return;}
+    /* Student (FIX-06): the bell opens a popover or sheet; the badge stays until items are opened or marked read. */
+    if(S.p.student.inbox){closeInbox(ptrClick);return;}
+    closeOverlays();S.p.student.inbox=true;renderBoard();
+    var c=document.querySelector('#notif-panel [data-act="inboxClose"]');if(c)c.focus({preventScroll:true});
+  },
+  inboxClose:function(){closeInbox(ptrClick);},
+  inboxReadAll:function(){S.inbox.student.forEach(function(n){n.unread=false;});S.unread.student=0;renderBoard();var c=document.querySelector('#notif-panel [data-act="inboxClose"]');if(c)c.focus({preventScroll:true});},
+  ttAttendance:function(){go('student','tt','att');},
+  open:function(el){var r=el.dataset.portal,id=el.dataset.id;if(r==='student'&&el.dataset.n!=null)readOne(+el.dataset.n);if(id.indexOf('go:')===0){var g=id.split(':');go(r,g[1],g[2]);return;}if(id==='placements'){S.p[r].tab='place';S.p[r].inbox=false;renderBoard();return;}openTicket(r,id);},
   back:function(el){var r=el.dataset.portal;S.p[r].view='list';S.d[r]=blankDraft();renderBoard();},
   raise:function(){closeOverlays();S.p.student.tab='maint';S.p.student.mview='raise';S.form=blankForm();renderBoard();},
   fcat:function(el){S.form.cat=el.dataset.v;renderBoard();},
@@ -1191,7 +1439,11 @@ document.addEventListener('keydown',function(e){
 /* Esc closes the More menu and returns focus to its button. */
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.p.student.more){S.p.student.more=false;renderBoard();var m=document.querySelector('[data-act="swMore"]');if(m)m.focus();}});
 /* ---------- events ---------- */
-document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var f=A[el.dataset.act];if(f){e.preventDefault();f(el);}});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var f=A[el.dataset.act];if(f){e.preventDefault();ptrClick=e.detail>0;f(el);ptrClick=false;}});
+/* A click outside the notification popover closes it. */
+document.addEventListener('click',function(e){if(!S.p.student.inbox||!e.target.closest)return;if(e.target.closest('#notif-panel,[data-act="inbox"][data-portal="student"],.nt-scrim'))return;closeInbox(false,true);},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.p.student.inbox){e.preventDefault();closeInbox(false);}});
+window.addEventListener('resize',function(){if(S.p.student.inbox)placeInbox();});
 document.addEventListener('input',function(e){
   var el=e.target;
   if(el.dataset.m){var mi=modById(el.dataset.m);if(mi&&mi.input)mi.input(el,e);return;}
@@ -1215,9 +1467,47 @@ document.addEventListener('change',function(e){
 });
 
 /* ---------- database: profile, placements ---------- */
+/* FIX-01: without the Claude database, placements run on sample records kept in this browser (localStorage),
+   so shortlist posts and interview replies still work on the public site. Same calls as the real database. */
+var PL_SEED={placements:{
+  'XB25-014':{name:'Ananya Rao',studentKey:'ananya',roll:'XB25-014',programme:'PGDM 2025–27',company:'Northwind Consulting',role:'Business analyst',status:'interviewing',round:'Interview Fri 4 Dec, 10:30, Room 3',example:true},
+  'XB25-021':{name:'Fatima Khan',roll:'XB25-021',programme:'PGDM 2025–27',company:'Northwind Consulting',role:'Business analyst',status:'interviewing',round:'Interview Fri 4 Dec, 11:30, Room 3',example:true},
+  'XB25-030':{name:'Rahul Menon',roll:'XB25-030',programme:'PGDM 2025–27',company:'Banyan Capital',role:'Equity research associate',status:'offer',example:true},
+  'XB25-033':{name:'Priya Das',roll:'XB25-033',programme:'PGDM 2025–27',company:'',role:'',status:'not_placed',example:true}
+},placementUpdates:{
+  'S1':{company:'Northwind Consulting',message:'Interviews on Fri 4 Dec from 10:30 in Room 3. Bring two copies of your CV, and tell us if you will attend.',audience:'Shortlisted for Northwind Consulting',shortlist:true,rsvp:true,rsvps:{},postedAt:'2026-11-29T17:00:00+05:30',postedBy:'Dr. Meera Iyer',example:true},
+  'S2':{company:'Kaveri Analytics',message:'Kaveri Analytics is hiring marketing analysts. Apply on the placement portal by Mon 7 Dec.',audience:'All final-year students',postedAt:'2026-11-28T12:00:00+05:30',postedBy:'Dr. Meera Iyer',example:true}
+}};
+function localDb(){
+  var KEY='hc-pl',store,subs=[],seq=0;
+  try{store=JSON.parse(localStorage.getItem(KEY));}catch(e){store=null;}
+  if(!store||typeof store!=='object'||!store.placements||!store.placementUpdates)store=JSON.parse(JSON.stringify(PL_SEED));
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+  function col(n){if(!store[n]||typeof store[n]!=='object')store[n]={};return store[n];}
+  function snapOf(n,id){var d=col(n)[id];return {id:id,exists:!!d,data:function(){return JSON.parse(JSON.stringify(d||{}));}};}
+  function emit(n,ch){subs.slice().forEach(function(s){if(s.n===n)s.fire(ch);});}
+  function query(n,order,lim){
+    function snap(ch){var docs=Object.keys(col(n)).map(function(id){return snapOf(n,id);});
+      if(order)docs.sort(function(a,b){var x=String(a.data()[order[0]]||''),y=String(b.data()[order[0]]||'');return order[1]==='desc'?y.localeCompare(x):x.localeCompare(y);});
+      if(lim)docs=docs.slice(0,lim);return {docs:docs,docChanges:function(){return ch;}};}
+    return {orderBy:function(f,d){return query(n,[f,d],lim);},limit:function(k){return query(n,order,k);},
+      onSnapshot:function(ok){var s={n:n,fire:function(ch){ok(snap(ch));}};subs.push(s);ok(snap(Object.keys(col(n)).map(function(id){return {type:'added',doc:snapOf(n,id)};})));return function(){subs.splice(subs.indexOf(s),1);};},
+      add:function(body){var id='L'+Date.now().toString(36)+(seq++);col(n)[id]=JSON.parse(JSON.stringify(body));save();emit(n,[{type:'added',doc:snapOf(n,id)}]);return Promise.resolve({id:id});}};
+  }
+  return {local:true,collection:function(n){return query(n);},doc:function(path){
+    var p=String(path).split('/'),n=p[0],id=p[1];
+    return {
+      onSnapshot:function(ok){var s={n:n,fire:function(){ok(snapOf(n,id));}};subs.push(s);ok(snapOf(n,id));return function(){subs.splice(subs.indexOf(s),1);};},
+      set:function(body){col(n)[id]=JSON.parse(JSON.stringify(body));save();emit(n,[{type:'modified',doc:snapOf(n,id)}]);return Promise.resolve();},
+      update:function(body){var d=col(n)[id];if(!d)return Promise.reject({code:'not-found'});Object.keys(body).forEach(function(k){var v=body[k];d[k]=v&&typeof v==='object'&&!Array.isArray(v)&&d[k]&&typeof d[k]==='object'?Object.assign({},d[k],v):v;});save();emit(n,[{type:'modified',doc:snapOf(n,id)}]);return Promise.resolve();}
+    };}};
+}
 function initDb(){
-  if(!window.claude||!window.claude.use){renderBoard();return;}
-  window.claude.use('db').then(function(x){
+  if(!window.claude||!window.claude.use){attachDb(localDb());return;}
+  window.claude.use('db').then(function(x){attachDb(x||localDb());},function(){attachDb(localDb());});
+}
+function attachDb(x){
+  {
     db=x; renderBoard();
     if(!db)return;
     db.doc('profiles/ananya').onSnapshot(function(snap){if(snap.exists){var d=snap.data();profile={name:d.name||profile.name,photo:d.photo||''};if(S.p.student.tab!=='profile')prof={name:profile.name,photo:'',err:'',saving:false};renderBoard();}},function(){});
@@ -1228,7 +1518,7 @@ function initDb(){
       if(!first){snap.docChanges().forEach(function(c){if(c.type==='added'){var u=Object.assign({_id:c.doc.id},c.doc.data());if(canSee(u))notify('student','Placement update'+(u.company?' · '+u.company:'')+': '+String(u.message||'').slice(0,80),'placements','faculty');}});}
       PL.seenUpdates=true;PL.ready=true;renderBoard();
     },function(){PL.ready=true;renderBoard();});
-  },function(){renderBoard();});
+  }
 }
 
 /* ---------- module API (student portal sprints) ---------- */
@@ -1244,8 +1534,8 @@ function withModTabs(role,base){
 }
 function hasHook(name){return MODS.some(function(m){return m.hooks&&m.hooks[name];});}
 function hook(name,role){return MODS.map(function(m){return m.hooks&&m.hooks[name]?(m.hooks[name](role)||''):'';}).join('');}
-function go(role,tab,sub){if(role==='student')closeOverlays();var st=S.p[role];st.tab=tab;st.inbox=false;if(role==='student'&&tab==='maint')st.mview='dash';if(role==='maint'&&tab==='queue')st.view='list';var m=modFor(role,tab);if(m&&m.go)m.go(role,sub);renderBoard();var b=document.getElementById('pb-'+role);if(b)b.scrollTop=0;}
-function notifyPortal(role,text,link){S.inbox[role]=[{text:text,id:link||'go:home'}].concat(S.inbox[role]).slice(0,10);if(D.alerts!=='toast')S.unread[role]++;if(D.alerts!=='badge')flash(role,text);}
+function go(role,tab,sub){if(role==='student'){closeOverlays();enterNext=ptrClick&&S.p.student.tab!==tab;}var st=S.p[role];st.tab=tab;st.inbox=false;if(role==='student'&&tab==='maint')st.mview='dash';if(role==='maint'&&tab==='queue')st.view='list';var m=modFor(role,tab);if(m&&m.go)m.go(role,sub);renderBoard();var b=document.getElementById('pb-'+role);if(b)b.scrollTop=0;}
+function notifyPortal(role,text,link){S.inbox[role]=[{text:text,id:link||'go:home',unread:D.alerts!=='toast'}].concat(S.inbox[role]).slice(0,10);if(D.alerts!=='toast')S.unread[role]=role==='student'?unreadCount():S.unread[role]+1;if(D.alerts!=='badge')flash(role,text);}
 var MODS=[];
 window.DigiiCore={
   register:function(m){var old=modById(m.id);if(old)MODS.splice(MODS.indexOf(old),1);MODS.push(m);Object.keys(m.actions||{}).forEach(function(k){A[k]=m.actions[k];});renderBoard();},
@@ -1254,7 +1544,7 @@ window.DigiiCore={
   state:function(){return S;}, tickets:function(){return S.tickets;}, profile:function(){return profile;},
   openTicket:function(id){S.p.student.tab='maint';openTicket('student',id);},
   visibleToStudent:visibleToStudent, label:label, placementUpdates:function(){return visibleUpdates();},
-  setTheme:setTheme, raise:function(){A.raise();}, closeOverlays:closeOverlays
+  setTheme:setTheme, raise:function(){A.raise();}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}
 };
 
 applyTheme();renderBoard();initDb();
