@@ -47,23 +47,30 @@
   function openFor(sid) { return mineFor(sid).filter(function (f) { return state(f) === 'open' && f.respondents.indexOf(sid) === -1; }); }
 
   function formCard(f) {
-    var s = state(f), done = f.respondents.indexOf(Dd.me) !== -1, d = drafts[f.id] || (drafts[f.id] = { ratings: [0, 0, 0, 0], comment: '', err: '', ok: false });
+    var s = state(f), done = f.respondents.indexOf(Dd.me) !== -1, d = drafts[f.id] || (drafts[f.id] = { ratings: [0, 0, 0, 0], comment: '', err: '', ok: false, step: 0 });
     var line = s === 'upcoming' ? '<span class="ctag news">Upcoming</span> Opens ' + esc(Dd.fmtDateTime(f.opens)) : s === 'closed' ? '<span class="ctag news">Closed</span> Closed on ' + esc(Dd.fmtDateTime(f.closes)) : '<span class="ctag ok">Open</span> Closes ' + esc(Dd.fmtDateTime(f.closes));
     var h = '<article class="post" data-form="' + f.id + '"><div class="pt">' + esc(f.title) + '</div><p class="pm">' + line + '</p>';
     if (done) return h + '<p class="notice sage" style="margin:0" role="status">' + (d.ok ? 'Thanks. ' : '') + 'Your response is recorded anonymously.</p></article>';
     if (s !== 'open') return h + '</article>';
-    h += '<p class="help" style="margin:0">Anonymous: your name is not stored with your answers. 1 = strongly disagree, 5 = strongly agree.</p>' + U.err(d.err);
-    QUESTIONS.forEach(function (q, i) {
-      h += '<div class="stack" style="gap:4px;margin-top:6px"><span class="lbl" id="q-' + f.id + '-' + i + '">' + (i + 1) + '. ' + esc(q) + '</span><div class="sub" role="group" aria-labelledby="q-' + f.id + '-' + i + '">' +
-        [1, 2, 3, 4, 5].map(function (v) { return '<button type="button" class="mchip" style="min-width:44px" data-act="fbRate" data-id="' + f.id + '" data-q="' + i + '" data-v="' + v + '" aria-pressed="' + (d.ratings[i] === v) + '" aria-label="' + v + ', ' + SCALE[v - 1] + '">' + v + '</button>'; }).join('') + '</div></div>';
-    });
+    /* One question at a time (batch 2): a tap answers and moves on; a keyboard choice waits for Next. */
+    var n = QUESTIONS.length, i = Math.min(d.step || 0, n), last = i === n;
+    h += '<div class="fb-prog"><span>' + (last ? 'Last step: anything else?' : 'Question ' + (i + 1) + ' of ' + n) + '</span><div class="fb-steps" aria-hidden="true">' + QUESTIONS.map(function (q, k) { return '<i class="' + (k < i || (k === i && d.ratings[k]) ? 'on' : '') + '"></i>'; }).join('') + '</div></div>' + U.err(d.err);
+    if (!last) {
+      h += '<p class="fb-q" id="q-' + f.id + '-' + i + '">' + esc(QUESTIONS[i]) + '</p><div class="fb-scale" role="group" aria-labelledby="q-' + f.id + '-' + i + '">' +
+        [1, 2, 3, 4, 5].map(function (v) { return '<button type="button" class="fb-dot" data-act="fbRate" data-id="' + f.id + '" data-q="' + i + '" data-v="' + v + '" aria-pressed="' + (d.ratings[i] === v) + '" aria-label="' + v + ', ' + SCALE[v - 1] + '">' + v + '</button>'; }).join('') +
+        '</div><div class="fb-ends" aria-hidden="true"><span>1 · ' + SCALE[0] + '</span><span>5 · ' + SCALE[4] + '</span></div>';
+      if (d.ratings[i]) h += '<p class="pm" aria-live="polite">You chose ' + d.ratings[i] + ' · ' + SCALE[d.ratings[i] - 1] + '. Change it, or go to the next question.</p>';
+      h += '<div class="rowflex">' + (i ? '<button type="button" class="btn btn-s" data-act="fbBack" data-id="' + f.id + '">Back</button>' : '') + '<button type="button" class="btn btn-p" data-act="fbNext" data-id="' + f.id + '"' + (d.ratings[i] ? '' : ' aria-disabled="true"') + '>' + (i === n - 1 ? 'Next: last step' : 'Next question') + '</button></div></article>';
+      return h;
+    }
     h += U.field('fb-comment-' + f.id, 'Anything else? (optional)', '<textarea id="fb-comment-' + f.id + '" class="inp" rows="2" style="padding:8px 12px" data-m="feedback" data-k="comment" data-id="' + f.id + '">' + esc(d.comment) + '</textarea>');
-    return h + '<div><button type="button" class="btn btn-p" data-act="fbSubmit" data-id="' + f.id + '">Submit feedback</button></div></article>';
+    return h + '<div class="rowflex"><button type="button" class="btn btn-s" data-act="fbBack" data-id="' + f.id + '">Back</button><button type="button" class="btn btn-p" data-act="fbSubmit" data-id="' + f.id + '">Submit feedback</button></div></article>';
   }
   function studentView() {
     var order = { open: 0, upcoming: 1, closed: 2 };
     var list = mineFor(Dd.me).sort(function (a, b) { return order[state(a)] - order[state(b)] || a.closes - b.closes; });
-    return '<section class="stack" data-mod="feedback" aria-label="Course feedback"><p class="help" style="margin:0">Each form opens and closes at the times your faculty set.</p><div class="mlist">' + list.map(formCard).join('') + '</div></section>';
+    return '<section class="stack" data-mod="feedback" aria-label="Course feedback"><div class="fb-anon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>Anonymous</strong><p>Your name is never attached to your answers. Faculty see averages only after the form closes and 5 or more students reply.</p></div></div>' +
+      '<p class="help" style="margin:0">Each form opens and closes at the times your faculty set.</p><div class="mlist">' + list.map(formCard).join('') + '</div></section>';
   }
 
   function facultyTab() {
@@ -102,11 +109,13 @@
     tabs: { faculty: [['feedback', 'Feedback', 58]] },
     render: function () { return facultyTab(); },
     actions: {
-      fbRate: function (el) { var d = drafts[el.dataset.id]; d.ratings[+el.dataset.q] = +el.dataset.v; d.err = ''; C.rerender(); },
+      fbRate: function (el) { var d = drafts[el.dataset.id], q = +el.dataset.q; d.ratings[q] = +el.dataset.v; d.err = ''; if (C.pointer()) d.step = q + 1; C.rerender(); },
+      fbNext: function (el) { var d = drafts[el.dataset.id]; if (!d.ratings[d.step]) { d.err = 'Choose a rating from 1 to 5 first.'; return C.rerender(); } d.err = ''; d.step++; C.rerender(); var b = document.querySelector('[data-form="' + el.dataset.id + '"] .fb-dot, #fb-comment-' + el.dataset.id); if (b) b.focus(); },
+      fbBack: function (el) { var d = drafts[el.dataset.id]; d.err = ''; d.step = Math.max(0, (d.step || 0) - 1); C.rerender(); var b = document.querySelector('[data-form="' + el.dataset.id + '"] .fb-dot[aria-pressed="true"], [data-form="' + el.dataset.id + '"] .fb-dot'); if (b) b.focus(); },
       fbSubmit: function (el) {
         var id = el.dataset.id, d = drafts[id], err = submit(Dd.me, id, d.ratings.some(function (r) { return !r; }) ? [] : d.ratings, d.comment);
         if (err) { d.err = err; return C.rerender(); }
-        d.ok = true; d.ratings = [0, 0, 0, 0]; d.comment = ''; C.rerender();
+        d.ok = true; d.ratings = [0, 0, 0, 0]; d.comment = ''; d.step = 0; C.rerender();
       },
       ffCreate: create,
       ffExtend: function (el) { var f = form(el.dataset.id); f.closes = new Date(f.closes.getTime() + 86400000); if (Dd.enrolled(Dd.me, f.course)) C.notify('student', 'Feedback deadline extended: ' + f.title + ' now closes ' + Dd.fmtDateTime(f.closes), 'go:results:feedback'); C.rerender(); },

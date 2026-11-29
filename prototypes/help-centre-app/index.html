@@ -457,6 +457,110 @@ td .btn-t{min-height:36px}
 }
 /* browser surfaces in the student view */
 .sw ::selection{background:var(--wash-indigo);color:var(--ink)}
+/* ---------- Student redesign, batch 2 (Figma "Redesign · Batch 2"): Mess, Help, what-if, feedback, eligibility, events, fees ---------- */
+/* Mess */
+.ms-now{padding:14px 18px;border-radius:16px;background:var(--wash-amber);color:var(--ink);font-size:16px;line-height:1.5}
+.ms-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:720px){.ms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ms-meal{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.ms-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ms-head h3{font-size:18px;font-weight:600;line-height:1.35}
+.ms-when{margin:0;font-size:14px;color:var(--muted)}
+.sw .ms-menu{margin:0;font-size:16px;line-height:1.5}
+.ms-diet{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ms-diet li{padding:3px 10px;border-radius:999px;background:var(--fog);color:var(--ink-2);font-size:14px;line-height:1.4}
+.ms-rate{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.ms-q{font-size:14px;font-weight:500;color:var(--ink-2)}
+.ms-rate .mchip{min-width:64px}
+.ms-side{display:flex;flex-direction:column;gap:16px}
+.ms-rebate{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;background:var(--wash-indigo);color:var(--ink)}
+.ms-rebate h3{font-size:18px;font-weight:600;line-height:1.35}
+.sw .ms-rebate p{margin:0;font-size:16px;line-height:1.5}
+.sw .ms-rebate .s{font-size:14px;color:var(--ink-2)}
+/* Help */
+.hc-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@container (min-width:1000px){.hc-cols{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.hc-req{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.hc-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.hc-body{display:flex;gap:12px;align-items:flex-start}
+.hc-txt{flex:1;min-width:0}
+.hc-txt h3{font-size:16px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.sw .hc-txt .pm{margin:2px 0 0}
+.hc-wait{display:flex;flex-direction:column;gap:6px}
+.sw .hc-note{margin:0;padding:10px 12px;border-radius:10px;background:var(--wash-indigo);color:var(--ink-2);font-size:14px;line-height:1.5}
+.hc-thumb{flex:none;width:var(--s);height:var(--s);min-width:44px;min-height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--fog);color:var(--ink-2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hc-thumb svg{width:100%;height:100%}
+.hc-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.ph-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(9,9,11,.6)}
+.ph-view{display:flex;flex-direction:column;gap:14px;width:min(760px,100%);max-height:calc(100dvh - 32px);padding:20px;border-radius:16px;background:#09090B;color:#FAFAFA;overflow:auto}
+.ph-bar{display:flex;align-items:center;gap:12px}
+.ph-bar h2{flex:1;font-size:16px;font-weight:500}
+.ph-close{background:#27272A;color:#FAFAFA;border-color:#3F3F46}
+.ph-stage{display:flex;align-items:center;justify-content:center;min-height:min(50dvh,420px);border-radius:12px;background:#18181B}
+.ph-stage img{max-width:100%;max-height:60dvh;object-fit:contain}
+.ph-art{width:min(260px,60%);color:#E4E4E7}
+.ph-art svg{width:100%;height:auto}
+.ph-cap{margin:0;font-size:18px;line-height:1.35}
+.ph-sub{margin:0;font-size:14px;line-height:1.5;color:#D4D4D8}
+@media (max-width:719px){.ph-bg{padding:0}.ph-view{width:100%;height:100%;max-height:none;border-radius:0}}
+/* Results what-if */
+.wi-sliders{display:grid;gap:8px 24px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:720px){.wi-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wi-sl{display:flex;flex-direction:column}
+.wi-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px;padding:14px 16px;border-radius:12px;background:var(--wash-teal);color:var(--ink);font-size:14px}
+.wi-big span{color:var(--ink-2)}
+.wi-big b{font-size:32px;font-weight:700;line-height:1.2;color:var(--ink)}
+[data-wi-out] .vz-rows{margin-top:12px}
+[data-wi-out] .vz-read{margin-top:12px}
+/* Course feedback, one question at a time */
+.fb-anon{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--wash-teal);color:var(--ink)}
+.fb-anon svg{flex:none;color:var(--social-ink)}
+.fb-anon strong{font-size:16px}
+.sw .fb-anon p{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.fb-prog{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.fb-steps{display:flex;gap:4px}
+.fb-steps i{flex:1;height:6px;border-radius:3px;background:var(--viz-track)}
+.fb-steps i.on{background:var(--viz-indigo)}
+.sw .fb-q{margin:4px 0 0;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.fb-scale{display:flex;justify-content:space-between;gap:8px;max-width:340px}
+.fb-dot{width:52px;height:52px;flex:none;border-radius:26px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--mono);font-size:18px;font-weight:600}
+.fb-dot[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fb-ends{display:flex;justify-content:space-between;gap:8px;max-width:340px;font-size:14px;color:var(--muted)}
+[data-act="fbNext"][aria-disabled="true"]{opacity:.55}
+.fb-dot{transition:transform 120ms var(--ease-out)}
+.fb-dot:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.fb-dot:active{transform:none}}
+/* Placements eligibility */
+.pl-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:1000px){.pl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pl-checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pl-checks li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--ink)}
+.pl-checks li svg{flex:none}
+.pl-checks li.ok svg{color:var(--viz-teal)}.pl-checks li.no svg{color:var(--viz-rose)}
+.pill.pl-no{background:var(--wash-rose);color:var(--ink)}
+.pill.pl-no i{background:var(--viz-rose)}
+/* Events */
+.sw .sw-ev-c{margin:4px 0 0;font-size:14px;color:var(--social-ink)}
+.sw-ev li .rowflex{margin-top:8px}
+.sw-tile[data-tile="events"] .btn-s{background:var(--surface)}
+/* Fees */
+.fe-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@container (min-width:1000px){.fe-cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.fe-side{display:flex;flex-direction:column;gap:16px}
+.fe-due{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:16px;background:var(--wash-amber);color:var(--ink)}
+.fe-due.paid{background:var(--wash-teal)}
+.fe-due h3{font-size:14px;font-weight:500;color:var(--ink-2)}
+.sw .fe-due p{margin:0;font-size:16px;line-height:1.5}
+.sw .fe-due .fe-amt{font-size:32px;font-weight:700;line-height:1.2}
+.sw .fe-due .s{font-size:14px;color:var(--ink-2)}
+.fe-bar{height:14px}
+.fe-list{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.fe-list h3{font-size:18px;font-weight:600}
+.fe-list ul{list-style:none;margin:0;padding:0}
+.fe-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.fe-list li:first-child{border-top:0}
+.sw .fe-t{margin:0;font-size:16px;font-weight:500;line-height:1.4}
+.sw .fe-m{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 </style>
 
 <div class="top"><div class="wrap">
@@ -508,23 +612,23 @@ function ev(kind,who,t,text,extra){var e={kind:kind,who:who,t:t,text:text||''};i
 function routedText(needs,label){return needs?label+' needs faculty approval. Sent to Dr. Meera Iyer.':'Sent straight to '+TEAM+'. Dr. Meera Iyer informed.';}
 function T(o){return Object.assign({urgent:false,photo:false,photoData:'',reporters:[o.raisedBy],needsApproval:false,quote:null,eta:'',hold:'',ask:'',pct:0,avail:[],msgs:[],notes:[],slots:[],slot:'',tech:'',feedback:null},o);}
 function seed(){return [
-  T({id:'HC-1045',title:'Projector flickering in LH-3',desc:'The projector flickers every few seconds during lectures and switches off after about 20 minutes.',cat:'av',loc:'Lecture hall LH-3',raisedBy:'fatima',status:'awaiting_approval',needsApproval:true,quote:4500,eta:'Within 3 days',tech:'Deepa N · IT and Wi-Fi',
+  T({id:'HC-1045',sinceAgo:1800,title:'Projector flickering in LH-3',desc:'The projector flickers every few seconds during lectures and switches off after about 20 minutes.',cat:'av',loc:'Lecture hall LH-3',raisedBy:'fatima',status:'awaiting_approval',needsApproval:true,quote:4500,eta:'Within 3 days',tech:'Deepa N · IT and Wi-Fi',
    events:[ev('raised','Fatima Khan','12 Nov, 11:00','The projector flickers every few seconds during lectures.'),ev('routed','Digii routing','12 Nov, 11:00',routedText(false)),ev('accepted','Ravi Kumar','12 Nov, 14:00','Accepted · ETA Within 3 days'),ev('quote','Ravi Kumar','13 Nov, 10:15','Quote ₹4,500: replacement lamp. Needs faculty approval.')]}),
-  T({id:'HC-1044',title:'Tap leaking continuously',desc:'The second tap from the door leaks non-stop and the floor stays wet.',cat:'plumbing',loc:'Hostel B · 2nd floor washroom',urgent:true,photo:true,raisedBy:'karthik',status:'assigned',avail:['Weekday evenings (5–8)'],
+  T({id:'HC-1044',sinceAgo:1200,title:'Tap leaking continuously',desc:'The second tap from the door leaks non-stop and the floor stays wet.',cat:'plumbing',loc:'Hostel B · 2nd floor washroom',urgent:true,photo:true,raisedBy:'karthik',status:'assigned',avail:['Weekday evenings (5–8)'],
    events:[ev('raised','Karthik S','14 Nov, 07:30','The second tap from the door leaks non-stop.'),ev('routed','Digii routing','14 Nov, 07:30',routedText(false))]}),
-  T({id:'HC-1043',title:'Study chair broken: backrest snapped',desc:'The backrest of my study chair snapped at the joint. It cannot be used safely.',cat:'furniture',loc:'Hostel B · Room 214',photo:true,raisedBy:'ananya',status:'awaiting_approval',needsApproval:true,avail:['Weekday afternoons (12–4)','Weekends'],
+  T({id:'HC-1043',sinceAgo:1560,title:'Study chair broken: backrest snapped',desc:'The backrest of my study chair snapped at the joint. It cannot be used safely.',cat:'furniture',loc:'Hostel B · Room 214',photo:true,raisedBy:'ananya',status:'awaiting_approval',needsApproval:true,avail:['Weekday afternoons (12–4)','Weekends'],
    events:[ev('raised','@ananya','14 Nov, 08:12','The backrest snapped at the joint.'),ev('routed','Digii routing','14 Nov, 08:12',routedText(true,'Furniture replacement'))]}),
-  T({id:'HC-1041',title:'Ceiling fan not working',desc:'The ceiling fan hums but does not spin. It started last night.',cat:'electrical',loc:'Hostel B · Room 214',raisedBy:'ananya',status:'in_progress',eta:'Today by 6 pm',pct:40,tech:'Ravi Kumar · Electrical',avail:['Weekday mornings (8–11)'],slot:'Fri 14 Nov, 10:00–11:00',
+  T({id:'HC-1041',sinceAgo:3120,title:'Ceiling fan not working',desc:'The ceiling fan hums but does not spin. It started last night.',cat:'electrical',loc:'Hostel B · Room 214',raisedBy:'ananya',status:'in_progress',eta:'Today by 6 pm',pct:40,tech:'Ravi Kumar · Electrical',avail:['Weekday mornings (8–11)'],slot:'Fri 14 Nov, 10:00–11:00',
    msgs:[{role:'maint',who:'Ravi Kumar',t:'14 Nov, 08:55',text:'I will come at 10. Please keep the room unlocked.'},{role:'student',who:'@ananya',t:'14 Nov, 09:02',text:'Okay, my roommate will be in the room.'}],
    notes:[{who:'Ravi Kumar',t:'14 Nov, 10:42',text:'Capacitor 2.5 µF taken from store. Log against Hostel B budget.'}],
    events:[ev('raised','@ananya','13 Nov, 21:14','The fan hums but does not spin.'),ev('routed','Digii routing','13 Nov, 21:14',routedText(false)),ev('accepted','Ravi Kumar','14 Nov, 08:50','Accepted · ETA Today by 6 pm'),ev('slot_confirmed','@ananya','14 Nov, 09:01','Fri 14 Nov, 10:00–11:00'),ev('started','Ravi Kumar','14 Nov, 10:05',''),ev('update','Ravi Kumar','14 Nov, 10:40','Inspected: the capacitor is burnt out. Replacing it now.')]}),
-  T({id:'HC-1038',title:'Wi-Fi keeps dropping in the reading room',desc:'Wi-Fi disconnects every few minutes near the window bay of the reading room.',cat:'wifi',loc:'Library · Reading room',raisedBy:'ananya',status:'resolved',eta:'Tomorrow',pct:100,tech:'Deepa N · IT and Wi-Fi',
+  T({id:'HC-1038',sinceAgo:2640,title:'Wi-Fi keeps dropping in the reading room',desc:'Wi-Fi disconnects every few minutes near the window bay of the reading room.',cat:'wifi',loc:'Library · Reading room',raisedBy:'ananya',status:'resolved',eta:'Tomorrow',pct:100,tech:'Deepa N · IT and Wi-Fi',
    events:[ev('raised','@ananya','10 Nov, 18:20','Disconnects every few minutes near the window bay.'),ev('routed','Digii routing','10 Nov, 18:20',routedText(false)),ev('accepted','Ravi Kumar','11 Nov, 09:05','Accepted · ETA Tomorrow'),ev('started','Deepa N','11 Nov, 10:30',''),ev('resolved','Deepa N','11 Nov, 15:40','Fixed: new access point installed near the window bay and tested for 30 minutes.')]})
 ];}
 function blankForm(){return {cat:'',loc:LOCS[0],urgent:false,photo:false,photoData:'',avail:[],desc:'',tried:false};}
 function blankDraft(){return {signName:'',signOk:false,sigImg:'',tapAsk:false,reason:'Not a maintenance issue',ask:'',reply:'',eta:'Today by 6 pm',quote:'',quoteNote:'',chip:'',upd:'',pct:'',hold:'Waiting for parts',fix:'',reopen:'',rating:0,fbText:'',err:'',msg:'',note:'',tech:'',slotsPick:[],slotPick:''};}
 function fresh(){return {
-  layout:'all', tickets:seed(), nextId:1046,
+  layout:'all', tickets:seed(), nextId:1046, rsvp:{},
   p:{student:{tab:'home',mview:'dash',sel:null,inbox:false,filter:'all',confirmId:null,more:false},faculty:{tab:'approvals',view:'list',sel:null,inbox:false},maint:{tab:'queue',view:'list',sel:null,inbox:false,filter:'all',sort:'priority'}},
   unread:{student:1,faculty:2,maint:1},
   inbox:{student:[{text:'HC-1038 was marked fixed. Please confirm it works.',id:'HC-1038',unread:true}],faculty:[{text:'Quote ₹4,500 for HC-1045 needs your approval',id:'HC-1045'},{text:'New approval request HC-1043: study chair broken',id:'HC-1043'}],maint:[{text:'New urgent job HC-1044: tap leaking continuously',id:'HC-1044'}]},
@@ -681,7 +785,7 @@ function tabs(role,list,cur){
   return '<nav class="tabs" aria-label="'+({student:'Student',faculty:'Faculty',maint:'Maintenance'}[role])+' sections">'+list.map(function(x){return '<button type="button" data-act="tab" data-portal="'+role+'" data-v="'+x[0]+'"'+(cur===x[0]?' aria-current="page"':'')+'>'+x[1]+(x[2]||'')+'</button>';}).join('')+'</nav>';
 }
 /* ---------- student web shell (P1): header with theme switch, rail or dock + More, body, overlays ---------- */
-var ICON={home:'<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',tt:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',maint:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',place:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',results:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',mess:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M19 15V2a5 5 0 0 0-5 5v6h5zm0 0v7"/>',outpass:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'};
+var ICON={fees:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 0V2l-1 0-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',home:'<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',tt:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',maint:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',place:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',results:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',mess:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M19 15V2a5 5 0 0 0-5 5v6h5zm0 0v7"/>',outpass:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'};
 function icon(k){return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[k]||ICON.results)+'</svg>';}
 /* Dock: the four Figma sections plus More (Figma's Campus comes in P3). The rail shows every section. */
 var SW_PRIMARY=['home','tt','maint','profile'], SW_LABEL={home:'Today',maint:'Help',profile:'Me'};
@@ -706,7 +810,7 @@ function renderStudentShell(){
   h+=hook('top','student');
   var owner=modFor('student',st.tab), enter=enterNext;enterNext=false;
   h+='<div class="sw-page'+(enter?' sw-enter'+(st.tab==='home'?' home':''):'')+'">'+(owner?'<div class="stack" data-mod="'+owner.id+'">'+owner.render('student',st.tab)+'</div>':renderStudent())+'</div>';
-  return h+'</div></div></div>'+hook('overlay','student')+notifPanel()+'</section>';
+  return h+'</div></div></div>'+hook('overlay','student')+notifPanel()+photoPanel()+'</section>';
 }
 /* ---------- student notifications (FIX-06): a popover on PC, a bottom sheet on phones ---------- */
 function notifPanel(){
@@ -742,7 +846,7 @@ function placeInbox(){
     if(dy>80||(dy>10&&v>0.11)){p.style.transition='transform 180ms var(--ease-drawer)';p.style.transform='translateY(100%)';closeInbox(true);return;}
     p.style.transition='transform 240ms var(--ease-drawer)';p.style.transform='';});
 })();
-function closeOverlays(){S.p.student.more=false;S.p.student.inbox=false;MODS.forEach(function(m){if(m.closeOverlay)m.closeOverlay();});}
+function closeOverlays(){S.p.student.more=false;S.p.student.inbox=false;S.p.student.photo=null;MODS.forEach(function(m){if(m.closeOverlay)m.closeOverlay();});}
 function renderPortal(role){
   if(role==='student')return renderStudentShell();
   var P=people(role), st=S.p[role];
@@ -815,6 +919,8 @@ function swPlacement(){
   var u=visibleUpdates()[0];
   return '<h3>Placements '+(isLive()?'<span class="live"><i></i>Live</span>':'<span class="tag">Sample</span>')+'</h3><div class="sw-ev-t">'+esc(u.company||'Placement office')+'</div><p>'+esc(u.message)+'</p><button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="place">Open Placements</button>';
 }
+/* Event RSVP counts are SAMPLE numbers; your own reply is added on top. */
+var EVGO={'Bloomberg terminal workshop':23,'Christmas eve dinner':58};
 function swEvents(){
   var Dd=window.DigiiData,N=window.DigiiNotices,M=window.DigiiMess,out=[];
   if(!Dd)return '<h3>Events</h3>';
@@ -824,7 +930,9 @@ function swEvents(){
   out.sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});
   var h='<h3>Events</h3>';
   if(!out.length)return h+'<p>No events announced yet.</p>';
-  return h+'<ul class="sw-ev">'+out.slice(0,3).map(function(e){return '<li><div class="sw-ev-t">'+esc(e.title)+'</div><p class="sw-ev-m"><span class="mono">'+esc(Dd.fmtDay(Dd.fromKey(e.date)))+', '+esc(e.time)+'</span> · '+esc(e.place)+' · '+esc(e.by)+'</p></li>';}).join('')+'</ul>';
+  return h+'<ul class="sw-ev">'+out.slice(0,3).map(function(e){var base=EVGO[e.title],go=!!S.rsvp[e.title],cnt=base==null?'':go?'You and '+base+' others are going (sample count).':base+' going (sample count).';
+    return '<li data-event="'+esc(e.title)+'"><div class="sw-ev-t">'+esc(e.title)+'</div><p class="sw-ev-m"><span class="mono">'+esc(Dd.fmtDay(Dd.fromKey(e.date)))+', '+esc(e.time)+'</span> · '+esc(e.place)+' · '+esc(e.by)+'</p>'+(cnt?'<p class="sw-ev-c">'+cnt+'</p>':'')+
+      '<div class="rowflex"><button type="button" class="btn btn-s" data-act="evGo" data-title="'+esc(e.title)+'" aria-pressed="'+go+'">'+(go?'Going':'I am going')+'</button><button type="button" class="btn btn-s" data-act="evCal" data-title="'+esc(e.title)+'" data-date="'+e.date+'" data-time="'+esc(e.time)+'" data-place="'+esc(e.place)+'">Add to calendar</button></div></li>';}).join('')+'</ul>';
 }
 function renderStudentHome(){
   var Dd=window.DigiiData, n=Dd?Dd.now():new Date(), hr=n.getHours();
@@ -873,16 +981,47 @@ function todoCard(){
   if(!items.length)return '<div class="todo done">Nothing needs you right now.</div>';
   return '<section class="todo" aria-labelledby="todo-h"><h3 id="todo-h">To do · '+items.length+'</h3>'+items.join('')+'</section>';
 }
+/* ---------- Help (student redesign batch 2): waiting time against a target, photos, check-ins, hostel trends ---------- */
+var TARGET_H={awaiting_approval:48,needs_info:48,assigned:24,accepted:72,in_progress:72};
+function since(t){if(!t.since){var Dd=window.DigiiData;t.since=Dd?new Date(Dd.now().getTime()-(t.sinceAgo||0)*60000):new Date();}return t.since;}
+function markStatus(id){var t=byId(id),Dd=window.DigiiData;if(t)t.since=Dd?Dd.now():new Date();}
+function dur(min){min=Math.max(0,Math.round(min));var d=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60;return d?d+(d===1?' day':' days')+(h?' '+h+' h':''):h?h+' h'+(m?' '+m+' min':''):m+' min';}
+function waitInfo(t){var tgt=TARGET_H[t.status];if(!tgt)return null;var Dd=window.DigiiData,now=Dd?Dd.now():new Date(),min=(now-since(t))/60000,pct=min/(tgt*60);return {min:min,target:tgt,pct:pct,state:pct>=1?['Late','rose']:pct>=0.7?['Due soon','amber']:['On time','teal']};}
+function photoThumb(t,size){return '<button type="button" class="hc-thumb" data-act="photoOpen" data-id="'+t.id+'" style="--s:'+size+'px" aria-label="View the photo attached to '+t.id+'">'+(t.photoData?'<img src="'+t.photoData+'" alt="">':photoArt(t))+'</button>';}
+function photoArt(t){return t.cat==='furniture'?'<svg aria-hidden="true" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M38 52h44v8H38zM42 60v26M78 60v26M42 52V22h18M66 14l14 6-4 30"/><path d="M60 22l3-4 3 4-3 3z" stroke="var(--viz-rose)"/></svg>':'<svg aria-hidden="true" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 70h72M36 70V40l24-16 24 16v30"/><path d="M54 70V54h12v16" stroke="var(--viz-rose)"/></svg>';}
+var CATSTATS=[['Wi-Fi and IT',9,18],['Electrical',7,26],['Plumbing',5,14],['Furniture',4,52],['Classroom AV',2,30]];
+function catText(c){return c[0]+' · '+c[1]+' requests · '+c[2]+' h on average to fix.'+(c[0]==='Furniture'?' Furniture takes longest because new parts need approval first.':'');}
+function catChart(){
+  var grow=window.DigiiCore.vzGrow('cats');
+  return '<section class="vz" data-chart="cats" aria-labelledby="hc-cats"><h3 id="hc-cats">Hostel B requests this month</h3><p class="vz-sub">27 requests. Bars show how many; the text shows the average time to fix. Sample data.</p><div class="vz-rows">'+
+    CATSTATS.map(function(c){return '<button type="button" class="vz-row" data-act="hcCat" data-row="'+esc(c[0])+'"><span class="vz-lab"><span>'+esc(c[0])+'</span><span class="v">'+c[1]+' · fixed in '+c[2]+' h</span></span><span class="vz-track" aria-hidden="true"><span class="vz-seg'+grow+'" style="width:'+(c[1]*10)+'%;--c:var(--viz-indigo)"></span></span></button>';}).join('')+
+    '</div><p class="vz-read" data-readout aria-live="polite">Tap a category for its average time to fix.</p></section>';
+}
+function reqCard(t){
+  var w=isOpen(t)&&t.status!=='resolved'?waitInfo(t):null, cs=currentStep(t,'student');
+  var h='<article class="hc-req" data-ticket="'+t.id+'" aria-labelledby="hr-'+t.id+'"><div class="hc-top"><span class="mono">'+t.id+'</span>'+pill(t,'student',true)+'</div><div class="hc-body"><div class="hc-txt"><h3 id="hr-'+t.id+'">'+esc(t.title)+'</h3><p class="pm">'+esc(cs?cs.who:t.loc)+'</p></div>'+(t.photo||t.photoData?photoThumb(t,64):'')+'</div>';
+  if(w)h+='<div class="hc-wait" data-wait="'+t.id+'"><span class="vz-lab"><span>'+w.state[0]+' · waited '+dur(w.min)+'</span><span class="v">target '+dur(w.target*60)+'</span></span><span class="vz-track" aria-hidden="true"><span class="vz-seg" style="width:'+Math.min(100,100*w.pct)+'%;--c:var(--viz-'+w.state[1]+')"></span></span></div>';
+  if(t.status==='in_progress'&&t.tech)h+='<p class="hc-note">'+esc(t.tech.split(' · ')[0])+' checks in on the app when they reach '+esc(t.loc.split(' · ').pop())+'. You get a reminder an hour before the visit.</p>';
+  if(t.status==='resolved')h+='<p class="hc-note">If you do nothing, it closes 3 days after the fix. You can reopen it for 7 days after that (sample rule).</p>';
+  return h+'<div class="rowflex"><button type="button" class="btn btn-s" data-act="open" data-portal="student" data-id="'+t.id+'">Open '+t.id+'</button></div></article>';
+}
 function renderMaintDash(){
-  var mine=S.tickets.filter(visibleToStudent);
-  var open=mine.filter(isOpen).length, act=mine.filter(needsMe).length, closed=mine.length-open;
-  var h='<div class="rowflex" style="justify-content:space-between"><div style="font-size:16px;font-weight:600">Hostel maintenance</div></div>';
-  h+='<div class="stats"><div class="stat"><b>'+open+'</b><span>Open tickets</span></div><div class="stat"><b>'+act+'</b><span>Need your action</span></div><div class="stat"><b>'+closed+'</b><span>Closed</span></div></div>';
-  h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="raise">Raise a request</button><button type="button" class="btn btn-s" data-act="mview" data-v="list">My tickets</button></div>';
-  var recent=mine.slice(0,3);
-  h+='<div><div class="sec-t">Recent tickets</div>'+(recent.length?'<div class="list">'+recent.map(function(t){return rowHtml('student',t);}).join('')+'</div>':'<p class="muted">No tickets yet. Use Raise a request when something needs fixing.</p>')+'</div>';
+  var mine=S.tickets.filter(visibleToStudent), cur=mine.filter(function(t){return isOpen(t);});
+  var h='<div class="mhead"><h2 class="sw-h2">Help</h2><div class="rowflex"><button type="button" class="btn btn-p" data-act="raise">Raise a request</button><button type="button" class="btn btn-s" data-act="mview" data-v="list">All my tickets</button></div></div>';
+  h+='<div class="hc-cols"><section class="vz hc-mine" aria-labelledby="hc-mine-h"><h3 id="hc-mine-h">My requests · '+cur.length+'</h3><p class="vz-sub">Each bar shows how long a request has waited in its current step, against the target time for that step.</p>'+
+    '<ul class="vz-legend" aria-label="Key"><li><i style="--c:var(--viz-teal)"></i>On time</li><li><i style="--c:var(--viz-amber)"></i>Due soon</li><li><i style="--c:var(--viz-rose)"></i>Late</li></ul>'+
+    (cur.length?cur.map(reqCard).join(''):'<p class="muted" style="margin:0">No open requests. Use Raise a request when something needs fixing.</p>')+'</section>'+catChart()+'</div>';
   return h;
 }
+function photoPanel(){
+  var id=S.p.student.photo, t=id&&byId(id);
+  if(!t)return '';
+  return '<div class="ph-bg"><div class="ph-view" id="photo-view" role="dialog" aria-modal="true" aria-labelledby="ph-h"><div class="ph-bar"><h2 id="ph-h">'+t.id+' · photo 1 of 1</h2><button type="button" class="btn ph-close" data-act="photoClose">Close</button></div>'+
+    '<div class="ph-stage">'+(t.photoData?'<img src="'+t.photoData+'" alt="Photo attached to '+t.id+'">':'<div class="ph-art" role="img" aria-label="Drawing standing in for the photo of '+esc(t.title)+'">'+photoArt(t)+'</div>')+'</div>'+
+    '<p class="ph-cap"><strong>'+esc(t.title)+'</strong></p><p class="ph-sub">'+(t.photoData?'Added by you.':'Sample photo: a drawing stands in for the real picture.')+' Press Esc or Close to go back.</p></div></div>';
+}
+function closePhoto(){var id=S.p.student.photo;S.p.student.photo=null;renderBoard();var b=document.querySelector('[data-act="photoOpen"][data-id="'+id+'"]');if(b)b.focus({preventScroll:true});}
+document.addEventListener('keydown',function(e){if(!S.p.student.photo)return;if(e.key==='Escape'){e.preventDefault();closePhoto();}else if(e.key==='Tab'){e.preventDefault();var c=document.querySelector('#photo-view [data-act="photoClose"]');if(c)c.focus();}});
 function renderMyTickets(){
   var f=S.p.student.filter, mine=S.tickets.filter(visibleToStudent);
   var F=[['all','All',mine.length],['action','Needs action',mine.filter(needsMe).length],['open','Open',mine.filter(isOpen).length],['closed','Closed',mine.filter(function(t){return !isOpen(t);}).length]];
@@ -932,7 +1071,9 @@ function renderStudentPlacements(){
   var mine=PL.records.filter(function(r){return r.studentKey==='ananya';})[0];
   var h='<div class="mhead"><h2 class="sw-h2">Placements</h2>'+(isLive()?'<span class="live"><i></i>Live</span>':'')+'</div>';
   if(!PL.ready)return h+'<p class="muted" style="margin:0">Loading placement updates…</p>';
-  h+='<p class="pm" style="margin:0">Sample drives with made-up companies.'+(isLive()?'':' Your replies are kept in this browser.')+'</p>'+pipeline()+DRIVES.map(driveCard).join('');
+  h+='<p class="pm" style="margin:0">Sample drives with made-up companies.'+(isLive()?'':' Your replies are kept in this browser.')+' Each drive is checked against your record.</p>'+pipeline();
+  var yes=DRIVES.filter(eligible).length, no=DRIVES.length-yes;
+  h+=window.DigiiUI.segs('plFilter',[['all','All '+DRIVES.length],['yes','Eligible '+yes],['no','Not eligible '+no]],PLF,'Show drives')+'<div class="pl-grid">'+DRIVES.filter(function(d){return PLF==='all'||(PLF==='yes')===eligible(d);}).map(driveCard).join('')+'</div>';
   h+='<section class="stack" aria-labelledby="pl-st"><h3 id="pl-st" class="sw-h3">Your placement record</h3>'+(mine?'<div class="stack" style="gap:4px">'+ppill(mine.status)+'<div><strong>'+esc(mine.company||'—')+'</strong>'+(mine.role?' · '+esc(mine.role):'')+'</div>'+(mine.round?'<div class="help" style="margin:0">'+esc(mine.round)+'</div>':'')+(mine.ctc?'<div class="help mono" style="margin:0">'+esc(mine.ctc)+' LPA</div>':'')+'</div>':'<p class="muted" style="margin:0">The placement office has not added your record yet.</p>')+'</section>';
   var vis=visibleUpdates();
   h+='<section class="stack" aria-labelledby="pl-up"><h3 id="pl-up" class="sw-h3">Updates for you</h3>'+(vis.length?'<div class="feed">'+vis.map(function(u){return updHtml(u,'student');}).join('')+'</div>':'<p class="muted" style="margin:0">No updates yet. Interview schedules and results appear here as soon as they are posted.</p>')+'</section>';
@@ -940,16 +1081,27 @@ function renderStudentPlacements(){
 }
 /* Sample drives with made-up companies (FIX-01). The pipeline counts each drive at every stage it has reached. */
 var STAGES=[['eligible','Eligible'],['applied','Applied'],['shortlisted','Shortlisted'],['interview','Interview'],['offer','Offer']];
-var DRIVES=[
-  {company:'Northwind Consulting',role:'Business analyst',stage:'interview',status:'Interview scheduled',tone:'blue',wash:'indigo',note:'Fri 4 Dec, 10:30 · Room 3',when:'Fri 4 Dec'},
-  {company:'Banyan Capital',role:'Equity research associate',stage:'applied',status:'Applied',tone:'amber',wash:'amber',note:'Shortlist expected next week'},
-  {company:'Kaveri Analytics',role:'Marketing analyst',stage:'eligible',status:'Eligible',tone:'sage',wash:'teal',note:'Apply by Mon 7 Dec'}
-];
+function freshDrives(){return [
+  {company:'Northwind Consulting',role:'Business analyst',stage:'interview',status:'Interview scheduled',tone:'blue',wash:'indigo',note:'Fri 4 Dec, 10:30 · Room 3',when:'Fri 4 Dec',tgpa:6,att:75},
+  {company:'Banyan Capital',role:'Equity research associate',stage:'applied',status:'Applied',tone:'amber',wash:'amber',note:'Shortlist expected next week',tgpa:6.5,also:'No open backlogs'},
+  {company:'Kaveri Analytics',role:'Marketing analyst',stage:'eligible',status:'Eligible',tone:'sage',wash:'teal',note:'Apply by Mon 7 Dec',tgpa:6.5,major:'Marketing',act:'apply'},
+  {company:'Lumen Retail',role:'Management trainee',stage:'eligible',status:'Eligible',tone:'sage',wash:'rose',note:'Apply by Fri 11 Dec',tgpa:7,att:75}
+];}
+var DRIVES=freshDrives(), PLF='all';
+/* Eligibility (batch 2): each SAMPLE drive's cut-offs are checked against the student's own record. */
+function myRecordFacts(){var R=window.DigiiResults,T=window.DigiiTimetable,Dd=window.DigiiData,g=R?R.tgpa('t3'):null,rows=T&&Dd?T.attendance(Dd.me):[],h=0,a=0;rows.forEach(function(r){h+=r.held;a+=r.attended;});var st=Dd?Dd.student(Dd.me):null;return {tgpa:g,att:h?Math.round(1000*a/h)/10:null,majors:st?st.majors:''};}
+function checks(d){var m=myRecordFacts(),out=[];
+  if(d.tgpa!=null)out.push([m.tgpa!=null&&m.tgpa+1e-9>=d.tgpa,'TGPA '+(m.tgpa==null?'–':m.tgpa.toFixed(2))+' · needs '+d.tgpa.toFixed(2)]);
+  if(d.att!=null)out.push([m.att!=null&&m.att>=d.att,'Attendance '+(m.att==null?'–':m.att.toFixed(1)+'%')+' · needs '+d.att+'%']);
+  if(d.major)out.push([m.majors.indexOf(d.major)!==-1,d.major+' major · yours: '+m.majors]);
+  if(d.also)out.push([true,d.also]);
+  return out;}
+function eligible(d){return checks(d).every(function(c){return c[0];});}
 function stageRank(k){for(var i=0;i<STAGES.length;i++)if(STAGES[i][0]===k)return i;return 0;}
 function pipeline(){
-  var total=DRIVES.length;
+  var total=DRIVES.filter(eligible).length||1;
   return '<section class="vz" aria-labelledby="pl-pipe"><h3 id="pl-pipe">My pipeline</h3><div class="vz-rows">'+STAGES.map(function(s,i){
-    var n=DRIVES.filter(function(d){return stageRank(d.stage)>=i;}).length, at=DRIVES.filter(function(d){return stageRank(d.stage)===i&&d.when;})[0];
+    var ok=DRIVES.filter(eligible), n=ok.filter(function(d){return stageRank(d.stage)>=i;}).length, at=ok.filter(function(d){return stageRank(d.stage)===i&&d.when;})[0];
     var v=i===0?n+(n===1?' drive':' drives'):String(n)+(at&&n?' · '+at.when:'');
     return '<div class="vz-row static" data-stage="'+s[1]+'" data-n="'+n+'"><span class="vz-lab"><span>'+s[1]+'</span><span class="v">'+esc(v)+'</span></span><span class="vz-track" aria-hidden="true">'+(n?'<span class="vz-seg'+vzGrow('pipe')+'" style="width:'+(100*n/total)+'%;--c:var(--viz-indigo)"></span>':'')+'</span></div>';
   }).join('')+'</div></section>';
@@ -957,7 +1109,11 @@ function pipeline(){
 function driveCard(d){
   var u=visibleUpdates().filter(function(x){return x.rsvp&&x.company===d.company;})[0], mine=u&&u.rsvps?u.rsvps.ananya:'';
   var h='<article class="pl-drive" data-drive="'+esc(d.company)+'"><div class="pl-top"><span class="pl-mono" style="--c:var(--wash-'+d.wash+')" aria-hidden="true">'+esc(d.company.charAt(0))+'</span><div><h3>'+esc(d.company)+'</h3><p class="r">'+esc(d.role)+'</p></div></div>';
-  h+='<div><span class="pill inline '+d.tone+'"><i aria-hidden="true"></i>'+esc(d.status)+'</span></div><p class="pl-note">'+esc(d.note)+'</p>';
+  var ok=eligible(d);
+  h+='<div>'+(ok?'<span class="pill inline '+d.tone+'"><i aria-hidden="true"></i>'+esc(d.status)+'</span>':'<span class="pill inline pl-no"><i aria-hidden="true"></i>Not eligible</span>')+'</div>';
+  h+='<ul class="pl-checks" aria-label="Eligibility checks">'+checks(d).map(function(c){return '<li class="'+(c[0]?'ok':'no')+'"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/>'+(c[0]?'<path d="M8 12l3 3 5-6"/>':'<path d="M9 9l6 6M15 9l-6 6"/>')+'</svg><span>'+(c[0]?'':'<span class="vh">Not met: </span>')+esc(c[1])+'</span></li>';}).join('')+'</ul>';
+  h+='<p class="pl-note">'+esc(ok?d.note:'You cannot apply to this drive. If you think the check is wrong, ask the placement office.')+'</p>';
+  if(ok&&d.act==='apply')h+='<div><button type="button" class="btn btn-p" data-act="plApply" data-co="'+esc(d.company)+'">Apply</button></div>';
   if(u){
     if(mine)h+='<p class="pl-note"><strong>You replied: '+(mine==='yes'?'I will attend':'I cannot attend')+'.</strong></p><div><button type="button" class="btn btn-s" data-act="rsvp" data-id="'+esc(u._id)+'" data-v="'+(mine==='yes'?'no':'yes')+'">'+(mine==='yes'?'Change to: I cannot attend':'Change to: I will attend')+'</button></div>';
     else h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="rsvp" data-id="'+esc(u._id)+'" data-v="yes">Confirm I will attend</button><button type="button" class="btn btn-s" data-act="rsvp" data-id="'+esc(u._id)+'" data-v="no">I cannot attend</button></div>';
@@ -1060,7 +1216,7 @@ function renderDetail(role,t){
   var h='<button type="button" class="back" '+backAct+'>← '+(role==='student'?'My tickets':'Back to list')+'</button><article class="det"><div class="rowflex"><span class="mono muted" style="font-size:12px">'+t.id+'</span>'+(t.urgent&&isOpen(t)?'<span class="urgent">URGENT</span>':'')+pill(t,role,true)+'</div><h3>'+esc(t.title)+'</h3>';
   if(role!=='student')h+='<div class="rowflex" style="margin-bottom:10px">'+avatar(t.raisedBy,'sm')+'<span><strong>'+esc(nameOf(t.raisedBy))+'</strong> · '+esc(t.loc)+'</span></div>';
   h+='<dl class="facts">'+facts.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+esc(f[1])+'</dd></div>';}).join('')+'</dl><p class="desc">'+esc(t.desc)+'</p>'+(t.avail.length&&role!=='student'?'<p class="help">Student is available: '+esc(t.avail.join('; '))+'</p>':'')+
-    (t.photoData?'<img class="attach" src="'+t.photoData+'" alt="Photo attached to '+t.id+'">':(t.photo?'<span class="chip-photo"><span class="mono">photo_1.jpg</span> attached (sample)</span>':''))+'</article>';
+    (t.photo||t.photoData?'<div style="margin-top:10px">'+photoThumb(t,96)+'</div>':'')+'</article>';
   // Action first, then the visit, then history (collapsed), then conversation. A sticky bar always names the next step.
   var style=role==='student'?D.journey:'timeline';
   h+='<section aria-label="What you can do" id="act-'+role+'-'+t.id+'" tabindex="-1"><div class="sec-t">What you can do</div>'+actions(role,t)+'</section>';
@@ -1251,7 +1407,9 @@ function shrinkImage(file,max,cb){
 /* ---------- mutations ---------- */
 function change(id,role,fn,notes,msg){
   var t=byId(id); if(!t)return;
+  var was=t.status;
   fn(t);
+  if(t.status!==was)markStatus(id);
   (notes||[]).forEach(function(n){notify(n[0],n[1],id,role);});
   S.d[role]=blankDraft();
   if(msg)flash(role,msg);
@@ -1270,7 +1428,7 @@ function openTicket(role,id){
 
 var A={
   layout:function(el){S.layout=el.dataset.v;if(S.layout!=='all'&&S.layout!=='student'&&D.alerts!=='toast'){S.unread[S.layout]=0;}renderBoard();},
-  reset:function(){S=fresh();MODS.forEach(function(m){if(m.reset)m.reset();});
+  reset:function(){S=fresh();DRIVES=freshDrives();PLF='all';MODS.forEach(function(m){if(m.reset)m.reset();});
     if(db&&db.local){try{localStorage.removeItem('hc-pl');}catch(e){}profile={name:'Ananya Rao',photo:''};PL={ready:false,records:[],updates:[],seenUpdates:null};attachDb(localDb());return;}
     renderBoard();},
   theme:function(el){setTheme(el.dataset.v);},
@@ -1288,6 +1446,14 @@ var A={
     var c=document.querySelector('#notif-panel [data-act="inboxClose"]');if(c)c.focus({preventScroll:true});
   },
   inboxClose:function(){closeInbox(ptrClick);},
+  evGo:function(el){var t=el.dataset.title;S.rsvp[t]=!S.rsvp[t];renderBoard();},
+  evCal:function(el){var U=window.DigiiUI,Dd=window.DigiiData,d=Dd.fromKey(el.dataset.date),p=String(el.dataset.time).split(':');d.setHours(+p[0]||0,+p[1]||0,0,0);
+    U.download(el.dataset.title.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'.ics',U.ics([{title:el.dataset.title,start:d,mins:90,place:el.dataset.place,note:'From the Digii student portal prototype (sample data).'}]),'text/calendar');},
+  plFilter:function(el){PLF=el.dataset.v;renderBoard();},
+  plApply:function(el){var d=DRIVES.filter(function(x){return x.company===el.dataset.co;})[0];if(!d||!eligible(d))return;d.stage='applied';d.status='Applied';d.tone='amber';d.wash='amber';d.note='Applied today. A shortlist usually follows in about a week (sample).';d.act=null;flash('student','Applied to '+d.company+'.');renderBoard();},
+  photoOpen:function(el){closeOverlays();S.p.student.photo=el.dataset.id;renderBoard();var c=document.querySelector('#photo-view [data-act="photoClose"]');if(c)c.focus({preventScroll:true});},
+  photoClose:closePhoto,
+  hcCat:function(el){var c=CATSTATS.filter(function(x){return x[0]===el.dataset.row;})[0],r=el.closest('[data-chart]').querySelector('[data-readout]');if(c&&r)r.textContent=catText(c);},
   inboxReadAll:function(){S.inbox.student.forEach(function(n){n.unread=false;});S.unread.student=0;renderBoard();var c=document.querySelector('#notif-panel [data-act="inboxClose"]');if(c)c.focus({preventScroll:true});},
   ttAttendance:function(){go('student','tt','att');},
   open:function(el){var r=el.dataset.portal,id=el.dataset.id;if(r==='student'&&el.dataset.n!=null)readOne(+el.dataset.n);if(id.indexOf('go:')===0){var g=id.split(':');go(r,g[1],g[2]);return;}if(id==='placements'){S.p[r].tab='place';S.p[r].inbox=false;renderBoard();return;}openTicket(r,id);},
@@ -1543,8 +1709,8 @@ window.DigiiCore={
   rerender:function(){renderBoard();}, decisions:function(){return Object.assign({},D);}, flash:flash, notify:notifyPortal, go:go, esc:esc, fmtDate:fmtDate,
   state:function(){return S;}, tickets:function(){return S.tickets;}, profile:function(){return profile;},
   openTicket:function(id){S.p.student.tab='maint';openTicket('student',id);},
-  visibleToStudent:visibleToStudent, label:label, placementUpdates:function(){return visibleUpdates();},
-  setTheme:setTheme, raise:function(){A.raise();}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}
+  visibleToStudent:visibleToStudent, label:label, markStatus:markStatus, placementUpdates:function(){return visibleUpdates();},
+  setTheme:setTheme, raise:function(cat){A.raise();if(cat){S.form.cat=cat;renderBoard();}}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}
 };
 
 applyTheme();renderBoard();initDb();
@@ -1563,3 +1729,4 @@ applyTheme();renderBoard();initDb();
 <script src="src/feedback.js"></script>
 <script src="src/outpass.js"></script>
 <script src="src/analytics.js"></script>
+<script src="src/fees.js"></script>

@@ -97,6 +97,26 @@
     chips: function (act, opts, cur, label) { return '<div class="sub" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<button type="button" class="mchip" data-act="' + act + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + esc(o[1]) + (o[2] != null ? '<span class="n">' + o[2] + '</span>' : '') + '</button>'; }).join('') + '</div>'; },
     /* Segmented tabs for switching views in a section (student redesign): same buttons as chips, on one track. */
     segs: function (act, opts, cur, label) { return '<div class="sw-seg" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<button type="button" class="mchip" data-act="' + act + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + esc(o[1]) + (o[2] != null ? '<span class="n">' + o[2] + '</span>' : '') + '</button>'; }).join('') + '</div>'; },
+    /* Calendar file (RFC 5545) for events and deadlines; times are local "floating" times, as the portal shows them. */
+    ics: function (events) {
+      var p2 = function (n) { return ('0' + n).slice(-2); };
+      var stamp = function (d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + 'T' + p2(d.getHours()) + p2(d.getMinutes()) + '00'; };
+      var tx = function (s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
+      var now = window.DigiiData ? window.DigiiData.now() : new Date(), lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Digii student portal prototype//EN', 'CALSCALE:GREGORIAN'];
+      events.forEach(function (x, i) {
+        var end = new Date(x.start.getTime() + (x.mins || 60) * 60000);
+        lines.push('BEGIN:VEVENT', 'UID:' + stamp(x.start) + '-' + i + '-' + tx(x.title).replace(/[^A-Za-z0-9]+/g, '').slice(0, 24) + '@digii-prototype', 'DTSTAMP:' + stamp(now), 'DTSTART:' + stamp(x.start), 'DTEND:' + stamp(end), 'SUMMARY:' + tx(x.title));
+        if (x.place) lines.push('LOCATION:' + tx(x.place));
+        if (x.note) lines.push('DESCRIPTION:' + tx(x.note));
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      return lines.join('\r\n');
+    },
+    download: function (name, text, type) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    },
     err: function (msg) { return msg ? '<p class="err" role="alert">' + esc(msg) + '</p>' : ''; },
     pct: function (a, b) { return b ? Math.round(1000 * a / b) / 10 : 0; }
   };
