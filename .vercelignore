@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+site/dist
+site/public/prototype
+prototypes/help-centre-app/dist
+**/__pycache__
+**/.pytest_cache
+.superpowers
+.claude
+.env*
+.vercel
