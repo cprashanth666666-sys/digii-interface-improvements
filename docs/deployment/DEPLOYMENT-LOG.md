@@ -45,3 +45,8 @@ MCP config: managed by the claude.ai connector and the Vercel plugin; no file ch
 Authenticated MCP check: list_teams returned no teams; get_auth_user succeeded
 Reload: not needed
 ```
+| 7.1 | 2026-11-29 | Merge | Merge PR #1 (student portal) into `main` | `gh pr merge 1 --merge` | Merged | Merge commit 84834f8 | Done |
+| 7.2 | 2026-11-29 | Merge | Production deploy of 84834f8 | Vercel Git integration | Ready or harmless | **Error**: "Container service must specify an entrypoint". `main` had no `vercel.json` yet, and the project's framework preset is "Container" (set by Vercel, likely from the Dockerfile). Live site kept serving the previous deploy | Superseded by 7.4 |
+| 7.3 | 2026-11-29 | Merge | Open and merge PR #2 (hosting) after checks | `gh pr checks 2`, `gh pr merge 2 --merge` | All checks pass; merged | CI (both jobs, push and PR), Vercel and Vercel Preview Comments passed; merge commit 97d3a8c | Done |
+| 7.4 | 2026-11-29 | Merge | CI and production deploy of 97d3a8c | `gh run watch`, `vercel ls` | CI passes; production Ready | CI: Build and test success, Docker image success. Production deployment 3kv7ny64a Ready (vercel.json sets `framework: null`) | Done |
+| 7.5 | 2026-11-29 | Follow-up | Framework preset | Project settings → Framework Preset → Other | Preset no longer "Container" | Not changed (account setting; needs owner) | Recommended |

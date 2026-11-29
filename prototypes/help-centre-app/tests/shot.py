@@ -13,7 +13,6 @@ with sync_playwright() as p:
     pg.add_init_script("window.DIGII_NOW='2026-11-30T09:30:00+05:30';")
     pg.goto(url)
     pg.click(f'#layoutSeg [data-v="{lay}"]')
-    pg.click('[data-act="decideToggle"]')
     pg.click(f'nav [data-portal="{portal}"][data-v="{tab}"]')
     if js:
         pg.evaluate(js)

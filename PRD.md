@@ -4,7 +4,7 @@
 |---|---|
 | Product | Digii (Digiicampus) admin experience: legacy shell + V2 modules |
 | Document owner | Prashant C |
-| Status | Draft v1.5 |
+| Status | Draft v1.6 |
 | Created | 2026-11-14 |
 | Evidence | [Interface review & risk analysis](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) |
 | Process | [Safe change process](docs/SAFE-CHANGE-PROCESS.md) |
@@ -118,15 +118,25 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 
 **Model:** Three role portals inside one institution tenant share one ticket record. Design rules: [docs/design/DESIGN.md](docs/design/DESIGN.md).
 
+**Interaction decided (2026-11-29).** The team chose these from the workbench's "Decide the interaction" panel, which has now been removed:
+| Decision | Chosen |
+|---|---|
+| How faculty approve | One tap + confirm (name and time recorded); no signature |
+| Which complaints need approval | Furniture, room change and vendor quotes |
+| How students see progress | Vertical timeline |
+| How vendors report progress | Quick-update chips |
+| Who closes a fixed ticket | Closes when fixed; the student can reopen it |
+| How people are notified | Bell badge + inbox, and a pop-up message |
+
 | ID | Requirement | Acceptance criteria | Lane | Status |
 |---|---|---|---|---|
 | HELP-01 | Student raises a ticket: category, location, urgency, optional photo, description | Empty or short (< 10 characters) description shows inline errors and creates no ticket | C → B | Prototyped |
 | HELP-02 | Duplicate guard: same category and place already open → offer to follow it | "Follow" adds the student; the ticket shows "Reported by N students" | C → B | Prototyped |
 | HELP-03 | Rule-based routing: Furniture, Room change, or any vendor quote needs faculty approval; the rest go straight to maintenance, with faculty informed | A routing checkpoint in the journey states which path was taken | C → B | Prototyped |
-| HELP-04 | Faculty approve with a signature (typed full name + confirmation), decline with a reason, or ask for details | The signature, name and time appear in every portal's journey; decline shows the reason to the student | C → B | Prototyped |
+| HELP-04 | Faculty approve with one tap and a confirmation, decline with a reason, or ask for details | The approver's name and time appear in every portal's journey; decline shows the reason to the student | C → B | Prototyped |
 | HELP-05 | Maintenance accepts a job with an ETA, can send a quote (which triggers approval), starts work, posts quick progress updates with notes, puts the job on hold with a reason, resumes, and marks it fixed with a note | Each action adds a checkpoint visible to the student without reload | C → B | Prototyped |
 | HELP-06 | Student ticket journey: done checkpoints (time, actor, note), one current checkpoint naming who it's waiting on, and upcoming checkpoints | The current step is always named; a declined ticket shows as blocked | C → B | Prototyped |
-| HELP-07 | Student closes the loop: confirm the fix (optional 1–5 rating) or reopen with a note | Reopen notifies maintenance and returns the job to In progress | C → B | Prototyped |
+| HELP-07 | A fixed ticket closes when maintenance marks it fixed; the student is told and can reopen it with a note | Reopen notifies maintenance and returns the job to In progress | C → B | Prototyped |
 | HELP-08 | Student replies to a faculty request for details | The ticket returns to faculty approval with the reply in the journey | C → B | Prototyped |
 | HELP-09 | Cross-portal notifications with unread badges and a "New for you" list | Badge clears only for the portal being viewed | C → B | Prototyped |
 | HELP-10 | Accessible by design: real controls, labels, visible focus, 44px targets, status never shown by colour alone, reduced-motion respected | axe check shows no critical issues (to be run on the production build) | B | Proposed |
@@ -207,3 +217,4 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | 1.3 | 2026-11-16 | Prashant C (with Claude) | Added HELP-11 (workbook navigation), 6.8 Student profile (PROF-01–02) and 6.9 Placements (PLC-01–05) |
 | 1.4 | 2026-11-28 | Prashant C (with Claude) | Added 6.10 Student portal (SRCH, HOME, TT, MESS, RES, FDBK, OUT, ADD items) with provisional decisions D1–D6 |
 | 1.5 | 2026-11-28 | Prashant C (with Claude) | 18 student-portal items set to Prototyped; D1 and D6 updated for XIME's PGDM |
+| 1.6 | 2026-11-29 | Prashant C (with Claude) | Help Centre interaction decided and fixed in the build (6.7); HELP-04 and HELP-07 follow it |
