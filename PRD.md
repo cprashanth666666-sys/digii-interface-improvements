@@ -4,7 +4,7 @@
 |---|---|
 | Product | Digii (Digiicampus) admin experience: legacy shell + V2 modules |
 | Document owner | Prashant C |
-| Status | Draft v1.0 |
+| Status | Draft v1.5 |
 | Created | 2026-11-14 |
 | Evidence | [Interface review & risk analysis](docs/superpowers/plans/2026-11-14-digii-admin-interface-review.md) |
 | Process | [Safe change process](docs/SAFE-CHANGE-PROCESS.md) |
@@ -147,6 +147,41 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | PLC-04 | A student sees their own placement status | Status, company, role and next round shown in Student › Placements | C → B | Prototyped |
 | PLC-05 | "Shortlisted students only" updates reach only shortlisted students | Students not on the shortlist do not see the update | B | Proposed |
 
+### 6.10 Student portal (P1)
+**Problem:** Students find timetables, mess timings, results and outpass rules in different places, and the official channel is noisy. Source: the team's ideation notes; the live student side of Digii has not been reviewed yet (see ADD-01). Design: [student portal plan](docs/superpowers/specs/2026-11-28-digii-student-portal-design.md). Prototype: `prototypes/help-centre-app/` (modules in `src/`, tests in `tests/`).
+
+**Provisional decisions** (the plan's proposed defaults, used by the prototype until the institution signs off):
+| # | Decision | Provisional answer |
+|---|---|---|
+| D1 | Outpass without approval | Day outing: leave in an hourly gate slot between 06:00 and 20:00, back by 21:00; instant pass, warden and guardian informed. Overnight or leave: warden approves. (No under-18 rule: XIME PGDM students are graduates on a compulsory residential programme.) Slot size and curfew are sample values. |
+| D2 | Feedback anonymity | Anonymous; faculty see results only with 5 or more replies |
+| D3 | Sentiment scores | Used to sort and summarise only; a person reads comments before acting |
+| D4 | Messenger "private space" | Deferred until the scope is decided |
+| D5 | Who may post to Home | Named publishers; a category and audience on every post; students can mute non-mandatory categories |
+| D6 | Source of timetable, mess and marks data | One shared sample model shaped on XIME Bangalore's public PGDM structure (trimesters, Term 2 core courses, 85% attendance bar, end-term up to 40%); ask the vendor which Digii modules own the real data |
+
+| ID | Requirement | Acceptance criteria | Lane | Status |
+|---|---|---|---|---|
+| SRCH-01 | One search across the student portal | A query returns grouped results (notices, tickets, timetable, mess, results, outpass) with counts, and opening one goes to it | C → B | Prototyped |
+| HOME-01 | Home shows news, official updates and achievements | Each post has a category, publisher and date; students filter by category | C → B | Prototyped |
+| HOME-02 | Event announcements without spam | Only named publishers post; each post targets an audience; the same post twice within 7 days is refused | C → B | Prototyped |
+| ADD-06 | Notification preferences | Official posts cannot be muted; other categories can; only urgent posts send a notification | C → B | Prototyped |
+| TT-01 | Timetable updates itself | A faculty change to a session reaches only the students enrolled in that course, marked "Changed" with the reason; a move that clashes with the faculty member's or any enrolled student's class is refused | C → B | Prototyped |
+| TT-02 | Holidays highlighted | Holidays are labelled in text in the week view and their classes are not shown | C → B | Prototyped |
+| ADD-03 | Attendance by subject | Each subject shows held, attended and %; below 75% shows how many classes are needed | C → B | Prototyped |
+| MESS-01 | Consistent mess timetable with venue | Every meal shows time and venue; a change is announced | C → B | Prototyped |
+| MESS-02 | Special mess events | An event shows date, time and place, on the mess page and the notice board | C → B | Prototyped |
+| RES-01 | Transparent scores | Every component shows weight, marks and weighted marks; they add up to the total | C → B | Prototyped |
+| RES-02 | Results in a separate tab | A Results tab; unpublished results are not shown | C → B | Prototyped |
+| ADD-05 | Marks query | A student raises a query on a component; faculty answer it; a revised mark updates the total | C → B | Prototyped |
+| FDBK-01 | Rating in feedback | Each question takes a 1–5 rating; one response per student per form | C → B | Prototyped |
+| FDBK-02 | Dynamic submission time | Each form has open and close times; outside them submission is refused | C → B | Prototyped |
+| FDBK-03 | Sentiment and analytics | Averages, response count and sentiment shown only after the form closes and with 5+ replies; responses kept in an order that cannot be linked to respondents; no alert per reply; sentiment labelled as machine-suggested | C → B | Prototyped |
+| OUT-01 | Outpass booked like a ticket | Pick a slot with visible capacity; get a pass code at once; a full slot cannot be booked | C → B | Prototyped |
+| OUT-02 | Informatory outpass | Day outings within D1 rules need no approval; guardian and warden are informed; the gate allows exit only from 30 min before to 60 min after the booked slot; an unused pass expires; the gate logs exit and return; late returns are flagged | C → B | Prototyped |
+| ADD-04 | One deadlines view | Assignments, quizzes, fees, feedback forms and outpass returns in due order | C → B | Prototyped |
+| MSG-01 | Messenger private space | Scope decided (D4) | — | Deferred |
+
 ## 7. Release plan
 1. **Phase 1 (P0):** SEC-*, PRV-*, A11Y-*. Ship through vendor staging, then a pilot tenant.
 2. **Phase 2 (P1):** NAV-*, UI-01, UI-03. Prototype first (Lane C).
@@ -170,3 +205,5 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | 1.1 | 2026-11-14 | Prashant C (with Claude) | NAV-01–06 and A11Y-03 set to Prototyped; added prototype link and `Prototyped` status |
 | 1.2 | 2026-11-14 | Prashant C (with Claude) | Added section 6.7 Campus Help Centre (HELP-01–10) with a 3-portal prototype and DESIGN.md |
 | 1.3 | 2026-11-16 | Prashant C (with Claude) | Added HELP-11 (workbook navigation), 6.8 Student profile (PROF-01–02) and 6.9 Placements (PLC-01–05) |
+| 1.4 | 2026-11-28 | Prashant C (with Claude) | Added 6.10 Student portal (SRCH, HOME, TT, MESS, RES, FDBK, OUT, ADD items) with provisional decisions D1–D6 |
+| 1.5 | 2026-11-28 | Prashant C (with Claude) | 18 student-portal items set to Prototyped; D1 and D6 updated for XIME's PGDM |

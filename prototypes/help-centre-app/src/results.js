@@ -1,0 +1,165 @@
+/* Sprint 4: results in their own tab (RES-02), every component shown with weight, marks and weighted marks
+   so they visibly add up to the total (RES-01), and a marks query a faculty member answers (ADD-05).
+   XIME evaluation (xime.org/pgdm): continuous assessment plus an end-term worth up to 40%; 8-point scale A+ to F.
+   Grade cut-offs and every mark here are SAMPLE values; confirm cut-offs with the exam cell. */
+(function () {
+  'use strict';
+  var C = window.DigiiCore, Dd = window.DigiiData, U = window.DigiiUI, esc = U.esc;
+  var ME_FAC = 'meera';
+  var COMP = [['quiz', 'Quiz', 10, 10], ['asg', 'Assignment', 15, 15], ['proj', 'Project and presentation', 15, 20], ['mid', 'Mid-term exam', 20, 30], ['end', 'End-term exam', 40, 60]];
+  var SCALE = [['A+', 8, 85], ['A', 7, 75], ['B+', 6, 65], ['B', 5, 55], ['C+', 4, 50], ['C', 3, 45], ['D', 2, 40], ['F', 0, 0]];
+  var T3 = [
+    ['BST', 'Business Strategy', 'gupta', 3, [8, 12, 17, 22, 44]], ['ENT', 'Entrepreneurship', 'rao', 2, [9, 13, 18, 24, 46]],
+    ['CBE', 'Contemporary Business Environment - II', 'rao', 2, [7, 11, 15, 20, 40]], ['DTA', 'Digital Technologies & AI for Business', 'sen', 3, [9, 14, 18, 25, 50]],
+    ['MPI', 'Marketing Planning and Implementation', 'thomas', 3, [8, 13, 16, 23, 45]], ['HRM', 'Human Resource Management', 'nair', 3, [9, 12, 17, 24, 47]],
+    ['CFN', 'Corporate Finance', 'meera', 3, [7, 12, 16, 23, 42]], ['QAD', 'Quantitative Approaches for Decision Making', 'sen', 3, [6, 11, 14, 19, 38]]
+  ];
+  // Term 5 so far: quiz, assignment and mid-term published; FIN511's project is done and its end-term is entered but not published.
+  var T5 = { FIN511: [8, 13, 17, 25, 48], FIN512: [9, 14, null, 24, null], MKT521: [7, 12, null, 21, null], MKT522: [9, 13, null, 26, null], ITA531: [8, 14, null, 27, null], GM541: [10, 14, null, 25, null] };
+  var courses, queries, view, qd, ans;
+
+  function build() {
+    var out = [];
+    T3.forEach(function (c) {
+      out.push({ id: 'T3-' + c[0], term: 't3', name: c[1], faculty: c[2], credits: c[3], components: COMP.map(function (k, i) { return { id: k[0], name: k[1], weight: k[2], max: k[3], score: c[4][i], published: true }; }) });
+    });
+    Object.keys(T5).forEach(function (cid) {
+      var c = Dd.course(cid), s = T5[cid];
+      out.push({ id: 'T5-' + cid, term: 't5', name: c.name, faculty: c.faculty, credits: c.credits, components: COMP.map(function (k, i) { return { id: k[0], name: k[1], weight: k[2], max: k[3], score: s[i], published: s[i] != null && k[0] !== 'end' }; }) });
+    });
+    return out;
+  }
+  function reset() { courses = build(); queries = []; view = { sub: 'marks', term: 't5', open: {}, all: false }; qd = null; ans = {}; }
+  reset();
+
+  function byId(id) { return courses.filter(function (c) { return c.id === id; })[0]; }
+  function weighted(x) { return x.score / x.max * x.weight; }
+  function totals(c) {
+    var pub = c.components.filter(function (x) { return x.published; }), t = 0, w = 0;
+    pub.forEach(function (x) { t += weighted(x); w += x.weight; });
+    return { total: t, weight: w, complete: pub.length === c.components.length };
+  }
+  function grade(pct) { for (var i = 0; i < SCALE.length; i++) if (pct >= SCALE[i][2]) return SCALE[i]; return SCALE[SCALE.length - 1]; }
+  function tgpa(term) {
+    var cs = courses.filter(function (c) { return c.term === term; }), pts = 0, cr = 0;
+    for (var i = 0; i < cs.length; i++) { var t = totals(cs[i]); if (!t.complete) return null; pts += grade(t.total)[1] * cs[i].credits; cr += cs[i].credits; }
+    return cr ? pts / cr : null;
+  }
+  function openQuery(cid, comp) { return queries.filter(function (q) { return q.course === cid && q.comp === comp && q.student === Dd.me; }).slice(-1)[0] || null; }
+
+  function compRow(c, x) {
+    var q = openQuery(c.id, x.id), right, sub;
+    if (x.published) {
+      var w = weighted(x);
+      sub = x.weight + '% · ' + x.score + ' of ' + x.max + ' marks';
+      right = '<td class="num">' + w.toFixed(2) + '</td>';
+      var h = '<tr data-comp="' + x.id + '" data-w="' + w.toFixed(2) + '"><td><strong>' + x.name + '</strong><br><span class="pm">' + sub + '</span>';
+      if (q && q.status === 'open') h += '<br><span class="ctag warn">Query open</span> <span class="pm">Query sent on ' + esc(Dd.fmtDateTime(new Date(q.at))) + '. Waiting for ' + esc(Dd.facultyName(c.faculty)) + '.</span>';
+      else if (q && q.status === 'upheld') h += '<br><span class="ctag ok">Revised after your query</span> <span class="pm">' + q.oldScore + ' → ' + q.newScore + '. ' + esc(q.answer) + '</span>';
+      else if (q && q.status === 'explained') h += '<br><span class="ctag news">Query answered</span> <span class="pm">No change. ' + esc(q.answer) + '</span>';
+      else h += '<br><button type="button" class="btn btn-t" data-act="rqOpen" data-id="' + c.id + '" data-comp="' + x.id + '">Query this mark</button>';
+      if (qd && qd.course === c.id && qd.comp === x.id) h += '<div class="box stack" style="margin-top:8px">' + U.err(qd.err) + U.field('rq-text', 'What should be rechecked?', U.textarea('rq-text', 'results', 'q', qd.text), 'Your query goes to ' + Dd.facultyName(c.faculty) + '. Be specific: question number and why.') + '<div class="rowflex"><button type="button" class="btn btn-p" data-act="rqSend">Send query</button><button type="button" class="btn btn-s" data-act="rqClose">Cancel</button></div></div>';
+      return h + '</td>' + right + '</tr>';
+    }
+    var why = x.score != null ? 'Not yet published' : x.id === 'end' ? 'After the end-term exam' : 'Not yet held';
+    return '<tr data-comp="' + x.id + '"><td><strong>' + x.name + '</strong><br><span class="pm">' + x.weight + '% · ' + why + '</span></td><td class="num pm">–</td></tr>';
+  }
+  function card(c) {
+    var t = totals(c), g = t.complete ? grade(t.total) : null, hasQ = queries.some(function (q) { return q.course === c.id; }) || (qd && qd.course === c.id);
+    var open = view.all || view.open[c.id] || hasQ;
+    var head = '<article class="post" data-course="' + c.id + '" data-total="' + t.total.toFixed(2) + '"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + esc(Dd.facultyName(c.faculty)) + ' · ' + c.credits + ' credits</p>' +
+      '<p style="margin:0"><span class="mono">' + t.total.toFixed(2) + '</span>' + (t.complete ? ' / 100 · ' : ' so far (' + t.weight + '% assessed) · ') + (g ? '<strong>Grade ' + g[0] + '</strong> (' + g[1] + ' points)' : '<span class="pm">Grade after all marks are published</span>') + '</p>' +
+      '<div><button type="button" class="btn btn-t" style="padding:0" data-act="rsToggle" data-id="' + c.id + '" aria-expanded="' + !!open + '">' + (open ? 'Hide the breakdown' : 'Show the breakdown (' + c.components.length + ' components)') + '</button></div>';
+    if (!open) return head + '</article>';
+    return head + '<table class="dt"><caption class="vh">' + esc(c.name) + ' marks by component</caption><thead><tr><th scope="col">Component</th><th scope="col" class="num">Weighted</th></tr></thead><tbody>' + c.components.map(function (x) { return compRow(c, x); }).join('') +
+      '</tbody><tfoot><tr><td>Total' + (t.complete ? '' : ' so far (' + t.weight + '% of the course)') + '</td><td class="num">' + t.total.toFixed(2) + '</td></tr></tfoot></table></article>';
+  }
+
+  function studentTab() {
+    var openForms = window.DigiiFeedback ? window.DigiiFeedback.openFor(Dd.me).length : 0;
+    var h = '<div class="mhead"><h3>Results</h3></div>' + U.chips('rsSub', [['marks', 'Marks'], ['feedback', 'Course feedback', openForms || null]], view.sub, 'Results sections');
+    if (view.sub === 'feedback') return h + (window.DigiiFeedback ? window.DigiiFeedback.studentView() : '');
+    h += U.chips('rsTerm', [['t5', 'Term 5 (now)'], ['t3', 'Term 3']], view.term, 'Choose a term');
+    var cs = courses.filter(function (c) { return c.term === view.term; }), g = tgpa(view.term);
+    h += view.term === 't3' ? '<div class="kpi"><div><b>' + (g == null ? '–' : g.toFixed(2)) + '</b><span>TGPA out of 8</span></div><div><b>' + cs.length + '</b><span>Courses</span></div><div><b>' + cs.reduce(function (a, c) { return a + c.credits; }, 0) + '</b><span>Credits</span></div></div>' :
+      '<div class="notice blue" role="status">Term 5 is in progress. Marks appear here as each component is published; the end-term exam is worth ' + Dd.institute.endTermMaxWeight + '%.</div>';
+    h += '<div><button type="button" class="btn btn-s" data-act="rsAll" aria-pressed="' + view.all + '">' + (view.all ? 'Collapse all courses' : 'Show every breakdown') + '</button></div><div class="mlist">' + cs.map(card).join('') + '</div>';
+    h += '<details class="box"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">How grades are worked out</summary><p class="pm">Weighted marks = marks ÷ maximum × weight. They add up to the total out of 100. Grade scale (8 points, sample cut-offs): ' + SCALE.map(function (s) { return s[0] + ' ' + s[1] + (s[2] ? ' (' + s[2] + '+)' : ''); }).join(' · ') + '. TGPA is the credit-weighted average of grade points.</p></details>';
+    return h;
+  }
+
+  function facultyTab() {
+    var mine = courses.filter(function (c) { return c.faculty === ME_FAC; });
+    var h = '<div class="mhead"><h3>Marks and queries</h3></div><div class="mlist">' + mine.map(function (c) {
+      var pend = c.components.filter(function (x) { return x.score != null && !x.published; });
+      return '<div class="post"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + (c.term === 't5' ? 'Term 5' : 'Term 3') + ' · ' + (c.term === 't5' ? Dd.studentsOf(c.id.slice(3)).length : Dd.students.filter(function (s) { return s.year === 2; }).length) + ' students</p>' +
+        (pend.length ? '<p style="margin:0">' + pend.map(function (x) { return x.name; }).join(', ') + ' entered, not yet visible to students.</p><div><button type="button" class="btn btn-p" data-act="rsPublish" data-id="' + c.id + '">Publish ' + esc(pend.map(function (x) { return x.name.toLowerCase(); }).join(', ')) + '</button></div>' : '<p class="pm">Everything entered is published.</p>') + '</div>';
+    }).join('') + '</div>';
+    var open = queries.filter(function (q) { return q.status === 'open' && byId(q.course).faculty === ME_FAC; });
+    var done = queries.filter(function (q) { return q.status !== 'open' && byId(q.course).faculty === ME_FAC; });
+    h += '<div class="sec-t">Open marks queries · ' + open.length + '</div>' + (open.length ? '<div class="mlist">' + open.map(function (q) {
+      var c = byId(q.course), x = c.components.filter(function (y) { return y.id === q.comp; })[0], a = ans[q.id] || { mark: '', text: '', err: '' };
+      return '<div class="post stack"><div class="pt">' + esc(c.name) + ' · ' + x.name + '</div><p class="pm">' + esc(Dd.student(q.student).name) + ' · current mark ' + x.score + ' of ' + x.max + ' · ' + esc(Dd.fmtDateTime(new Date(q.at))) + '</p><p>“' + esc(q.text) + '”</p>' + U.err(a.err) +
+        U.field('ra-mark-' + q.id, 'Revised mark (out of ' + x.max + ')', '<input id="ra-mark-' + q.id + '" class="inp mono" type="number" min="0" max="' + x.max + '" step="0.5" inputmode="decimal" data-m="results" data-k="mark" data-id="' + q.id + '" value="' + esc(a.mark) + '">', 'Leave empty if the mark stays the same.') +
+        U.field('ra-text-' + q.id, 'Answer to the student', '<textarea id="ra-text-' + q.id + '" class="inp" rows="2" style="padding:8px 12px" data-m="results" data-k="text" data-id="' + q.id + '">' + esc(a.text) + '</textarea>') +
+        '<div class="rowflex"><button type="button" class="btn btn-p" data-act="raUphold" data-id="' + q.id + '">Revise the mark</button><button type="button" class="btn btn-s" data-act="raExplain" data-id="' + q.id + '">Keep the mark and explain</button></div></div>';
+    }).join('') + '</div>' : '<p class="muted" style="margin:0">No open queries.</p>');
+    if (done.length) h += '<div class="sec-t">Answered</div><div class="mlist">' + done.map(function (q) { var c = byId(q.course); return '<div class="post"><div class="pt">' + esc(c.name) + '</div><p class="pm">' + (q.status === 'upheld' ? 'Revised ' + q.oldScore + ' → ' + q.newScore : 'Explained, no change') + ' · ' + esc(q.answer) + '</p></div>'; }).join('') + '</div>';
+    return h;
+  }
+
+  function sendQuery() {
+    var t = qd.text.trim(), c = byId(qd.course), x = c.components.filter(function (y) { return y.id === qd.comp; })[0];
+    if (t.length < 10) { qd.err = 'Say what should be rechecked, in at least 10 characters.'; return C.rerender(); }
+    var q = { id: 'Q' + (queries.length + 1), course: c.id, comp: x.id, student: Dd.me, text: t, status: 'open', at: Dd.now().toISOString() };
+    queries.push(q); qd = null;
+    if (c.faculty === ME_FAC) C.notify('faculty', 'Marks query: ' + c.name + ' (' + x.name + ') from ' + C.profile().name, 'go:results');
+    C.flash('student', 'Query sent to ' + Dd.facultyName(c.faculty) + '.' + (c.faculty === ME_FAC ? '' : ' (Only Dr. Meera Iyer has a pane in this prototype.)'));
+    C.rerender();
+  }
+  function answer(id, uphold) {
+    var q = queries.filter(function (y) { return y.id === id; })[0], a = ans[id] || { mark: '', text: '' }, c = byId(q.course), x = c.components.filter(function (y) { return y.id === q.comp; })[0];
+    var text = (a.text || '').trim();
+    if (text.length < 5) { ans[id] = Object.assign(a, { err: 'Write an answer the student will see.' }); return C.rerender(); }
+    if (uphold) {
+      var m = parseFloat(a.mark);
+      if (isNaN(m) || m < 0 || m > x.max) { ans[id] = Object.assign(a, { err: 'Enter a revised mark between 0 and ' + x.max + '.' }); return C.rerender(); }
+      if (m === x.score) { ans[id] = Object.assign(a, { err: 'That is the current mark. Use "Keep the mark and explain".' }); return C.rerender(); }
+      q.oldScore = x.score; q.newScore = m; x.score = m; q.status = 'upheld';
+    } else q.status = 'explained';
+    q.answer = text; delete ans[id];
+    C.notify('student', 'Your marks query on ' + c.name + ' was answered' + (uphold ? ': ' + q.oldScore + ' → ' + q.newScore : ''), 'go:results');
+    C.flash('faculty', 'Answer sent to the student.');
+    C.rerender();
+  }
+
+  window.DigiiResults = { all: function () { return courses; }, course: byId, totals: totals, grade: grade, tgpa: tgpa, queries: function () { return queries.slice(); } };
+  C.register({
+    id: 'results',
+    tabs: { student: [['results', 'Results', 20]], faculty: [['results', 'Results', 57]] },
+    render: function (role) { return role === 'faculty' ? facultyTab() : studentTab(); },
+    go: function (role, sub) { if (role === 'student') view.sub = sub === 'feedback' ? 'feedback' : 'marks'; },
+    actions: {
+      rsSub: function (el) { view.sub = el.dataset.v; C.rerender(); },
+      rsTerm: function (el) { view.term = el.dataset.v; qd = null; C.rerender(); },
+      rqOpen: function (el) { qd = { course: el.dataset.id, comp: el.dataset.comp, text: '', err: '' }; C.rerender(); var t = document.getElementById('rq-text'); if (t) t.focus(); },
+      rqClose: function () { qd = null; C.rerender(); },
+      rsToggle: function (el) { var id = el.dataset.id; view.open[id] = !(view.all || view.open[id]); if (view.all && !view.open[id]) { view.all = false; courses.forEach(function (c) { if (c.term === view.term && c.id !== id) view.open[c.id] = true; }); } C.rerender(); },
+      rsAll: function () { view.all = !view.all; view.open = {}; C.rerender(); },
+      rqSend: sendQuery,
+      raUphold: function (el) { answer(el.dataset.id, true); },
+      raExplain: function (el) { answer(el.dataset.id, false); },
+      rsPublish: function (el) { var c = byId(el.dataset.id); c.components.forEach(function (x) { if (x.score != null) x.published = true; }); if (Dd.enrolled(Dd.me, c.id.slice(3))) C.notify('student', 'New marks published: ' + c.name, 'go:results'); C.flash('faculty', 'Published to students.'); C.rerender(); }
+    },
+    input: function (el) {
+      if (el.dataset.k === 'q') { if (qd) qd.text = el.value; return; }
+      var id = el.dataset.id; ans[id] = ans[id] || { mark: '', text: '', err: '' }; ans[id][el.dataset.k] = el.value;
+    },
+    search: function (q) {
+      return courses.filter(function (c) { return c.name.toLowerCase().indexOf(q) !== -1; }).map(function (c) {
+        var t = totals(c); return { group: 'Results', key: 'R-' + c.id, title: c.name, sub: (c.term === 't5' ? 'Term 5' : 'Term 3') + ' · ' + (t.complete ? 'Grade ' + grade(t.total)[0] : 'in progress'), link: 'go:results' };
+      });
+    },
+    reset: reset
+  });
+})();
