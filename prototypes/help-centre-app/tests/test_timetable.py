@@ -9,8 +9,6 @@ def go(page, portal, v):
 
 def student_day(page, key):
     go(page, "student", "tt")
-    s = pane(page, "student")
-    s.locator(f'[data-act="ttDay"][data-v="{key}"]').click()
     return pane(page, "student").locator(f'[data-day="{key}"]').inner_text()
 
 
@@ -32,7 +30,6 @@ def test_view_as_another_student_changes_section_and_electives(app):
     page = app()
     go(page, "student", "tt")
     pane(page, "student").locator("#tt-as").select_option("fatima")
-    pane(page, "student").locator('[data-act="ttDay"][data-v="2026-11-30"]').click()
     assert periods(page, "2026-11-30") == ["APD G2 08:00", "APD G2 09:00", "BM&IMC G2 10:25", "ERP 11:45", "MA G2 14:00", "MA G2 15:20", "IB-A 16:35"]
 
 
@@ -41,13 +38,11 @@ def test_thursday_extended_class_and_placement_talks_are_personal(app):
     go(page, "student", "tt")
     pane(page, "student").locator('[data-act="ttWeek"][data-v="1"]').click()  # Thu 3 Dec is a holiday, use Thu 10 Dec
     s = pane(page, "student")
-    s.locator('[data-act="ttDay"][data-v="2026-12-10"]').click()
     mine = periods(page, "2026-12-10")
     assert "MA G1 15:15" in mine
     assert "Placement Talks & Club Activities" not in pane(page, "student").locator('[data-day="2026-12-10"]').inner_text()
     s.locator("#tt-as").select_option("priya")
     s = pane(page, "student")
-    s.locator('[data-act="ttDay"][data-v="2026-12-10"]').click()
     assert "Placement Talks & Club Activities" in s.locator('[data-day="2026-12-10"]').inner_text()
 
 
@@ -78,20 +73,44 @@ def test_popup_shows_the_room_note_for_apd_g1_on_tuesday(app):
     page = app()
     go(page, "student", "tt")
     pane(page, "student").locator("#tt-as").select_option("neha")
-    pane(page, "student").locator('[data-act="ttDay"][data-v="2026-12-01"]').click()
     pane(page, "student").locator('[data-day="2026-12-01"] [data-act="ttOpen"][data-unit="APD G1"][data-start="15:20"]').click()
     txt = page.locator('[role="dialog"]').inner_text()
     assert "Agile Product Development" in txt and "G1" in txt and "Held in G1" in txt
 
 
-def test_week_view_lists_my_periods_by_day(app):
+def test_grid_is_the_default_view_like_the_sheet(app):
     page = app()
     go(page, "student", "tt")
-    pane(page, "student").locator('[data-act="ttMode"][data-v="week"]').click()
-    grid = pane(page, "student").locator("[data-week]")
+    s = pane(page, "student")
+    grid = s.locator("table[data-grid]")
     assert grid.count() == 1
-    mon = grid.locator('[data-col="2026-11-30"]').inner_text()
-    assert "MA G1" in mon and "IB" in mon
+    heads = grid.locator("thead th").all_inner_texts()
+    assert heads[1:] == ["08:00–09:00", "09:00–10:10", "10:25–11:35", "11:45–12:55", "14:00–15:10", "15:20–16:30", "16:35–17:45", "17:50–19:00"]
+    rows = grid.locator("tbody tr").evaluate_all("els => els.map(e => e.dataset.day)")
+    assert rows == ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]
+    mon = grid.locator('tr[data-day="2026-11-30"] td').evaluate_all("els => els.map(e => e.innerText.trim().split(String.fromCharCode(10))[0])")
+    assert mon == ["", "", "", "MA G1", "", "", "IB", ""]
+    sat = s.locator('table[data-grid-sat] tr[data-day="2026-12-05"]').inner_text()
+    assert "AIM" in sat and "VA&AI G1" in sat
+    assert "Marketing Analytics" in s.locator("[data-key-list]").inner_text()
+
+
+def test_long_periods_span_their_columns(app):
+    page = app()
+    go(page, "student", "tt")
+    pane(page, "student").locator('[data-act="ttWeek"][data-v="1"]').click()
+    cell = pane(page, "student").locator('tr[data-day="2026-12-10"] td', has=page.locator('[data-unit="MA G1"][data-start="15:15"]'))
+    assert int(cell.get_attribute("colspan") or 1) >= 2
+
+
+def test_list_view_is_still_available(app):
+    page = app()
+    go(page, "student", "tt")
+    pane(page, "student").locator('[data-act="ttMode"][data-v="list"]').click()
+    s = pane(page, "student")
+    assert s.locator("table[data-grid]").count() == 0
+    s.locator('[data-act="ttDay"][data-v="2026-11-30"]').click()
+    assert pane(page, "student").locator('section[data-day="2026-11-30"] [data-unit="MA G1"]').count() == 1
 
 
 # ---------------- faculty: reschedule, cancel, add ----------------
@@ -137,9 +156,9 @@ def test_move_to_next_free_slot_tells_only_that_group(app):
     assert sorted(log[-1]["recipients"]) == ["ananya", "neha"]
     assert page.evaluate("DigiiCore.state().unread.student") == before + 1
     go(page, "student", "tt")
-    pane(page, "student").locator('[data-act="ttDay"][data-v="2026-12-04"]').click()
     day = pane(page, "student").locator('[data-day="2026-12-04"]').inner_text()
-    assert "Moved" in day and "Moved to Fri 4 Dec, 17:50" in day and "Faculty at a conference" in day
+    assert "Moved" in day and "Moved to Fri 4 Dec, 17:50" in day
+    assert "Faculty at a conference" in pane(page, "student").locator("[data-changes]").inner_text()
 
 
 def test_moving_onto_a_busy_slot_is_refused(app):
@@ -159,7 +178,9 @@ def test_cancel_shows_struck_with_reason(app):
     pane(page, "faculty").locator("#tt-reason").fill("Faculty unwell")
     pane(page, "faculty").locator('[data-act="ttSave"]').click()
     day = student_day(page, "2026-11-30")
-    assert "Cancelled" in day and "Faculty unwell" in day
+    assert "Cancelled" in day
+    pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"][data-state="cancelled"]').click()
+    assert "Faculty unwell" in page.locator('[role="dialog"]').inner_text()
 
 
 def test_faculty_adds_a_session_marked_new_and_students_are_told(app):
@@ -220,7 +241,7 @@ def test_timetable_screens_accessible_and_fit_phone(app):
     pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"]').first.click()
     assert a11y_issues(page, "body") == [] and not overflows(page)
     page.keyboard.press("Escape")
-    pane(page, "student").locator('[data-act="ttMode"][data-v="week"]').click()
+    pane(page, "student").locator('[data-act="ttMode"][data-v="list"]').click()
     assert a11y_issues(page) == [] and not overflows(page)
     layout(page, "faculty")
     go(page, "faculty", "tt")
@@ -260,8 +281,10 @@ def test_cancelling_a_moved_class_shows_it_cancelled_at_the_new_time(app):
     assert page.evaluate(f"DigiiTimetable.cancel('{key}', 'Faculty unwell')") == ""
     assert "Mon 30 Nov 17:50 cancelled" in page.evaluate("DigiiTimetable.log().slice(-1)[0].text")
     student_day(page, "2026-11-30")
-    late = pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"][data-start="17:50"]').inner_text()
-    assert "Cancelled" in late and "Faculty unwell" in late
+    late = pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"][data-start="17:50"]')
+    assert "Cancelled" in late.inner_text()
+    late.click()
+    assert "Faculty unwell" in page.locator('[role="dialog"]').inner_text()
 
 
 def test_a_class_is_never_moved_into_a_shorter_slot(app):

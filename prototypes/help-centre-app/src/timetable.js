@@ -9,11 +9,12 @@
   var C = window.DigiiCore, Dd = window.DigiiData, U = window.DigiiUI, esc = U.esc;
   var BAR = Dd.institute.attendanceBar, HORIZON = 14;
   var WEEKDAY = Dd.slots.weekday.map(function (s) { return { id: s[0], start: s[1], end: s[2] }; });
-  var SATURDAY = Dd.slots.saturday.filter(function (s) { return s[0] !== 'a5'; }).map(function (s) { return { id: s[0], start: s[1], end: s[2] }; });
+  var SAT_ALL = Dd.slots.saturday.map(function (s) { return { id: s[0], start: s[1], end: s[2] }; });
+  var SATURDAY = SAT_ALL.filter(function (s) { return s.id !== 'a5'; });
   var ACTIVE = { normal: 1, movedIn: 1, added: 1 };
   var overrides, added, log, view, fac, seq;
   function blankFac() { return { open: null, mode: 'next', choice: '', pick: '', reason: '', err: '', addUnit: '', addSlot: '', addReason: '', addErr: '' }; }
-  function reset() { overrides = {}; added = []; log = []; seq = 1; view = { as: Dd.me, week: 0, day: null, mode: 'day', popup: null }; fac = blankFac(); }
+  function reset() { overrides = {}; added = []; log = []; seq = 1; view = { as: Dd.me, week: 0, day: null, mode: 'grid', popup: null }; fac = blankFac(); }
   reset();
 
   function mins(t) { var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1]); }
@@ -168,11 +169,57 @@
     if (h) return x + '<div><span class="ctag event">Holiday: ' + esc(h.name) + '</span></div><p class="pm" style="margin:0">No classes.</p></section>';
     return x + (list.length ? list.map(function (o) { return periodBtn(o, false); }).join('') : '<p class="pm" style="margin:0">No classes.</p>') + '</section>';
   }
-  function weekGrid(days, sid) {
-    return '<div class="scrollx" data-week><div class="tt-week">' + days.map(function (d) {
-      var k = Dd.dateKey(d), h = Dd.holidayOn(d), list = dayFor(sid, k);
-      return '<div class="tt-col" data-col="' + k + '"><div class="dh">' + esc(Dd.fmtDay(d)) + '</div>' + (h ? '<span class="ctag event">Holiday</span>' : list.length ? list.map(function (o) { return periodBtn(o, true); }).join('') : '<p class="pm">No classes</p>') + '</div>';
-    }).join('') + '</div></div>';
+  /* grid like the sheet: one row per day, one column per time slot; a period spans the slots it overlaps */
+  function streamOf(o) { if (o.common) return 'common'; var u = Dd.unit(o.unit); return u ? String(u.stream).replace(/[^A-Za-z0-9]/g, '') : 'x'; }
+  function cellLine(o) {
+    if (o.state === 'movedOut') return 'Moved to ' + Dd.fmtDay(Dd.fromKey(o.ov.date)) + ', ' + o.ov.start;
+    if (o.state === 'movedIn') return 'Moved from ' + Dd.fmtDay(Dd.fromKey(o.from.date)) + ', ' + o.from.start;
+    if (o.state === 'cancelled') return 'Cancelled';
+    if (o.state === 'added') return 'Extra session';
+    return '';
+  }
+  function cellBtn(o, slot) {
+    var cls = o.state === 'cancelled' || o.state === 'movedOut' ? ' cx' : o.state !== 'normal' ? ' chg' : '';
+    var off = !slot || slot.start !== o.start || slot.end !== o.end;
+    var meta = (off ? o.start + '–' + o.end + (o.room ? ' · ' : '') : '') + (o.room || '');
+    return '<button type="button" class="tt-c st-' + streamOf(o) + cls + '" data-act="ttOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit || o.common) + '" data-start="' + o.start + '" data-date="' + o.date + '" data-state="' + o.state + '">' +
+      '<span class="tt-n">' + esc(title(o)) + '</span>' + (meta ? '<span class="tt-r">' + esc(meta) + '</span>' : '') + (stateTag(o) ? '<span>' + stateTag(o) + '</span>' : '') +
+      (cellLine(o) && o.state !== 'cancelled' && o.state !== 'added' ? '<span class="tt-r">' + esc(cellLine(o)) + '</span>' : '') + '</button>';
+  }
+  function gridRow(d, sid, slots) {
+    var k = Dd.dateKey(d), h = Dd.holidayOn(d), today = Dd.dateKey(Dd.now()) === k;
+    var th = '<th scope="row" class="tt-day' + (today ? ' today' : '') + '">' + esc(Dd.fmtDay(d)) + (today ? '<br><span class="ctag news">Today</span>' : '') + '</th>';
+    if (h) return '<tr data-day="' + k + '" class="hol">' + th + '<td colspan="' + slots.length + '"><span class="ctag event">Holiday: ' + esc(h.name) + '</span> No classes.</td></tr>';
+    var groups = [];
+    dayFor(sid, k).forEach(function (o) {
+      var a = -1, b = -1;
+      slots.forEach(function (s, i) { if (mins(o.start) < mins(s.end) && mins(s.start) < mins(o.end)) { if (a < 0) a = i; b = i; } });
+      if (a < 0) { a = b = slots.reduce(function (best, s, i) { return Math.abs(mins(s.start) - mins(o.start)) < Math.abs(mins(slots[best].start) - mins(o.start)) ? i : best; }, 0); }
+      var g = groups.filter(function (x) { return a <= x.b && x.a <= b; })[0];
+      if (g) { g.a = Math.min(g.a, a); g.b = Math.max(g.b, b); g.items.push(o); } else groups.push({ a: a, b: b, items: [o] });
+    });
+    groups.sort(function (x, y) { return x.a - y.a; });
+    var tds = '', i = 0;
+    groups.forEach(function (g) {
+      for (; i < g.a; i++) tds += '<td></td>';
+      tds += '<td' + (g.b > g.a ? ' colspan="' + (g.b - g.a + 1) + '"' : '') + '>' + g.items.sort(function (x, y) { return mins(x.start) - mins(y.start); }).map(function (o) { return cellBtn(o, g.a === g.b ? slots[g.a] : null); }).join('') + '</td>';
+      i = g.b + 1;
+    });
+    for (; i < slots.length; i++) tds += '<td></td>';
+    return '<tr data-day="' + k + '"' + (today ? ' class="today"' : '') + '>' + th + tds + '</tr>';
+  }
+  function gridTable(attr, label, days, sid, slots) {
+    return '<div class="scrollx tt-gridwrap"><table class="tt-grid" ' + attr + '><caption class="vh">' + esc(label) + '</caption><thead><tr><th scope="col" class="tt-day">Day</th>' +
+      slots.map(function (s) { return '<th scope="col">' + s.start + '–' + s.end + '</th>'; }).join('') + '</tr></thead><tbody>' + days.map(function (d) { return gridRow(d, sid, slots); }).join('') + '</tbody></table></div>';
+  }
+  function keyList(sid) {
+    return '<details class="box" data-key-list open><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">Key: your courses</summary><ul class="tt-key">' + Dd.coursesOf(sid).map(function (u) {
+      return '<li><span class="tt-sw st-' + String(u.stream).replace(/[^A-Za-z0-9]/g, '') + '" aria-hidden="true"></span><strong>' + esc(u.id.replace(/^IB-[A-D]$/, 'IB')) + '</strong> · ' + esc(u.name + (u.group ? ' (' + u.group + ')' : '')) + ' · ' + esc(u.room) + ' · ' + esc(u.facultyName) + '</li>';
+    }).join('') + '</ul></details>';
+  }
+  function gridView(days, sid) {
+    return gridTable('data-grid', 'Your timetable, Monday to Friday', days.slice(0, 5), sid, WEEKDAY) +
+      '<div class="sec-t" style="margin-top:4px">Saturday</div>' + gridTable('data-grid-sat', 'Your timetable, Saturday', days.slice(5), sid, SAT_ALL) + keyList(sid);
   }
   function changesBox(sid, days) {
     var keys = days.map(Dd.dateKey);
@@ -211,10 +258,10 @@
     h += '<p class="pm" style="margin:0">Your courses: ' + Dd.unitsOf(sid).map(function (u) { return esc(u.replace(/^IB-[A-D]$/, 'IB')); }).join(' · ') + '</p>';
     h += U.field('tt-as', 'Preview as (demo)', U.select('tt-as', 'timetable', 'as', Dd.students.filter(function (x) { return x.year === 2; }).map(function (x) { return [x.id, x.name + ' · Section ' + x.section]; }), sid));
     h += changesBox(sid, days);
-    h += U.chips('ttMode', [['day', 'Day'], ['week', 'Week']], view.mode, 'Timetable view');
+    h += U.chips('ttMode', [['grid', 'Grid'], ['list', 'List']], view.mode, 'Timetable view');
     h += '<div class="rowflex"><button type="button" class="btn btn-s" data-act="ttWeek" data-v="-1">Previous week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="0" aria-pressed="' + (view.week === 0) + '">This week</button><button type="button" class="btn btn-s" data-act="ttWeek" data-v="1">Next week</button></div>';
-    h += '<p class="pm" style="margin:0">Week of ' + esc(Dd.fmtDay(days[0])) + '. Tap a period for details.</p>';
-    if (view.mode === 'week') h += weekGrid(days, sid);
+    h += '<p class="pm" style="margin:0">Week of ' + esc(Dd.fmtDay(days[0])) + '. Tap a period for details' + (view.mode === 'grid' ? '; scroll sideways on a phone' : '') + '.</p>';
+    if (view.mode === 'grid') h += gridView(days, sid);
     else {
       h += '<div class="sub" role="group" aria-label="Choose a day">' + days.map(function (d) { var dk = Dd.dateKey(d); return '<button type="button" class="mchip" data-act="ttDay" data-v="' + dk + '" aria-pressed="' + (dk === k) + '">' + Dd.DAYS[d.getDay()] + ' ' + d.getDate() + '</button>'; }).join('') + '</div>';
       h += dayCard(k, sid);
