@@ -33,7 +33,7 @@
     Object.keys(overrides).forEach(function (key) {
       var ov = overrides[key]; if (ov.type !== 'move' || ov.date !== k) return;
       var p = key.split('@'), t = Dd.template.filter(function (x) { return x.tid === p[0]; })[0];
-      if (t) out.push(Object.assign(item(t, key, k), { state: 'movedIn', start: ov.start, end: ov.end, room: ov.room, ov: ov, from: { date: p[1], start: t.start } }));
+      if (t) out.push(Object.assign(item(t, key, k), { state: ov.cancelled ? 'cancelled' : 'movedIn', start: ov.start, end: ov.end, room: ov.room, ov: ov, from: { date: p[1], start: t.start } }));
     });
     added.forEach(function (a) { if (a.date === k) out.push({ key: a.key, date: k, unit: a.unit, common: null, start: a.start, end: a.end, room: a.room, roomNote: '', block: 'Extra session', rows: [], exceptUnits: [], note: '', state: 'added', ov: a }); });
     return out.sort(function (a, b) { return mins(a.start) - mins(b.start); });
@@ -74,6 +74,7 @@
         if (out.length >= want) return;
         if (i === 0 && mins(s.start) <= mins(startT)) return;
         if (at(k, s.start) <= nowD) return;
+        if (o && mins(s.end) - mins(s.start) < mins(o.end) - mins(o.start)) return;
         if (!busy(k, s.start, s.end, key)) out.push({ date: k, start: s.start, end: s.end });
       });
     }
@@ -99,6 +100,7 @@
     var o = find(key); if (!o || !o.unit) return 'Class not found.';
     if (o.state === 'added') return 'Cancel this extra session and add it again at the new time.';
     var err = validate(target, reason, key); if (err) return err;
+    if (mins(target.end) - mins(target.start) < mins(o.end) - mins(o.start)) return 'That slot is shorter than the class (' + (mins(o.end) - mins(o.start)) + ' minutes). Choose a longer free slot.';
     var t = Dd.template.filter(function (x) { return x.tid === key.split('@')[0]; })[0], room = (t && t.room) || Dd.unit(o.unit).room;
     var origDate = key.split('@')[1], origStart = t ? t.start : o.start;
     overrides[key] = { type: 'move', date: target.date, start: target.start, end: target.end, room: room, reason: reason.trim(), at: Dd.now().toISOString() };
@@ -108,7 +110,9 @@
   function cancel(key, reason) {
     var o = find(key); if (!o || !o.unit) return 'Class not found.';
     if (String(reason || '').trim().length < 3) return 'Give a reason students will see.';
+    if (o.state === 'cancelled') return 'This class is already cancelled.';
     if (o.state === 'added') added = added.filter(function (a) { return a.key !== key; });
+    else if (overrides[key] && overrides[key].type === 'move') overrides[key].cancelled = { reason: reason.trim(), at: Dd.now().toISOString() };
     else overrides[key] = { type: 'cancel', reason: reason.trim(), at: Dd.now().toISOString() };
     record({ key: key, unit: o.unit, date: o.date }, 'cancel', unitLabel(o.unit) + ': ' + Dd.fmtDay(Dd.fromKey(o.date)) + ' ' + o.start + ' cancelled. Reason: ' + reason.trim());
     return '';
@@ -145,7 +149,7 @@
     return '';
   }
   function stateLine(o) {
-    if (o.state === 'cancelled') return 'Reason: ' + o.ov.reason;
+    if (o.state === 'cancelled') return 'Reason: ' + (o.ov.cancelled ? o.ov.cancelled.reason : o.ov.reason);
     if (o.state === 'movedOut') return 'Moved to ' + Dd.fmtDay(Dd.fromKey(o.ov.date)) + ', ' + o.ov.start + '. Reason: ' + o.ov.reason;
     if (o.state === 'movedIn') return 'Moved from ' + Dd.fmtDay(Dd.fromKey(o.from.date)) + ', ' + o.from.start + '. Reason: ' + o.ov.reason;
     if (o.state === 'added') return 'Added: ' + o.ov.reason;
@@ -154,7 +158,7 @@
   function periodBtn(o, compact) {
     var u = o.unit ? Dd.unit(o.unit) : null, cls = o.state === 'cancelled' || o.state === 'movedOut' ? ' cx' : o.state !== 'normal' ? ' chg' : '';
     var sub = u ? u.name + ' · ' + o.room : (o.note || 'For your section');
-    return '<button type="button" class="tt-p' + cls + (o.common ? ' common' : '') + '" data-act="ttOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit || o.common) + '" data-start="' + o.start + '" data-date="' + o.date + '">' +
+    return '<button type="button" class="tt-p' + cls + (o.common ? ' common' : '') + '" data-act="ttOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit || o.common) + '" data-start="' + o.start + '" data-date="' + o.date + '" data-state="' + o.state + '">' +
       '<span class="tt-t mono">' + o.start + '–' + o.end + '</span><span class="tt-n">' + esc(title(o)) + ' ' + stateTag(o) + '</span>' + (compact ? '' : '<span class="pm">' + esc(sub) + '</span>') +
       (stateLine(o) && !compact ? '<span class="pm tt-why">' + esc(stateLine(o)) + '</span>' : '') + '</button>';
   }
@@ -179,7 +183,7 @@
   function popup(sid) {
     if (!view.popup) return '';
     var k = view.popup.split('@')[1], list = onDate(k).concat(overrides[view.popup] && overrides[view.popup].date ? onDate(overrides[view.popup].date) : []);
-    var o = list.filter(function (x) { return x.key === view.popup && x.date === view.popupDate; })[0] || list.filter(function (x) { return x.key === view.popup; })[0];
+    var o = list.filter(function (x) { return x.key === view.popup && x.date === view.popupDate && x.state === view.popupState; })[0] || list.filter(function (x) { return x.key === view.popup && x.date === view.popupDate; })[0] || list.filter(function (x) { return x.key === view.popup; })[0];
     if (!o) return '';
     var u = o.unit ? Dd.unit(o.unit) : null, rows = [];
     rows.push(['When', Dd.fmtDay(Dd.fromKey(o.date)) + ', ' + o.start + '–' + o.end]);
@@ -313,12 +317,12 @@
 
   /* ---------- popup open/close, Esc and focus trap ---------- */
   function openPopup(el) {
-    view.popup = el.dataset.key; view.popupDate = el.dataset.date; C.rerender();
+    view.popup = el.dataset.key; view.popupDate = el.dataset.date; view.popupState = el.dataset.state; C.rerender();
     var c = document.getElementById('tt-dialog-close'); if (c) c.focus();
   }
   function closePopup() {
-    var key = view.popup, d = view.popupDate; view.popup = null; view.popupDate = null; C.rerender();
-    if (key) { var b = document.querySelector('[data-act="ttOpen"][data-key="' + CSS.escape(key) + '"][data-date="' + d + '"]') || document.querySelector('[data-act="ttOpen"][data-key="' + CSS.escape(key) + '"]'); if (b) b.focus(); }
+    var key = view.popup, d = view.popupDate, st = view.popupState; view.popup = null; view.popupDate = null; view.popupState = null; C.rerender();
+    if (key) { var sel = '[data-act="ttOpen"][data-key="' + CSS.escape(key) + '"]'; var b = document.querySelector(sel + '[data-date="' + d + '"][data-state="' + st + '"]') || document.querySelector(sel + '[data-date="' + d + '"]') || document.querySelector(sel); if (b) b.focus(); }
   }
   document.addEventListener('keydown', function (e) {
     if (!view.popup) return;

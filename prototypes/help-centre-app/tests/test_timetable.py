@@ -235,3 +235,40 @@ def test_international_business_shows_my_section_room_and_faculty(app):
     txt = page.locator('[role="dialog"]').inner_text()
     assert "1st Batch Hall" in txt and "Prof. Krishna Kumar" in txt and "Section B" in txt
     assert page.evaluate("DigiiData.template.filter(t => t.unit && !t.room).length") == 0
+
+
+# ---------------- review fixes ----------------
+
+def ma_key(page, date):
+    return page.evaluate(f"DigiiTimetable.occurrencesFor('dr-manoj-kumar').find(o => o.unit === 'MA G1' && o.date === '{date}').key")
+
+
+def test_same_day_move_popup_shows_the_new_time(app):
+    page = app()
+    key = ma_key(page, "2026-11-30")
+    assert page.evaluate(f"DigiiTimetable.move('{key}', {{date: '2026-11-30', start: '17:50', end: '19:00'}}, 'Room clash')") == ""
+    student_day(page, "2026-11-30")
+    pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"][data-start="17:50"]').click()
+    txt = page.locator('[role="dialog"]').inner_text()
+    assert "17:50" in txt and "Moved from" in txt and "11:45–12:55" not in txt
+
+
+def test_cancelling_a_moved_class_shows_it_cancelled_at_the_new_time(app):
+    page = app()
+    key = ma_key(page, "2026-11-30")
+    page.evaluate(f"DigiiTimetable.move('{key}', {{date: '2026-11-30', start: '17:50', end: '19:00'}}, 'Room clash')")
+    assert page.evaluate(f"DigiiTimetable.cancel('{key}', 'Faculty unwell')") == ""
+    assert "Mon 30 Nov 17:50 cancelled" in page.evaluate("DigiiTimetable.log().slice(-1)[0].text")
+    student_day(page, "2026-11-30")
+    late = pane(page, "student").locator('[data-day="2026-11-30"] [data-act="ttOpen"][data-start="17:50"]').inner_text()
+    assert "Cancelled" in late and "Faculty unwell" in late
+
+
+def test_a_class_is_never_moved_into_a_shorter_slot(app):
+    page = app()
+    key = ma_key(page, "2026-12-04")
+    for s in page.evaluate(f"DigiiTimetable.freeSlots('{key}', 6)"):
+        h1, m1 = map(int, s["start"].split(":")); h2, m2 = map(int, s["end"].split(":"))
+        assert (h2 * 60 + m2) - (h1 * 60 + m1) >= 70, s
+    err = page.evaluate(f"DigiiTimetable.move('{key}', {{date: '2026-12-08', start: '08:00', end: '09:00'}}, 'Try a short slot')")
+    assert "shorter" in err.lower()
