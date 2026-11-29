@@ -561,6 +561,87 @@ td .btn-t{min-height:36px}
 .fe-list li:first-child{border-top:0}
 .sw .fe-t{margin:0;font-size:16px;font-weight:500;line-height:1.4}
 .sw .fe-m{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+/* ---------- Student redesign, batch 3 (Figma "Redesign · Batch 3"): phone sheets, sticky bar, shrinking header,
+   empty states, skeletons, Spaces and Private help ---------- */
+.sheet-grab{display:none}
+@media (max-width:719px){
+  .sheet-grab{display:block;align-self:center;position:relative;width:64px;height:44px;flex:none;margin:-8px auto -8px;touch-action:none;cursor:grab}
+  .sheet-grab::before{content:"";position:absolute;left:12px;right:12px;top:14px;height:5px;border-radius:3px;background:var(--line)}
+  /* period details: bottom sheet */
+  body .tt-modal-bg{align-items:flex-end;padding:0}
+  body .tt-modal{width:100%;max-height:85vh;border-radius:16px 16px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+  /* notice filters: bottom sheet, inline chips hidden */
+  .sw .nt-filters{display:none}
+  .sw .nt-filters.open{display:flex;flex-direction:column;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:85vh;overflow:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -8px 32px rgba(24,24,27,.18)}
+  .nt-fscrim{position:fixed;inset:0;z-index:40;background:rgba(9,9,11,.45)}
+  /* sticky Get my pass bar above the dock */
+  .op-actbar{position:sticky;bottom:var(--dock-h,64px);z-index:3;margin:0 -12px -12px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(24,24,27,.08)}
+  /* shrinking header */
+  .sw.compact .sw-head{position:sticky;top:0;z-index:12;flex-wrap:nowrap;padding:4px 16px;background:var(--surface)}
+  .sw.compact .sw-id,.sw.compact .sw-theme,.sw.compact .sw-askbtn{display:none}
+  .sw.compact .sw-title{display:block}
+  .sw.compact .sw-srch{display:inline-flex}
+}
+.sw-title{display:none;flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-srch{display:none;order:2}
+.sw.compact .sw-tools{order:3}
+.nt-fhead,.nt-ffoot{display:none}
+.nt-filters{display:flex;flex-direction:column;gap:10px}
+.nt-filters.open .nt-fhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nt-fhead h4{font-size:18px;font-weight:600}
+@media (max-width:719px){.nt-filters.open .nt-ffoot{display:flex}}
+@media (min-width:720px){.nt-fscrim{display:none}.nt-filters .sheet-grab{display:none}.nt-filters.open .nt-fhead{display:none}}
+.op-actbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.op-sum{display:flex;flex-direction:column;min-width:0}
+.op-sum b{font-size:16px}
+.op-sum span{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+/* empty states */
+.empty-st{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;text-align:center;color:var(--ink)}
+.empty-st svg{width:120px;height:88px;color:var(--ink-2)}
+.empty-st svg .ac{stroke:var(--viz-rose)}
+.empty-st h4{font-size:18px;font-weight:600;line-height:1.35}
+.sw .empty-st p{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2);max-width:36ch}
+.empty-st .rowflex{justify-content:center}
+.hits.palette .empty-st{padding:12px 8px}
+/* skeletons */
+.skel-wrap{display:flex;flex-direction:column;gap:16px}
+.skel-card{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.skel-row{display:flex;flex-direction:column;gap:6px}
+.skel-top{display:flex;gap:12px;align-items:center}
+.skel-col{flex:1;display:flex;flex-direction:column;gap:6px}
+.skel{display:block;position:relative;overflow:hidden;border-radius:6px;background:var(--fog);max-width:100%}
+.skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--surface) 60%,transparent),transparent)}
+@media (prefers-reduced-motion:no-preference){.skel::after{animation:skel 1.4s var(--ease-out) infinite}}
+@keyframes skel{to{transform:translateX(100%)}}
+/* Spaces */
+.sp-cols,.pc-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@container (min-width:1000px){.sp-cols,.pc-cols{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.pc-cols .pc-form{grid-row:1/span 2;grid-column:1}.pc-cols .pc-sos{grid-column:2}}
+.sp-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sw .vz .lbl,.sw .pc-form .lbl{font-size:14px}
+.sw .sp-blurb{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.sp-slot{display:inline-flex;flex-direction:column;justify-content:center;line-height:1.2;min-width:76px}
+.sp-booking{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:12px;background:var(--wash-teal);color:var(--ink)}
+.sw .sp-booking p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.sw .sp-booking .sp-bt{font-size:16px;font-weight:600;color:var(--ink)}
+.sp-plot{height:120px}
+/* Private help */
+.pc-sos{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;background:var(--wash-rose);color:var(--ink)}
+.pc-sos h3{font-size:18px;font-weight:600}
+.sw .pc-sos p{margin:0;font-size:16px;line-height:1.5}
+.sw .pc-sos .s{font-size:14px;color:var(--ink-2)}
+.pc-call{display:inline-flex;align-items:center;text-decoration:none}
+.sw .pc-lead{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.pc-to{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pc-r,.pc-anon{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.pc-r.on{border-color:var(--accent-ink);background:var(--fog)}
+.pc-r input,.pc-anon input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.pc-r span,.pc-anon span{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.pc-r strong,.pc-anon strong{font-size:16px;font-weight:500;color:var(--ink)}
+.pc-anon{background:var(--wash-teal);border-color:transparent}
+.pc-item{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--fog)}
+.sw .pc-item p{margin:0;font-size:16px;line-height:1.5}
+.sw .pc-item .pm{font-size:14px;color:var(--ink-2)}
+.pc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 
 <div class="top"><div class="wrap">
@@ -628,7 +709,7 @@ function seed(){return [
 function blankForm(){return {cat:'',loc:LOCS[0],urgent:false,photo:false,photoData:'',avail:[],desc:'',tried:false};}
 function blankDraft(){return {signName:'',signOk:false,sigImg:'',tapAsk:false,reason:'Not a maintenance issue',ask:'',reply:'',eta:'Today by 6 pm',quote:'',quoteNote:'',chip:'',upd:'',pct:'',hold:'Waiting for parts',fix:'',reopen:'',rating:0,fbText:'',err:'',msg:'',note:'',tech:'',slotsPick:[],slotPick:''};}
 function fresh(){return {
-  layout:'all', tickets:seed(), nextId:1046, rsvp:{},
+  layout:'all', tickets:seed(), nextId:1046, rsvp:{}, hcv:'repairs', pc:blankPC(), concerns:seedConcerns(),
   p:{student:{tab:'home',mview:'dash',sel:null,inbox:false,filter:'all',confirmId:null,more:false},faculty:{tab:'approvals',view:'list',sel:null,inbox:false},maint:{tab:'queue',view:'list',sel:null,inbox:false,filter:'all',sort:'priority'}},
   unread:{student:1,faculty:2,maint:1},
   inbox:{student:[{text:'HC-1038 was marked fixed. Please confirm it works.',id:'HC-1038',unread:true}],faculty:[{text:'Quote ₹4,500 for HC-1045 needs your approval',id:'HC-1045'},{text:'New approval request HC-1043: study chair broken',id:'HC-1043'}],maint:[{text:'New urgent job HC-1044: tap leaking continuously',id:'HC-1044'}]},
@@ -638,7 +719,12 @@ function fresh(){return {
 };}
 
 var S=fresh();
-var ptrClick=false, enterNext=false;
+var ptrClick=false, enterNext=false, swCompact=false, lastY=0;
+/* Batch 3: on phones the student header shrinks to title, search and bell after scrolling down, and comes back on scrolling up. */
+var swLock=0; /* the browser re-anchors the scroll when the header changes height; ignore that echo briefly */
+window.addEventListener('scroll',function(){var y=window.scrollY,phone=window.matchMedia&&window.matchMedia('(max-width:719px)').matches,want=swCompact,t=Date.now();
+  if(!phone||y<=160)want=false;else if(t<swLock){lastY=y;return;}else if(y>lastY+4)want=true;else if(y<lastY-4)want=false;lastY=y;
+  if(want!==swCompact){swCompact=want;swLock=t+300;var el=document.querySelector('.sw');if(el)el.classList.toggle('compact',want);}},{passive:true});
 var D=Object.freeze(Object.assign({},DEFAULTS)), db=null;
 var PL={ready:false,records:[],updates:[],seenUpdates:null};
 var PF=blankPF(), PU=blankPU(), PFILTER={q:'',status:'all'};
@@ -775,6 +861,7 @@ function renderBoard(){
   if(btnSel){var nb=b.querySelector(btnSel);if(nb&&nb!==document.activeElement)nb.focus({preventScroll:true});}
   bindPads();
   if(S.p.student.inbox)placeInbox();
+  var dock=document.querySelector('.sw-nav');if(dock)document.documentElement.style.setProperty('--dock-h',(getComputedStyle(dock).position==='sticky'?dock.offsetHeight:0)+'px');
   MODS.forEach(function(m){if(m.afterRender)m.afterRender();});
 }
 function bell(role){
@@ -785,7 +872,7 @@ function tabs(role,list,cur){
   return '<nav class="tabs" aria-label="'+({student:'Student',faculty:'Faculty',maint:'Maintenance'}[role])+' sections">'+list.map(function(x){return '<button type="button" data-act="tab" data-portal="'+role+'" data-v="'+x[0]+'"'+(cur===x[0]?' aria-current="page"':'')+'>'+x[1]+(x[2]||'')+'</button>';}).join('')+'</nav>';
 }
 /* ---------- student web shell (P1): header with theme switch, rail or dock + More, body, overlays ---------- */
-var ICON={fees:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 0V2l-1 0-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',home:'<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',tt:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',maint:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',place:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',results:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',mess:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M19 15V2a5 5 0 0 0-5 5v6h5zm0 0v7"/>',outpass:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'};
+var ICON={spaces:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',fees:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 0V2l-1 0-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',home:'<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',tt:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',maint:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',place:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',results:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',mess:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M19 15V2a5 5 0 0 0-5 5v6h5zm0 0v7"/>',outpass:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'};
 function icon(k){return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[k]||ICON.results)+'</svg>';}
 /* Dock: the four Figma sections plus More (Figma's Campus comes in P3). The rail shows every section. */
 var SW_PRIMARY=['home','tt','maint','profile'], SW_LABEL={home:'Today',maint:'Help',profile:'Me'};
@@ -804,7 +891,7 @@ function renderStudentShell(){
   var P=people('student'), st=S.p.student;
   var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
   var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
-  var h='<section class="portal sw" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
+  var h='<section class="portal sw'+(swCompact?' compact':'')+'" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-title" aria-hidden="true">'+esc(SW_LABEL[st.tab]||(list.filter(function(x){return x[0]===st.tab;})[0]||['',''])[1])+'</div><button type="button" class="sw-icon sw-srch" data-act="swSearch" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
   h+=swNav(list)+'<div class="p-body" id="pb-student">';
   if(S.toast.student)h+='<div class="toast" role="status" id="toast-student">'+esc(S.toast.student)+'</div>';
   h+=hook('top','student');
@@ -840,10 +927,10 @@ function placeInbox(){
 /* Drag or flick the sheet's handle down to close it. */
 (function(){
   var y0=0,t0=0,dy=0,panel=null;
-  document.addEventListener('pointerdown',function(e){var g=e.target.closest&&e.target.closest('.nt-grab');if(!g)return;panel=g.parentElement;y0=e.clientY;t0=Date.now();dy=0;try{g.setPointerCapture(e.pointerId);}catch(x){}panel.style.transition='none';});
+  document.addEventListener('pointerdown',function(e){var g=e.target.closest&&e.target.closest('.nt-grab,.sheet-grab');if(!g)return;panel=g.parentElement;y0=e.clientY;t0=Date.now();dy=0;try{g.setPointerCapture(e.pointerId);}catch(x){}panel.style.transition='none';});
   document.addEventListener('pointermove',function(e){if(!panel)return;dy=e.clientY-y0;panel.style.transform='translateY('+(dy>0?dy:dy/6)+'px)';});
   document.addEventListener('pointerup',function(){if(!panel)return;var p=panel;panel=null;var v=Math.abs(dy)/Math.max(1,Date.now()-t0);
-    if(dy>80||(dy>10&&v>0.11)){p.style.transition='transform 180ms var(--ease-drawer)';p.style.transform='translateY(100%)';closeInbox(true);return;}
+    if(dy>80||(dy>10&&v>0.11)){p.style.transition='transform 180ms var(--ease-drawer)';p.style.transform='translateY(100%)';var g=p.querySelector('[data-close-act]');if(g){var act=g.dataset.close_act||g.getAttribute('data-close-act'),b=p.querySelector('[data-act="'+act+'"]');setTimeout(function(){if(b)b.click();else if(A[act])A[act](g);},160);return;}closeInbox(true);return;}
     p.style.transition='transform 240ms var(--ease-drawer)';p.style.transform='';});
 })();
 function closeOverlays(){S.p.student.more=false;S.p.student.inbox=false;S.p.student.photo=null;MODS.forEach(function(m){if(m.closeOverlay)m.closeOverlay();});}
@@ -1005,12 +1092,37 @@ function reqCard(t){
   if(t.status==='resolved')h+='<p class="hc-note">If you do nothing, it closes 3 days after the fix. You can reopen it for 7 days after that (sample rule).</p>';
   return h+'<div class="rowflex"><button type="button" class="btn btn-s" data-act="open" data-portal="student" data-id="'+t.id+'">Open '+t.id+'</button></div></article>';
 }
+/* Empty states (batch 3): a line drawing, one sentence and the next action. */
+var EMPTY_ART={help:'<path d="M20 78h80M32 78V40l28-18 28 18v38M52 78V58h16v20"/><path d="M86 20l8-8M90 8a6 6 0 1 1 6 6" class="ac"/>',passes:'<path d="M22 24h76v12a8 8 0 0 0 0 16v12H22V52a8 8 0 0 0 0-16z"/><path d="M76 26v36" stroke-dasharray="4 5"/><path d="M36 40h26M36 50h18" class="ac"/>',search:'<circle cx="54" cy="40" r="22"/><path d="M70 56l18 18"/><path d="M46 40h16" class="ac"/>'};
+function emptyState(kind,title,body,action){return '<div class="empty-st" data-empty="'+kind+'"><svg aria-hidden="true" viewBox="0 0 120 88" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+EMPTY_ART[kind]+'</svg><h4>'+esc(title)+'</h4><p>'+esc(body)+'</p>'+(action||'')+'</div>';}
+/* ---------- Private help (batch 3): sensitive concerns go to one chosen reader, never to the repair queue ---------- */
+var PC_TOPICS=[['unsafe','Feeling unsafe','warden'],['harassment','Harassment or ragging','ic'],['health','Health','warden'],['mental','Mental health','counsellor'],['other','Something else','counsellor']];
+var PC_TO=[['ic','Internal Committee','Handles harassment and ragging complaints.'],['counsellor','Student counsellor','For worries you want to talk through. Confidential.'],['warden','Warden on duty','For hostel safety and urgent room issues.']];
+function blankPC(){return {topic:'',to:'',anon:false,text:'',err:'',sent:''};}
+function seedConcerns(){return [{id:'PC-12',topic:'mental',to:'counsellor',anon:true,text:'I have been finding it hard to sleep before the mid-terms.',at:'Sat 28 Nov, 21:40',status:'Read by the counsellor',reply:'Thank you for telling us. Would a call on Tuesday afternoon work?',sample:true}];}
+function pcName(list,k){var x=list.filter(function(y){return y[0]===k;})[0];return x?x[1]:'';}
+function renderPrivate(){
+  var f=S.pc, sug=(PC_TOPICS.filter(function(t){return t[0]===f.topic;})[0]||[])[2]||'';
+  var h='<div class="pc-cols"><section class="pc-sos" aria-labelledby="pc-sos-h"><h3 id="pc-sos-h">In danger right now?</h3><p>Call first. These open your phone\u2019s dialler.</p><div class="rowflex"><a class="btn btn-p pc-call" href="tel:112">Call 112 · emergency</a><button type="button" class="btn btn-s" data-act="pcSample" data-v="Campus security">Campus security · 24×7</button><button type="button" class="btn btn-s" data-act="pcSample" data-v="Warden on duty">Warden on duty</button></div><p class="s">112 is India\u2019s emergency number. Campus numbers are samples in this prototype.</p></section>';
+  h+='<section class="vz pc-form" aria-labelledby="pc-h"><h3 id="pc-h">Raise a private concern</h3><p class="pc-lead">Only the person you choose can read this. It never appears in the repair queue, and maintenance staff never see it.</p>';
+  if(f.sent)h+='<p class="notice sage" role="status" style="margin:0">'+esc(f.sent)+'</p>';
+  h+=f.err?'<p class="err" role="alert">'+esc(f.err)+'</p>':'';
+  h+='<span class="lbl" id="pc-topic-l">What is it about?</span><div class="sub" role="group" aria-labelledby="pc-topic-l">'+PC_TOPICS.map(function(t){return '<button type="button" class="mchip" data-act="pcTopic" data-v="'+t[0]+'" aria-pressed="'+(f.topic===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
+  h+='<fieldset class="pc-to"><legend class="lbl">Who should read it?</legend>'+PC_TO.map(function(r){return '<label class="pc-r'+(f.to===r[0]?' on':'')+'"><input type="radio" name="pc-to" value="'+r[0]+'" data-pc="to"'+(f.to===r[0]?' checked':'')+'><span><strong>'+r[1]+'</strong><span>'+r[2]+(sug===r[0]?' Suggested for this topic.':'')+'</span></span></label>';}).join('')+'</fieldset>';
+  h+='<label class="pc-anon" for="pc-anon"><input type="checkbox" id="pc-anon" data-pc="anon"'+(f.anon?' checked':'')+'><span><strong>Do not show my name</strong><span>They can still reply to you here without seeing who you are. If they need your name to act, they ask you first.</span></span></label>';
+  h+='<div><label class="lbl" for="pc-text">What happened?</label><textarea id="pc-text" class="inp" rows="4" data-pc="text" placeholder="Write as much or as little as you want. You can add more later.">'+esc(f.text)+'</textarea></div>';
+  h+='<div><button type="button" class="btn btn-p" data-act="pcSend">Send privately</button></div></section>';
+  h+='<section class="vz" aria-labelledby="pc-mine-h"><h3 id="pc-mine-h">My private concerns · '+S.concerns.length+'</h3>'+S.concerns.map(function(c){return '<div class="pc-item" data-concern="'+c.id+'"><p class="pc-top"><span class="mono">'+c.id+'</span> <span class="pill blue inline"><i aria-hidden="true"></i>'+esc(c.status)+'</span></p><p class="pm">To '+esc(pcName(PC_TO,c.to))+' · '+esc(pcName(PC_TOPICS,c.topic))+' · sent '+esc(c.at)+' · '+(c.anon?'name hidden':'your name shown')+'</p><p>'+esc(c.text)+'</p>'+(c.reply?'<p class="pc-reply"><strong>Reply:</strong> '+esc(c.reply)+'</p>':'')+'</div>';}).join('')+'<p class="vz-sub">Only you and the person you chose can see these.'+(S.concerns.some(function(c){return c.sample;})?' PC-12 is a sample conversation.':'')+'</p></section></div>';
+  return h;
+}
 function renderMaintDash(){
   var mine=S.tickets.filter(visibleToStudent), cur=mine.filter(function(t){return isOpen(t);});
-  var h='<div class="mhead"><h2 class="sw-h2">Help</h2><div class="rowflex"><button type="button" class="btn btn-p" data-act="raise">Raise a request</button><button type="button" class="btn btn-s" data-act="mview" data-v="list">All my tickets</button></div></div>';
+  var h='<div class="mhead"><h2 class="sw-h2">Help</h2>'+(S.hcv==='private'?'':'<div class="rowflex"><button type="button" class="btn btn-p" data-act="raise">Raise a request</button><button type="button" class="btn btn-s" data-act="mview" data-v="list">All my tickets</button></div>')+'</div>';
+  h+=window.DigiiUI?window.DigiiUI.segs('hcView',[['repairs','Repairs'],['private','Private help']],S.hcv,'Help sections'):'';
+  if(S.hcv==='private')return h+renderPrivate();
   h+='<div class="hc-cols"><section class="vz hc-mine" aria-labelledby="hc-mine-h"><h3 id="hc-mine-h">My requests · '+cur.length+'</h3><p class="vz-sub">Each bar shows how long a request has waited in its current step, against the target time for that step.</p>'+
     '<ul class="vz-legend" aria-label="Key"><li><i style="--c:var(--viz-teal)"></i>On time</li><li><i style="--c:var(--viz-amber)"></i>Due soon</li><li><i style="--c:var(--viz-rose)"></i>Late</li></ul>'+
-    (cur.length?cur.map(reqCard).join(''):'<p class="muted" style="margin:0">No open requests. Use Raise a request when something needs fixing.</p>')+'</section>'+catChart()+'</div>';
+    (cur.length?cur.map(reqCard).join(''):emptyState('help','Nothing needs fixing','When something breaks in your room or on campus, raise a request and follow it here.','<button type="button" class="btn btn-p" data-act="raise">Raise a request</button>'))+'</section>'+catChart()+'</div>';
   return h;
 }
 function photoPanel(){
@@ -1070,7 +1182,9 @@ function renderProfile(){
 function renderStudentPlacements(){
   var mine=PL.records.filter(function(r){return r.studentKey==='ananya';})[0];
   var h='<div class="mhead"><h2 class="sw-h2">Placements</h2>'+(isLive()?'<span class="live"><i></i>Live</span>':'')+'</div>';
-  if(!PL.ready)return h+'<p class="muted" style="margin:0">Loading placement updates…</p>';
+  if(!PL.ready){var sk=function(w,hh,r){return '<span class="skel" style="width:'+w+';height:'+hh+'px'+(r?';border-radius:'+r+'px':'')+'"></span>';};
+    return h+'<div class="skel-wrap" aria-busy="true"><p class="muted" style="margin:0">Loading placement updates…</p><div class="skel-card">'+sk('40%',20)+[1,2,3,4].map(function(){return '<div class="skel-row">'+sk('30%',14)+sk('100%',10,4)+'</div>';}).join('')+'</div>'+
+      [1,2].map(function(){return '<div class="skel-card"><div class="skel-top">'+sk('44px',44,12)+'<div class="skel-col">'+sk('60%',16)+sk('40%',14)+'</div></div>'+sk('100%',14)+sk('70%',14)+'</div>';}).join('')+'</div>';}
   h+='<p class="pm" style="margin:0">Sample drives with made-up companies.'+(isLive()?'':' Your replies are kept in this browser.')+' Each drive is checked against your record.</p>'+pipeline();
   var yes=DRIVES.filter(eligible).length, no=DRIVES.length-yes;
   h+=window.DigiiUI.segs('plFilter',[['all','All '+DRIVES.length],['yes','Eligible '+yes],['no','Not eligible '+no]],PLF,'Show drives')+'<div class="pl-grid">'+DRIVES.filter(function(d){return PLF==='all'||(PLF==='yes')===eligible(d);}).map(driveCard).join('')+'</div>';
@@ -1446,6 +1560,18 @@ var A={
     var c=document.querySelector('#notif-panel [data-act="inboxClose"]');if(c)c.focus({preventScroll:true});
   },
   inboxClose:function(){closeInbox(ptrClick);},
+  hcView:function(el){S.hcv=el.dataset.v;S.pc.sent='';renderBoard();},
+  pcTopic:function(el){var t=PC_TOPICS.filter(function(x){return x[0]===el.dataset.v;})[0];S.pc.topic=t[0];if(!S.pc.toSet)S.pc.to=t[2];S.pc.err='';S.pc.sent='';renderBoard();},
+  pcSample:function(el){flash('student',el.dataset.v+': campus numbers are samples in this prototype. In an emergency, call 112.');renderBoard();},
+  pcSend:function(){var f=S.pc,t=f.text.trim();
+    if(!f.topic){f.err='Choose what it is about.';renderBoard();return;}
+    if(!f.to){f.err='Choose who should read it.';renderBoard();return;}
+    if(t.length<10){f.err='Write at least 10 characters so they can help.';renderBoard();return;}
+    var Dd=window.DigiiData,id='PC-'+(13+S.concerns.length-1);
+    S.concerns.unshift({id:id,topic:f.topic,to:f.to,anon:f.anon,text:t,at:Dd?Dd.fmtDateTime(Dd.now()):now(),status:'Sent'});
+    if(f.to==='warden')notifyPortal('faculty','A student sent a private concern to the warden on duty. (Prototype: the warden’s private inbox is not built yet, so it cannot be opened here.)','go:home');
+    S.pc=blankPC();S.pc.sent='Sent privately to the '+pcName(PC_TO,S.concerns[0].to)+'. Only they can read it'+(S.concerns[0].anon?', and your name is hidden.':'.');renderBoard();},
+  swSearch:function(){window.scrollTo(0,0);swCompact=false;var el=document.querySelector('.sw');if(el)el.classList.remove('compact');var g=document.getElementById('gsearch');if(g)g.focus();},
   evGo:function(el){var t=el.dataset.title;S.rsvp[t]=!S.rsvp[t];renderBoard();},
   evCal:function(el){var U=window.DigiiUI,Dd=window.DigiiData,d=Dd.fromKey(el.dataset.date),p=String(el.dataset.time).split(':');d.setHours(+p[0]||0,+p[1]||0,0,0);
     U.download(el.dataset.title.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'.ics',U.ics([{title:el.dataset.title,start:d,mins:90,place:el.dataset.place,note:'From the Digii student portal prototype (sample data).'}]),'text/calendar');},
@@ -1617,6 +1743,7 @@ document.addEventListener('input',function(e){
   if(el.dataset.prof){prof[el.dataset.prof]=el.value;prof.err='';return;}
   if(el.dataset.pf){PF[el.dataset.pf]=el.value;return;}
   if(el.dataset.pu){PU[el.dataset.pu]=el.type==='checkbox'?el.checked:el.value;PU.err='';return;}
+  if(el.dataset.pc){if(el.dataset.pc==='to'){S.pc.to=el.value;S.pc.toSet=true;}else S.pc[el.dataset.pc]=el.type==='checkbox'?el.checked:el.value;return;}
   if(el.matches('[data-psearch]')){PFILTER.q=el.value;renderBoard();return;}
   if(el.dataset.draft){var r=el.dataset.portal;S.d[r][el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;if(el.type==='range'){var o=document.getElementById('pcto');if(o)o.textContent=el.value+'%';}}
 });
@@ -1627,6 +1754,7 @@ document.addEventListener('change',function(e){
   if(el.matches('[data-msort]')){S.p.maint.sort=el.value;renderBoard();return;}
   if(el.dataset.pf){PF[el.dataset.pf]=el.value;return;}
   if(el.dataset.pu){PU[el.dataset.pu]=el.type==='checkbox'?el.checked:el.value;return;}
+  if(el.dataset.pc){if(el.dataset.pc==='to'){S.pc.to=el.value;S.pc.toSet=true;renderBoard();}else S.pc[el.dataset.pc]=el.type==='checkbox'?el.checked:el.value;return;}
   if(el.dataset.file==='ticket'){shrinkImage(el.files&&el.files[0],900,function(url,err){if(url)S.form.photoData=url;else flash('student',err);renderBoard();});return;}
   if(el.dataset.file==='avatar'){shrinkImage(el.files&&el.files[0],240,function(url,err){if(url)prof.photo=url;else prof.err=err;renderBoard();});return;}
   if(el.dataset.draft){var r=el.dataset.portal;S.d[r][el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;}
@@ -1709,7 +1837,7 @@ window.DigiiCore={
   rerender:function(){renderBoard();}, decisions:function(){return Object.assign({},D);}, flash:flash, notify:notifyPortal, go:go, esc:esc, fmtDate:fmtDate,
   state:function(){return S;}, tickets:function(){return S.tickets;}, profile:function(){return profile;},
   openTicket:function(id){S.p.student.tab='maint';openTicket('student',id);},
-  visibleToStudent:visibleToStudent, label:label, markStatus:markStatus, placementUpdates:function(){return visibleUpdates();},
+  visibleToStudent:visibleToStudent, label:label, markStatus:markStatus, emptyState:emptyState, placementUpdates:function(){return visibleUpdates();},
   setTheme:setTheme, raise:function(cat){A.raise();if(cat){S.form.cat=cat;renderBoard();}}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}
 };
 
@@ -1730,3 +1858,4 @@ applyTheme();renderBoard();initDb();
 <script src="src/outpass.js"></script>
 <script src="src/analytics.js"></script>
 <script src="src/fees.js"></script>
+<script src="src/spaces.js"></script>

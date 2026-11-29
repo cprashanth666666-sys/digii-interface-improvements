@@ -205,6 +205,9 @@ Prototype for NAV-01 to NAV-06 and A11Y-03: [Admin Console canvas](https://claud
 | ADD-09 | Help that shows waiting time | Each open request shows how long it has waited in its current step against a target (approval 2 days, assignment 1 day, work 3 days), restarting when the step changes; attached photos open in a viewer; hostel requests by category with average fix time | C → B | Prototyped |
 | ADD-10 | Events and deadlines in my calendar | Events take an "I am going" reply; events and deadlines download as .ics calendar files | C → B | Prototyped |
 | ADD-11 | Fees and receipts | What is due and when, the share paid this year, and every instalment with a receipt; payment stays on the fee portal | C → B | Prototyped |
+| ADD-12 | Phone-first interactions | On phones: class details and notice filters open as swipe-down bottom sheets; the outpass Get my pass bar stays above the dock; the header shrinks to title, search and bell after scrolling down; empty states show a drawing, one sentence and the next action; loading shows skeletons, not spinners | C → B | Prototyped |
+| ADD-13 | Book campus spaces | Reading pods, discussion rooms, courts and laundry booked by time block with places left, a usage chart, up to 2 bookings a day, cancel and calendar file (sample capacities and rules) | C → B | Prototyped |
+| ADD-14 | Private help | Sensitive concerns (safety, harassment or ragging, health, mental health) go to one chosen reader (Internal Committee, counsellor or warden), with an option to hide the student's name; never in the repair queue or search; emergency contacts with 112 on the same page | C → B | Prototyped |
 | ADD-08 | Notifications that wait | The bell opens a popover (a bottom sheet on phones) with a close button and Mark all read; the badge stays until items are opened or marked read | C → B | Prototyped |
 | MSG-01 | Messenger private space | Scope decided (D4) | — | Deferred |
 
@@ -235,5 +238,6 @@ Every edit to this PRD gets a row here. Interface changes themselves go in [CHAN
 | 1.5 | 2026-11-28 | Prashant C (with Claude) | 18 student-portal items set to Prototyped; D1 and D6 updated for XIME's PGDM |
 | 1.6 | 2026-11-29 | Prashant C (with Claude) | Help Centre interaction decided and fixed in the build (6.7); HELP-04 and HELP-07 follow it |
 | 1.7 | 2026-11-29 | Prashant C (with Claude) | Timetable rebuilt from the Term 5 sheet: TT-03 to TT-06 added; electives across tabs follow the sheet; real faculty names shown (team decision) |
+| 1.10 | 2026-11-30 | Prashant C (with Claude) | Student redesign batch 3: ADD-12 (phone interactions), ADD-13 (book campus spaces) and ADD-14 (private help) added |
 | 1.9 | 2026-11-30 | Prashant C (with Claude) | Student redesign batch 2: MESS-03, RES-05, FDBK-04, ADD-09 to ADD-11 and PLC-06 added; SRCH-01 now includes actions |
 | 1.8 | 2026-11-29 | Prashant C (with Claude) | Student redesign batch 1 (UX recommendations document): TT-03 Agenda default on narrow screens; ADD-07, ADD-08, RES-03, RES-04 and OUT-03 added; placements (PLC) work on sample data kept in the browser when there is no college database |

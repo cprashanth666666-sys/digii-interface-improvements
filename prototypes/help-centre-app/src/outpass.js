@@ -214,9 +214,12 @@
     if (v === 'book') return h + lastLine + (act ? '<div class="notice blue"><strong>You already have a pass.</strong> You can book your next pass once this one is used or cancelled. <button type="button" class="btn btn-t" data-act="opMine">Open my pass</button></div>' : bookForm()) + gateChart();
     if (act) h += wallet(act);
     var past = mine.filter(function (p) { return p !== act; });
-    h += '<section class="stack" aria-labelledby="op-past"><h3 id="op-past" class="sw-h3">' + (act ? 'Earlier passes' : 'My passes') + '</h3>' + (past.length ? '<div class="mlist">' + past.map(function (p) { return passCard(p, true); }).join('') + '</div>' : '<p class="muted" style="margin:0">' + (act ? 'No earlier passes.' : 'No passes yet. Passes you book appear here.') + '</p>') + '</section>';
+    h += '<section class="stack" aria-labelledby="op-past"><h3 id="op-past" class="sw-h3">' + (act ? 'Earlier passes' : 'My passes') + '</h3>' + (past.length ? '<div class="mlist">' + past.map(function (p) { return passCard(p, true); }).join('') + '</div>' : (act ? '<p class="muted" style="margin:0">No earlier passes.</p>' : C.emptyState('passes', 'No passes yet', 'A day outing takes under a minute to book. Your passes and their history appear here.', '<button type="button" class="btn btn-s" data-act="opView" data-v="book">Book an outpass</button>'))) + '</section>';
     return h;
   }
+  function sumWhen() { return draft.slot ? draft.slot + ' → ' + (draft.returnBy || 'back by ?') : 'Pick a leaving time'; }
+  function sumWhere() { return (String(draft.dest || '').trim() || 'Where to?') + ' · ' + (draft.type === 'day' ? 'day outing' : 'overnight or leave'); }
+  function updSum() { var a = document.querySelector('[data-op-sum="when"]'), b = document.querySelector('[data-op-sum="where"]'); if (a) a.textContent = sumWhen(); if (b) b.textContent = sumWhere(); }
   function bookForm() {
     var h = '<section class="box stack" aria-labelledby="op-h"><h3 id="op-h" class="sw-h3">Book an outpass</h3>' + U.chips('opType', [['day', 'Day outing (instant)'], ['overnight', 'Overnight or leave']], draft.type, 'Type of outpass');
     h += '<p class="help" style="margin:0">' + (draft.type === 'day' ? 'Leave between 06:00 and 20:00 and be back by ' + CURFEW + '. You get the pass at once; the warden and your guardian are informed.' : 'Returning on a later day needs the warden\'s approval. You get the pass code once it is approved.') + ' (Sample rules.)</p>';
@@ -226,7 +229,7 @@
     h += U.field('op-return', 'Back by', U.input('op-return', 'outpass', 'returnBy', draft.returnBy, ' type="time"'));
     h += U.field('op-dest', 'Where are you going?', U.input('op-dest', 'outpass', 'dest', draft.dest));
     h += U.field('op-purpose', 'Purpose (optional)', U.input('op-purpose', 'outpass', 'purpose', draft.purpose));
-    return h + U.err(draft.err) + '<div><button type="button" class="btn btn-p" data-act="opBook">' + (draft.type === 'day' ? 'Get my pass' : 'Send for approval') + '</button></div></section>';
+    return h + U.err(draft.err) + '<div class="op-actbar"><div class="op-sum"><b class="mono" data-op-sum="when">' + esc(sumWhen()) + '</b><span data-op-sum="where">' + esc(sumWhere()) + '</span></div><button type="button" class="btn btn-p" data-act="opBook">' + (draft.type === 'day' ? 'Get my pass' : 'Send for approval') + '</button></div></section>';
   }
 
   function facultyTab() {
@@ -296,7 +299,7 @@
       gateOut: function () { var p = passes.filter(function (x) { return x.id === gateState.id; })[0]; var e = gate(p.code, 'out'); gateState.err = e; C.flash('maint', e || name(p.student) + ' marked as gone out.'); C.rerender(); },
       gateIn: function () { var p = passes.filter(function (x) { return x.id === gateState.id; })[0]; var e = gate(p.code, 'in'); gateState.err = e; C.flash('maint', e || name(p.student) + ' marked as returned' + (p.late ? ' (late).' : '.')); C.rerender(); }
     },
-    input: function (el) { var k = el.dataset.k; if (k === 'scrub') return setScrub(+el.value); if (k === 'gate') gateState.code = el.value; else if (k === 'why') why[el.dataset.id] = el.value; else draft[k] = el.value; },
+    input: function (el) { var k = el.dataset.k; if (k === 'scrub') return setScrub(+el.value); if (k === 'gate') gateState.code = el.value; else if (k === 'why') why[el.dataset.id] = el.value; else { draft[k] = el.value; updSum(); } },
     change: function (el) { var k = el.dataset.k; if (k === 'scrub') return; if (k === 'date') { draft.date = el.value; draft.slot = ''; scrub = null; return C.rerender(); } if (k !== 'gate' && k !== 'why') { draft[k] = el.value; draft.err = ''; } },
     search: function (q) {
       return passes.filter(function (p) { return p.student === Dd.me && (p.code + ' ' + p.dest).toLowerCase().indexOf(q) !== -1; }).map(function (p) { return { group: 'Outpass', key: 'OP-' + p.id, title: p.code + ' · ' + p.dest, sub: Dd.fmtDay(Dd.fromKey(p.date)) + ' ' + p.slot + ' · ' + stateOf(p), link: 'go:outpass' }; });

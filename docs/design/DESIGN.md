@@ -28,6 +28,8 @@ This is a calm, trustworthy service desk, not a marketing site. People open it w
 | viz/rose | #E11D48 | #E8486B | #FFE4E6 / #3A0D17 |
 | viz/track | #E4E4E7 | #3F3F46 | |
 
+**Phone patterns** (batch 3): below 720px, details and filters open as bottom sheets (16px top radius, a 44px drag handle, swipe or flick down to close); the main form action sits in a bar above the dock; the student header shrinks to title, search and bell after scrolling down. Loading uses skeletons with a shimmer that stops under reduced motion. Empty states pair a line drawing (Graphite strokes, one Rose accent) with one sentence and one action.
+
 **Photo viewer** (batch 2): stays dark in both themes, like any photo viewer: #09090B panel, #FAFAFA text, #D4D4D8 secondary text.
 
 In dark mode two pairs sit at ΔE 7.3 for colour-blind readers, which is why the labels are required, not optional. Text on a wash uses Charcoal Ink or Graphite, never Muted Steel.

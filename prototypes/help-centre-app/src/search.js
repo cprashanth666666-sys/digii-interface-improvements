@@ -69,7 +69,7 @@
         return '<div><div class="sec-t">' + esc(grp.name) + ' · ' + grp.items.length + '</div>' + grp.items.slice(0, 5).map(function (it) {
           return '<button type="button" class="hit" data-act="searchOpen" data-link="' + esc(it.link) + '" data-search-hit="' + esc(it.key) + '"><span class="t">' + esc(it.title) + '</span><span class="m">' + esc(it.sub) + '</span></button>';
         }).join('') + (grp.items.length > 5 ? '<p class="help">' + (grp.items.length - 5) + ' more. Add a word to narrow it down.</p>' : '') + '</div>';
-      }).join('') : '<p class="muted" style="margin:0">No results for “' + esc(q.trim()) + '”. Try a course name, a room or a ticket number.</p>') + '</div>';
+      }).join('') : (C.emptyState ? C.emptyState('search', 'No results for "' + q.trim() + '"', 'Try a course name, a room or a ticket number.', '<div class="rowflex" role="group" aria-label="Try instead">' + ['wi-fi', 'FRM', 'fees'].map(function (s) { return '<button type="button" class="mchip" data-act="searchTry" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>') : '<p class="muted" style="margin:0">No results for “' + esc(q.trim()) + '”.</p>')) + '</div>';
     }
     return h + '</div>';
   }
@@ -89,6 +89,7 @@
     id: 'search',
     hooks: { top: bar },
     actions: {
+      searchTry: function (el) { q = el.dataset.v; C.rerender(); var g = document.getElementById('gsearch'); if (g) { g.value = q; g.focus(); } },
       searchOpen: function (el) {
         var link = el.dataset.link; q = '';
         if (link.indexOf('act:') === 0) {

@@ -54,7 +54,7 @@
     '.tt-week{display:grid;grid-template-columns:repeat(6,minmax(118px,1fr));gap:8px;min-width:740px}',
     '.tt-col{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}',
     '.tt-modal-bg{position:fixed;inset:0;background:rgba(9,9,11,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}',
-    '@media (min-width:640px){.tt-modal-bg{align-items:center}}',
+    '@media (min-width:720px){.tt-modal-bg{align-items:center}}',
     '.tt-modal{background:var(--surface);color:var(--ink);border-radius:14px;padding:16px;width:min(520px,100%);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}',
     '.tt-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}.tt-dl div{display:contents}.tt-dl dt{color:var(--muted)}.tt-dl dd{margin:0;overflow-wrap:anywhere}',
     '[aria-disabled="true"].mchip{opacity:.55;cursor:not-allowed}',
