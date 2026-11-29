@@ -244,7 +244,7 @@ Every frame at every breakpoint, in both modes, must pass all of these. Phase 2 
 | R6 | Figma plan limits | Resolved 2026-11-29: after the upgrade to Pro, colour is one "Color" collection with Light and Dark modes. Dark frames use the Dark mode, and the theme switch prototype links each light frame to its dark twin |
 | R8 | The 45–75 characters-per-line rule cannot hold at 375px: a 16px line in a tile fits about 29–38 characters. The Ask Digii panel (420px) fits 34–47 | Approved 2026-11-29: the 75 maximum applies at every width, and the 45 minimum only from 768px up. Section 8 is updated |
 | R7 | Text-secondary #71717A on Fog Fill #F4F4F5 is 4.40:1, below 4.5 | Never put secondary text on subtle fills in light mode; use text-strong #3F3F46 (9.50:1) there |
-| R9 | A few short text boxes at 768 and 1440 fall under the 45-character minimum (estimated at 8px per character): the student's question bubble in Ask Digii (about 34), and the side rules on Raise a request and Placements at 1440 (just under 45) | Open. Widen these boxes or exempt chat bubbles and side notes; the owner decides |
+| R9 | A few short text boxes at 768 and 1440 fell under the 45-character minimum | Resolved 2026-11-29: the side tile on Raise a request and Placements at 1440 went from 400px to 408px, and the Ask Digii question bubble at 768 and 1440 from 300px to 392px, in light and dark |
 
 ---
 
@@ -271,7 +271,7 @@ The three phases are in the Figma file "XIME Digii Campus — Student Web (Proto
 | Targets under 44×44px (1,006 linked or interactive layers) | None |
 | Sample-data banner | On all 60 frames |
 | Overlay scrim opacity (18 frames) | 60% on all |
-| Line length | Open: see R9 |
+| Line length (estimated at 8px per character) | No failures against R8 |
 
 Text dimmed behind an overlay is left out of the contrast and line-length checks. This audit did not test overlap, truncation, headline line count, mobile side gutter, non-text contrast, status labels or sample data. Those need a visual review before the design is built in code.
 
