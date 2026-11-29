@@ -98,6 +98,7 @@ def test_new_screens_accessible_and_fit_phone(app):
         assert a11y_issues(page) == []
         assert not overflows(page), lay
         pane(page, "student").locator("#gsearch").fill("")
+        page.keyboard.press("Escape")  # on phones the filters are a modal sheet (batch 3); close it first
     layout(page, "faculty")
     open_faculty_notices(page)
     assert a11y_issues(page) == []

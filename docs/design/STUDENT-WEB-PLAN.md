@@ -300,6 +300,13 @@ Differences from the Figma batch 2:
 - On wide screens the Mess rebate and ratings chart sit below the meals, not in a side column.
 - Receipts download as sample text files, not PDFs: there is no PDF library and no new packages are allowed.
 
+**Redesign batch 3 is built** from the Figma page "Redesign · Batch 3" (phone polish, Spaces, Private help). Tests: `tests/test_batch3.py`.
+
+Differences from the Figma batch 3:
+- The notice filter sheet keeps the existing "Show these on Home" wording and checkboxes.
+- "Choose a pod" is a drop-down of free pods, with "Any free pod" as the default.
+- The warden has no private inbox in this prototype; a concern sent to the warden only raises a notice saying so.
+
 ## Next step
 
 P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.

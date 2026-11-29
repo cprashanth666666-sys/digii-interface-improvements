@@ -247,9 +247,10 @@
     }
     if (o.note) rows.push(['Note', o.note]);
     if (stateLine(o)) rows.push(['What changed', stateLine(o)]);
-    return '<div class="tt-modal-bg"><div class="tt-modal" role="dialog" aria-modal="true" aria-labelledby="ttd-h" id="tt-dialog"><div class="mhead"><h3 id="ttd-h">' + esc(u ? u.label : o.common) + '</h3><button type="button" class="btn btn-s" id="tt-dialog-close" data-act="ttClose">Close</button></div>' +
+    return '<div class="tt-modal-bg"><div class="tt-modal" role="dialog" aria-modal="true" aria-labelledby="ttd-h" id="tt-dialog"><div class="sheet-grab" data-close-act="ttClose" aria-hidden="true"></div><div class="mhead"><h3 id="ttd-h">' + esc(u ? u.label : o.common) + '</h3><button type="button" class="btn btn-s" id="tt-dialog-close" data-act="ttClose">Close</button></div>' +
       (stateTag(o) ? '<p style="margin:0">' + stateTag(o) + '</p>' : '') + '<dl class="tt-dl">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      (u ? '<p class="help" style="margin:0">Shown because you take ' + esc(u.label) + '.</p>' : '') + '</div></div>';
+      (u ? '<p class="help" style="margin:0">Shown because you take ' + esc(u.label) + '.</p>' : '') +
+      '<div class="rowflex"><button type="button" class="btn btn-s" data-act="ttCal" data-title="' + esc(u ? u.label : o.common) + '" data-date="' + o.date + '" data-start="' + o.start + '" data-end="' + o.end + '" data-room="' + esc(o.room || '') + '">Add to calendar</button>' + (u ? '<button type="button" class="btn btn-s" data-act="ttAtt">Open attendance</button>' : '') + '</div></div></div>';
   }
   function studentTab() {
     var sid = view.as, s = Dd.student(sid), days = weekDays(), k = selectedDay(days);
@@ -445,6 +446,8 @@
       ttDay: function (el) { view.day = el.dataset.v; C.rerender(); },
       ttMode: function (el) { view.mode = el.dataset.v; C.rerender(); },
       ttMiss: function (el) { view.miss = +el.dataset.v; C.rerender(); },
+      ttCal: function (el) { var d = Dd.fromKey(el.dataset.date), s = el.dataset.start.split(':'); d.setHours(+s[0], +s[1], 0, 0); U.download('class-' + el.dataset.date + '-' + el.dataset.start.replace(':', '') + '.ics', U.ics([{ title: el.dataset.title, start: d, mins: mins(el.dataset.end) - mins(el.dataset.start), place: el.dataset.room, note: 'From the Digii student portal prototype (sample data).' }]), 'text/calendar'); },
+      ttAtt: function () { view.popup = null; view.popupDate = null; view.popupState = null; view.mode = 'att'; C.rerender(); var h = document.getElementById('attc-h'); if (h) h.scrollIntoView({ block: 'start' }); },
       ttOpen: openPopup,
       ttClose: closePopup,
       ttFacOpen: function (el) { var k = el.dataset.key; fac = Object.assign(blankFac(), { addUnit: fac.addUnit, open: fac.open === k ? null : k }); C.rerender(); },

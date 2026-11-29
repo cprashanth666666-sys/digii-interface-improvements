@@ -28,6 +28,7 @@
   function blank() { return { cat: 'official', title: '', body: '', aud: 'all', urgent: false, date: '', time: '', place: '', err: '' }; }
   function reset() { posts = seed(); view = { filter: 'all', prefs: false, all: false, muted: {} }; draft = blank(); }
   reset();
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && view.prefs && document.querySelector('#nt-filters.open')) { e.preventDefault(); view.prefs = false; C.rerender(); var b = document.querySelector('[data-act="ntPrefs"]'); if (b) b.focus({ preventScroll: true }); } });
 
   function matches(aud, sid) {
     var s = Dd.student(sid); if (!s) return false;
@@ -62,13 +63,17 @@
     var list = mine.filter(function (p) { return view.filter === 'all' || p.cat === view.filter; });
     var shown = view.all ? list : list.slice(0, 4);
     var h = '<section class="stack" data-mod="notices" aria-labelledby="nb-h"><div class="mhead"><h3 id="nb-h">Notice board</h3><button type="button" class="btn btn-s" data-act="ntPrefs" aria-expanded="' + view.prefs + '">Choose what you see</button></div>';
+    /* Batch 3: on phones the filters open as a bottom sheet; on wider screens they stay inline. */
+    h += (view.prefs ? '<div class="nt-fscrim" data-act="ntDone" aria-hidden="true"></div>' : '') + '<div class="nt-filters' + (view.prefs ? ' open' : '') + '" id="nt-filters" role="group" aria-label="Filter notices"><div class="sheet-grab" data-close-act="ntDone" aria-hidden="true"></div>' +
+      '<div class="nt-fhead"><h4>Filter notices</h4><button type="button" class="sw-icon" data-act="ntClose" aria-label="Close filters"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
+    h += U.chips('ntFilter', [['all', 'All', counts.all]].concat(CATS.map(function (c) { return [c[0], PLURAL[c[0]], counts[c[0]]]; })), view.filter, 'Filter the notice board');
     if (view.prefs) {
       h += '<fieldset class="box" style="margin:0"><legend class="lbl" style="padding:0 4px">Show these on Home</legend>' + CATS.map(function (c) {
         var off = c[0] === 'official';
         return '<label class="chk"><input type="checkbox" id="mute-' + c[0] + '" data-m="notices" data-k="show" data-v="' + c[0] + '"' + (off || !view.muted[c[0]] ? ' checked' : '') + (off ? ' disabled' : '') + '> ' + PLURAL[c[0]] + (off ? ' <span class="pm">(always shown: official updates cannot be turned off)</span>' : '') + '</label>';
       }).join('') + '<p class="help">Only urgent posts send you a notification. Everything else waits here.</p></fieldset>';
     }
-    h += U.chips('ntFilter', [['all', 'All', counts.all]].concat(CATS.map(function (c) { return [c[0], PLURAL[c[0]], counts[c[0]]]; })), view.filter, 'Filter the notice board');
+    h += '<div class="nt-ffoot rowflex"><button type="button" class="btn btn-p" data-act="ntDone">Show ' + list.length + (list.length === 1 ? ' notice' : ' notices') + '</button><button type="button" class="btn btn-s" data-act="ntReset">Reset</button></div></div>';
     h += shown.length ? '<div class="mlist">' + shown.map(postHtml).join('') + '</div>' : '<p class="muted" style="margin:0">Nothing here right now.</p>';
     if (list.length > 4) h += '<button type="button" class="btn btn-t" data-act="ntAll">' + (view.all ? 'Show fewer' : 'Show all ' + list.length) + '</button>';
     return h + '</section>';
@@ -116,7 +121,10 @@
     render: function (role) { return role === 'faculty' ? facultyTab() : ''; },
     hooks: { homeTop: homeCard },
     actions: {
-      ntPrefs: function () { view.prefs = !view.prefs; C.rerender(); },
+      ntPrefs: function () { view.prefs = !view.prefs; C.rerender(); if (view.prefs && window.matchMedia && window.matchMedia('(max-width:719px)').matches) { var b = document.querySelector('#nt-filters [data-act="ntFilter"]'); if (b) b.focus({ preventScroll: true }); } },
+      ntDone: function () { view.prefs = false; C.rerender(); var b = document.querySelector('[data-act="ntPrefs"]'); if (b) b.focus({ preventScroll: true }); },
+      ntClose: function () { view.prefs = false; C.rerender(); var b = document.querySelector('[data-act="ntPrefs"]'); if (b) b.focus({ preventScroll: true }); },
+      ntReset: function () { view.filter = 'all'; view.muted = {}; view.all = false; C.rerender(); },
       ntFilter: function (el) { view.filter = el.dataset.v; view.all = false; C.rerender(); },
       ntAll: function () { view.all = !view.all; C.rerender(); },
       ntPublish: publish
