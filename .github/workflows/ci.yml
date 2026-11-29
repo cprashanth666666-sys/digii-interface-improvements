@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feat/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest==8.3.4" "playwright==1.49.1"
+          python -m playwright install --with-deps chromium
+      - name: Install site dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: site
+      - name: Prototype tests
+        run: python -m pytest prototypes/help-centre-app/tests -q
+      - name: Website build and tests
+        run: python -m pytest site/tests -q
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t digii-portal-site:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name site -p 8080:80 digii-portal-site:ci
+          sleep 3
+          curl -fsS -o /dev/null http://localhost:8080/
+          curl -fsS -o /dev/null "http://localhost:8080/prototype/?demo=1"
+          curl -sI http://localhost:8080/ | grep -i "x-robots-tag: noindex"
+          curl -sI http://localhost:8080/ | grep -i "content-security-policy"

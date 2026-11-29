@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Tokens from docs/design/DESIGN.md: Geist, Zinc neutrals, one Signal Red accent, muted status tints. */
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-accent: #B42318;
+  --color-accent-ink: #B42318;
+  --color-sage: #1F6B3B;
+  --color-sage-bg: #E3F1E6;
+  --color-amber: #92400E;
+  --color-amber-bg: #FEF3C7;
+}
+
+@layer base {
+  html { color-scheme: light dark; }
+  body { @apply bg-zinc-50 text-zinc-900 antialiased; }
+  :focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --color-accent-ink: #FF8A7A; --color-sage: #86D3A2; --color-sage-bg: #13301F; --color-amber: #F5C46B; --color-amber-bg: #3A2A0B; }
+    body { @apply bg-zinc-950 text-zinc-100; }
+  }
+}
