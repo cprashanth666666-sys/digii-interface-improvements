@@ -39,6 +39,12 @@ All changes to the Digii interface, plus the features added, are logged here. Fo
 
 ## Documentation releases
 
+### [0.7.1] - 2026-11-29
+#### Changed
+- The Help Centre interaction is decided and fixed in the build: one-tap approval with confirmation; furniture, room changes and quotes need approval; vertical timeline; quick-update chips; tickets close when fixed (the student can reopen); bell badge and pop-up alerts. See PRD 6.7.
+#### Removed
+- The "Decide the interaction" panel, its save button and the loading of saved choices from the page database. The saved choices can no longer override the decided ones.
+
 ### [0.7.0] - 2026-11-28
 Student portal, built in six sprints on branch `feat/student-portal` (plan: `docs/superpowers/plans/2026-11-28-student-portal-sprints.md`).
 #### Added
