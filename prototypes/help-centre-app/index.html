@@ -210,7 +210,7 @@ td .btn-t{min-height:36px}
 .sw .pm,.sw .post .pm,.sw .help,.sw .hit .m,.sw .tile .k,.sw .row .m,.sw .status-line{font-size:14px}
 .sw .pill{font-size:14px;height:28px}
 .sw .mchip,.sw .mchip .n,.sw .avatar,.sw .ctag,.sw .tag,.sw .urgent{font-size:14px}
-.sw p{max-width:65ch}
+.sw p{max-width:min(65ch,38em)} /* 38em caps the measure near 75 characters even when the web font fails to load */
 /* nav: bottom dock in a narrow portal */
 .sw-nav{grid-area:nav;display:flex;justify-content:space-around;gap:2px;position:sticky;bottom:0;z-index:4;background:var(--surface);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));border-radius:0 0 12px 12px}
 .sw-ni{flex:1 1 auto;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:0 6px;white-space:nowrap;position:relative}

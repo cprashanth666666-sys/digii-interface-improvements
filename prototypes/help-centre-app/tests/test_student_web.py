@@ -246,3 +246,11 @@ def test_today_has_no_text_under_14px(app, width):
         .filter(e => parseFloat(getComputedStyle(e).fontSize) < 14)
         .map(e => e.className + ': ' + e.textContent.trim().slice(0, 30))""")
     assert small == []
+
+
+@pytest.mark.parametrize("width", [768, 1440])
+def test_line_length_holds_when_the_web_font_does_not_load(app, width):
+    page = student(app, width=width)
+    # CI has no Geist and falls back to a wide font; "65ch" alone then measures over 75 characters.
+    page.add_style_tag(content=".sw{font-family:Verdana,'DejaVu Sans',sans-serif!important}")
+    assert page.evaluate(FIT_JS) == []
