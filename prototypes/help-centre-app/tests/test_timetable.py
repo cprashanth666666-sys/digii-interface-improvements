@@ -1,10 +1,6 @@
 """Personal timetable from the Term 5 sheet: own periods only, tap-for-details popup, changes, notifications,
 and faculty rescheduling to the next free slot. Demo clock: Monday 30 Nov 2026, 09:30 IST."""
-from helpers import a11y_issues, layout, overflows, pane
-
-
-def go(page, portal, v):
-    page.click(f'nav [data-portal="{portal}"][data-v="{v}"]')
+from helpers import a11y_issues, go, layout, overflows, pane
 
 
 def student_day(page, key):

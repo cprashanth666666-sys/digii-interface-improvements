@@ -352,14 +352,16 @@
     return null;
   }
   function homeAcademics() {
-    var rows = att(Dd.me), held = 0, got = 0, low = rows.filter(function (r) { return r.low; }), nx = nextClass(Dd.me);
+    var rows = att(Dd.me), held = 0, got = 0, low = rows.filter(function (r) { return r.low; }), nx = nextClass(Dd.me), n = Dd.now(), today = Dd.dateKey(n);
     rows.forEach(function (r) { held += r.held; got += r.attended; });
-    var tile = function (k, v, sub) { return '<button type="button" class="tile go" data-act="tab" data-portal="student" data-v="tt"><span class="k">' + k + '</span><span class="v">' + v + '</span><span class="k">' + sub + '</span></button>'; };
-    var when = nx ? nx.start + ' ' + (nx.date === Dd.dateKey(Dd.now()) ? 'today' : Dd.fmtDay(Dd.fromKey(nx.date))) : 'None soon';
-    return '<section data-mod="timetable" aria-labelledby="acad-h"><div class="sec-t" id="acad-h">Academics · ' + esc(Dd.batches[2].term) + '</div><div class="tiles">' +
-      tile('Next class', esc(when), nx ? esc(Dd.unit(nx.unit).label + ' · ' + nx.room) : 'Nothing in the next 2 weeks') +
-      tile('Attendance', (held ? (Math.round(1000 * got / held) / 10).toFixed(1) : '0') + '%', low.length ? 'Below ' + BAR + '% in ' + low.length + (low.length === 1 ? ' course' : ' courses') : 'All courses at ' + BAR + '% or more') +
-      tile('Courses', String(Dd.unitsOf(Dd.me).length), 'Including IB for your section') + '</div></section>';
+    var later = dayFor(Dd.me, today).filter(function (o) { return o.unit && ACTIVE[o.state] && at(today, o.start) > n && (!nx || o.key !== nx.key); }).slice(0, 3);
+    var when = nx ? (nx.date === today ? 'Today' : Dd.fmtDay(Dd.fromKey(nx.date))) + ', ' + nx.start + '–' + nx.end : '';
+    var pct = held ? (Math.round(1000 * got / held) / 10).toFixed(1) : '0';
+    var h = '<section data-mod="timetable" class="sw-next" aria-labelledby="acad-h"><div class="sw-kick">Academics · ' + esc(Dd.batches[2].term) + '</div><h3 id="acad-h">Next class</h3>';
+    h += nx ? '<div class="sw-big">' + esc(Dd.unit(nx.unit).label) + '</div><p class="mono">' + esc(when) + ' · ' + esc(nx.room) + '</p>' : '<p>Nothing in the next 2 weeks.</p>';
+    if (later.length) h += '<div class="sw-later"><div class="sw-kick">Later today</div><ul>' + later.map(function (o) { return '<li><span class="mono">' + esc(o.start) + '</span><span>' + esc(Dd.unit(o.unit).label) + ' · ' + esc(o.room) + '</span></li>'; }).join('') + '</ul></div>';
+    h += '<p class="sw-att"><span class="mono">' + pct + '%</span> attendance · ' + (low.length ? 'Below ' + BAR + '% in ' + low.length + (low.length === 1 ? ' course' : ' courses') : 'All courses at ' + BAR + '% or more') + ' · ' + Dd.unitsOf(Dd.me).length + ' courses</p>';
+    return h + '<button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="tt">Open timetable</button></section>';
   }
 
   /* ---------- popup open/close, Esc and focus trap ---------- */
@@ -384,7 +386,7 @@
   });
 
   window.DigiiTimetable = {
-    log: function () { return log.slice(); }, onDate: onDate, dayFor: dayFor, busy: busy, freeSlots: freeSlots, occurrencesFor: occurrencesFor, attendance: att,
+    log: function () { return log.slice(); }, onDate: onDate, dayFor: dayFor, busy: busy, freeSlots: freeSlots, occurrencesFor: occurrencesFor, attendance: att, nextClass: nextClass,
     move: function (k, t, r) { var e = move(k, t, r); C.rerender(); return e; },
     cancel: function (k, r) { var e = cancel(k, r); C.rerender(); return e; },
     add: function (u, t, r) { var e = add(u, t, r); C.rerender(); return e; }

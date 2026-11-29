@@ -1,9 +1,5 @@
 """Fixes for the final whole-branch review (Important findings, plus two minors re-graded by effect)."""
-from helpers import pane
-
-
-def go(page, portal, v):
-    page.click(f'nav [data-portal="{portal}"][data-v="{v}"]')
+from helpers import go, pane
 
 
 def raise_ticket(page):
