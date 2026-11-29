@@ -64,6 +64,7 @@ def test_period_calendar_file(app):
 
 def test_notice_filters_are_a_sheet_on_phones(app):
     page = student(app, width=390, height=844)
+    go(page, "student", "campus")  # the notice board moved to Campus in batch 4
     s = pane(page, "student")
     assert s.locator('[data-act="ntFilter"]').first.is_visible() is False
     s.locator('[data-act="ntPrefs"]').click()
@@ -79,6 +80,7 @@ def test_notice_filters_are_a_sheet_on_phones(app):
 
 def test_notice_filters_stay_inline_on_pc(app):
     page = student(app, width=1440)
+    go(page, "student", "campus")
     assert pane(page, "student").locator('[data-act="ntFilter"]').first.is_visible()
 
 
@@ -313,6 +315,7 @@ def test_batch3_headings_are_in_order(app):
 
 def test_filter_sheet_takes_focus_on_phones(app):
     page = student(app, width=390, height=844)
+    go(page, "student", "campus")
     pane(page, "student").locator('[data-act="ntPrefs"]').click()
     assert page.evaluate("!!document.activeElement.closest('#nt-filters')")
 
@@ -326,4 +329,5 @@ def test_warden_notification_does_not_promise_a_missing_inbox(app):
     pane(page, "student").locator("#pc-text").fill("Someone keeps knocking on my door late at night.")
     pane(page, "student").locator('[data-act="pcSend"]').click()
     text = page.evaluate("DigiiCore.state().inbox.faculty[0].text")
-    assert "warden" in text and "not built yet" in text and "knocking" not in text
+    # Batch 4 built the warden's inbox: the notice names the concern but never its content.
+    assert "private concern" in text and "warden" in text and "knocking" not in text

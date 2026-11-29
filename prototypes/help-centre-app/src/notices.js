@@ -113,7 +113,7 @@
     C.rerender();
   }
 
-  window.DigiiNotices = { posts: function () { return posts.slice(); }, visibleTo: visibleTo, matches: matches, audText: audText, add: function (p) { posts.push(p); C.rerender(); } };
+  window.DigiiNotices = { muted: function (cat, val) { if (val === undefined) return !!view.muted[cat]; if (cat !== 'official') view.muted[cat] = !!val; if (!val) return; if (view.filter === cat) view.filter = 'all'; }, posts: function () { return posts.slice(); }, visibleTo: visibleTo, matches: matches, audText: audText, add: function (p) { posts.push(p); C.rerender(); } };
 
   C.register({
     id: 'notices',

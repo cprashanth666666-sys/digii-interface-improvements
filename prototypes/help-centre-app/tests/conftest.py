@@ -26,9 +26,9 @@ def browser():
         b.close()
 
 
-def _open(browser, url, now=DEMO_NOW, width=1440, height=1000):
+def _open(browser, url, now=DEMO_NOW, width=1440, height=1000, has_touch=False):
     # Pin the zone: the app works in local time and DEMO_NOW is IST, so results must not depend on the machine.
-    ctx = browser.new_context(viewport={"width": width, "height": height}, timezone_id="Asia/Kolkata")
+    ctx = browser.new_context(viewport={"width": width, "height": height}, timezone_id="Asia/Kolkata", has_touch=has_touch)
     ctx.add_init_script(f"window.DIGII_NOW='{now}';")
     # Fonts are cosmetic; skip the network so tests are fast and offline-safe.
     ctx.route("**/fonts.googleapis.com/**", lambda r: r.abort())

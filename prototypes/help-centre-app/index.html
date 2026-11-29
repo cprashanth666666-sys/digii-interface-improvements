@@ -642,6 +642,72 @@ td .btn-t{min-height:36px}
 .sw .pc-item p{margin:0;font-size:16px;line-height:1.5}
 .sw .pc-item .pm{font-size:14px;color:var(--ink-2)}
 .pc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* ---------- Student redesign, batch 4 (Figma "Redesign · Batch 4"): Me, Campus, staff inbox, feedback motion, carousels ---------- */
+/* toast: check, hairline, slide in once */
+.toast{display:flex;align-items:center;gap:10px;overflow:hidden}
+.toast-check{flex:none;fill:none;stroke:var(--viz-teal);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.toast-check circle{stroke-width:2;opacity:.9}
+.toast-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--viz-teal);transform-origin:left center}
+@media (prefers-reduced-motion:no-preference){
+  .toast:not(.settled){animation:toastIn 240ms var(--ease-out)}
+  .board.one .toast:not(.settled){animation-name:toastInFixed}
+  .toast-check.draw path{stroke-dasharray:16;stroke-dashoffset:16;animation:checkDraw 280ms var(--ease-out) 60ms forwards}
+  .toast-line{animation:toastLine 4500ms linear forwards;animation-delay:var(--age,0ms)}
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes toastInFixed{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes checkDraw{to{stroke-dashoffset:0}}
+@keyframes toastLine{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* sliding pill under segmented tabs */
+.sw-seg{position:relative}
+.sw-seg .mchip{position:relative;z-index:1}
+.seg-ghost{position:absolute;z-index:0;border-radius:22px;background:var(--ink);transform-origin:left center;transition:transform 180ms var(--ease-out);pointer-events:none}
+.sw-seg .mchip.seg-arrive{background:transparent}
+/* pull to refresh */
+@media (max-width:719px){html{overscroll-behavior-y:contain}}
+#ptr{display:flex;flex-direction:column;align-items:center;gap:4px;height:0;overflow:visible;margin-top:-20px;font-size:14px;font-weight:500;color:var(--ink-2);pointer-events:none}
+#ptr svg{color:var(--ink)}
+#ptr.ready svg{color:var(--viz-teal)}
+/* carousels on phones */
+.car-dots{display:none}
+@media (max-width:719px){
+  .sw-nowrow[data-car-id],.ms-grid[data-car-id]{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
+  .sw-nowrow[data-car-id]::-webkit-scrollbar,.ms-grid[data-car-id]::-webkit-scrollbar{display:none}
+  .sw-nowrow[data-car-id]>*,.ms-grid[data-car-id]>*{flex:0 0 85%;scroll-snap-align:start}
+  .car-dots{display:flex;justify-content:center;gap:0;margin-top:-8px}
+}
+.car-dot{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0}
+.car-dot i{display:block;width:8px;height:8px;border-radius:4px;background:var(--muted)}
+.car-dot[aria-current="true"] i{width:20px;background:var(--ink)}
+/* Today: Campus link */
+.campus-link{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.campus-link>div{flex:1;min-width:0}
+.campus-link h3{font-size:16px;font-weight:600}
+.sw .campus-link p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.sw-extra{display:flex;flex-direction:column;gap:16px}
+.cp-events .sw-ev-m,.cp-events h3{color:var(--ink)}
+/* Me */
+.me-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@container (min-width:1000px){.me-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sw .vz .facts dt,.sw .vz .facts dd{font-size:14px}
+.me-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.me-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.me-sw>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.me-sw strong{font-size:16px;font-weight:500}
+.me-sw>span>span{font-size:14px;line-height:1.45;color:var(--muted)}
+.me-sw input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:13px;background:var(--viz-track);position:relative;cursor:pointer;transition:background-color 160ms}
+.me-sw input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:11px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform 160ms var(--ease-out)}
+.me-sw input:checked{background:var(--viz-teal)}
+.me-sw input:checked::after{transform:translateX(18px)}
+.me-sw input:disabled{opacity:.6;cursor:not-allowed}
+.me-sw input:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.me-sw input,.me-sw input::after{transition:none}}
+/* private concerns (student replies, staff inbox) */
+.sw .pc-reply{margin:0;padding:10px 12px;border-radius:10px;background:var(--wash-teal);font-size:16px;line-height:1.5}
+.pc-ask{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:var(--wash-indigo)}
+.sw .pc-ask p{margin:0}
+.pc-msg{margin:0;padding:12px;border-radius:10px;background:var(--fog);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.row[aria-current="true"]{background:var(--fog);box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
 
 <div class="top"><div class="wrap">
@@ -709,7 +775,8 @@ function seed(){return [
 function blankForm(){return {cat:'',loc:LOCS[0],urgent:false,photo:false,photoData:'',avail:[],desc:'',tried:false};}
 function blankDraft(){return {signName:'',signOk:false,sigImg:'',tapAsk:false,reason:'Not a maintenance issue',ask:'',reply:'',eta:'Today by 6 pm',quote:'',quoteNote:'',chip:'',upd:'',pct:'',hold:'Waiting for parts',fix:'',reopen:'',rating:0,fbText:'',err:'',msg:'',note:'',tech:'',slotsPick:[],slotPick:''};}
 function fresh(){return {
-  layout:'all', tickets:seed(), nextId:1046, rsvp:{}, hcv:'repairs', pc:blankPC(), concerns:seedConcerns(),
+  layout:'all', tickets:seed(), nextId:1046, rsvp:{}, hcv:'repairs', pc:blankPC(), concerns:seedConcerns(), pcSeq:13, pcf:'active', pcSel:null, pcr:'', cpv:'notices', toastMeta:{},
+  prefs:{klass:true,req:true,place:true,mess:true,remind:'1d',anon:false,reader:'suggest'},
   p:{student:{tab:'home',mview:'dash',sel:null,inbox:false,filter:'all',confirmId:null,more:false},faculty:{tab:'approvals',view:'list',sel:null,inbox:false},maint:{tab:'queue',view:'list',sel:null,inbox:false,filter:'all',sort:'priority'}},
   unread:{student:1,faculty:2,maint:1},
   inbox:{student:[{text:'HC-1038 was marked fixed. Please confirm it works.',id:'HC-1038',unread:true}],faculty:[{text:'Quote ₹4,500 for HC-1045 needs your approval',id:'HC-1045'},{text:'New approval request HC-1043: study chair broken',id:'HC-1043'}],maint:[{text:'New urgent job HC-1044: tap leaking continuously',id:'HC-1044'}]},
@@ -721,6 +788,17 @@ function fresh(){return {
 var S=fresh();
 var ptrClick=false, enterNext=false, swCompact=false, lastY=0;
 /* Batch 3: on phones the student header shrinks to title, search and bell after scrolling down, and comes back on scrolling up. */
+/* Pull to refresh (batch 4): on phones, at the top of Today or Help; the arrow turns with the pull. */
+var ptr=null;
+function ptrTarget(e){return window.matchMedia&&window.matchMedia('(max-width:719px)').matches&&window.scrollY<=0&&(S.p.student.tab==='home'||S.p.student.tab==='maint')&&e.target.closest&&e.target.closest('#pb-student');}
+/* Touch events, not pointer events: the browser cancels a pointer as soon as the page starts to pan. */
+document.addEventListener('touchstart',function(e){if(e.touches.length!==1||!ptrTarget(e))return;ptr={y0:e.touches[0].clientY,d:0};},{passive:true});
+document.addEventListener('touchmove',function(e){if(!ptr)return;if(e.touches.length!==1){ptrStop();return;}ptr.d=Math.max(0,(e.touches[0].clientY-ptr.y0)*0.5);var el=document.getElementById('ptr');
+  if(!el){var b=document.getElementById('pb-student');if(!b)return;el=document.createElement('div');el.id='ptr';el.setAttribute('role','status');el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span></span>';b.insertBefore(el,b.firstChild);}
+  var ready=ptr.d>=72;el.classList.toggle('ready',ready);el.style.transform='translateY('+Math.min(ptr.d,96)+'px)';el.querySelector('svg').style.transform='rotate('+Math.round(ptr.d*3)+'deg)';el.querySelector('span').textContent=ready?'Release to check for updates':'Pull to check for updates';});
+function ptrStop(){ptr=null;var el=document.getElementById('ptr');if(el)el.remove();}
+document.addEventListener('touchend',function(){if(!ptr)return;var ready=ptr.d>=72;ptrStop();if(ready){flash('student','Checked just now. You are up to date.',true);renderBoard();}});
+document.addEventListener('touchcancel',ptrStop);
 var swLock=0; /* the browser re-anchors the scroll when the header changes height; ignore that echo briefly */
 window.addEventListener('scroll',function(){var y=window.scrollY,phone=window.matchMedia&&window.matchMedia('(max-width:719px)').matches,want=swCompact,t=Date.now();
   if(!phone||y<=160)want=false;else if(t<swLock){lastY=y;return;}else if(y>lastY+4)want=true;else if(y<lastY-4)want=false;lastY=y;
@@ -821,12 +899,13 @@ function notify(role,text,id,actor){
   if(role===actor)return;
   var t=byId(id);
   if(role==='student'&&t&&!visibleToStudent(t))return;
+  if(!prefOk(role,text,id))return;
   S.inbox[role]=[{text:text,id:id,unread:D.alerts!=='toast'}].concat(S.inbox[role]).slice(0,10);
   if(D.alerts!=='toast')S.unread[role]=role==='student'?unreadCount():S.unread[role]+1;
   if(D.alerts!=='badge')flash(role,text);
 }
-function flash(role,text){
-  S.toast[role]=text;
+function flash(role,text,ok){
+  S.toast[role]=text;S.toastMeta[role]={ok:!!ok,draw:!!ok&&ptrClick,at:Date.now()};
   setTimeout(function(){if(S.toast[role]===text){S.toast[role]=null;var el=document.getElementById('toast-'+role);if(el)el.remove();}},4500);
 }
 
@@ -890,10 +969,10 @@ function swTheme(){return '<div class="sw-theme" role="group" aria-label="Colour
 function renderStudentShell(){
   var P=people('student'), st=S.p.student;
   var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
-  var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
+  var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['campus','Campus','',5],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
   var h='<section class="portal sw'+(swCompact?' compact':'')+'" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-title" aria-hidden="true">'+esc(SW_LABEL[st.tab]||(list.filter(function(x){return x[0]===st.tab;})[0]||['',''])[1])+'</div><button type="button" class="sw-icon sw-srch" data-act="swSearch" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
   h+=swNav(list)+'<div class="p-body" id="pb-student">';
-  if(S.toast.student)h+='<div class="toast" role="status" id="toast-student">'+esc(S.toast.student)+'</div>';
+  if(S.toast.student)h+=toastHtml('student');
   h+=hook('top','student');
   var owner=modFor('student',st.tab), enter=enterNext;enterNext=false;
   h+='<div class="sw-page'+(enter?' sw-enter'+(st.tab==='home'?' home':''):'')+'">'+(owner?'<div class="stack" data-mod="'+owner.id+'">'+owner.render('student',st.tab)+'</div>':renderStudent())+'</div>';
@@ -941,12 +1020,12 @@ function renderPortal(role){
   var h='<section class="portal" aria-label="'+P.tag+'"><div class="p-head">'+av+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div>'+bell(role)+'</div>';
   if(role==='student'){
     var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
-    h+=tabs('student',withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]),st.tab);
+    h+=tabs('student',withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['campus','Campus','',5],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]),st.tab);
   }
-  if(role==='faculty')h+=tabs('faculty',withModTabs('faculty',[['approvals','Approvals','',0],['place','Placements','',60]]),st.tab);
+  if(role==='faculty')h+=tabs('faculty',withModTabs('faculty',[['approvals','Approvals','',0],['concerns','Private concerns',staffNew()?' <span class="dot" aria-label="'+staffNew()+' new"></span>':'',3],['place','Placements','',60]]),st.tab);
   if(role==='maint'&&modTabs('maint').length)h+=tabs('maint',withModTabs('maint',[['queue','Request queue','',0]]),st.tab);
   h+='<div class="p-body" id="pb-'+role+'">';
-  if(S.toast[role])h+='<div class="toast" role="status" id="toast-'+role+'">'+esc(S.toast[role])+'</div>';
+  if(S.toast[role])h+=toastHtml(role);
   if(st.inbox&&D.alerts!=='toast'){
     h+='<div class="inbox"><h3>Notifications</h3>'+(S.inbox[role].length?S.inbox[role].map(function(n){return '<button type="button" data-act="open" data-portal="'+role+'" data-id="'+n.id+'">'+esc(n.text)+'</button>';}).join(''):'<div class="empty">Nothing new.</div>')+'</div>';
   }
@@ -954,7 +1033,7 @@ function renderPortal(role){
   var owner=modFor(role,st.tab);
   if(owner)h+='<div class="stack" data-mod="'+owner.id+'">'+owner.render(role,st.tab)+'</div>';
   else if(role==='student')h+=renderStudent();
-  else if(role==='faculty')h+=(st.tab==='place'?renderFacultyPlacements():(st.view==='detail'&&byId(st.sel)?renderDetail('faculty',byId(st.sel)):renderFacultyList()));
+  else if(role==='faculty')h+=(st.tab==='concerns'?renderStaffConcerns():st.tab==='place'?renderFacultyPlacements():(st.view==='detail'&&byId(st.sel)?renderDetail('faculty',byId(st.sel)):renderFacultyList()));
   else h+=(st.view==='detail'&&byId(st.sel)?renderDetail('maint',byId(st.sel)):renderMaintQueue());
   return h+'</div></section>';
 }
@@ -964,6 +1043,7 @@ function renderStudent(){
   var st=S.p.student;
   if(st.tab==='home')return renderStudentHome();
   if(st.tab==='place')return renderStudentPlacements();
+  if(st.tab==='campus')return renderCampus();
   if(st.tab==='profile')return renderProfile();
   if(st.mview==='raise')return renderRaise();
   if(st.mview==='confirm'&&byId(st.confirmId))return renderConfirm(byId(st.confirmId));
@@ -991,8 +1071,20 @@ function swNow(){
     out+=nx?tile('class','indigo','Next class',nx.date===today?nx.start:Dd.fmtDay(Dd.fromKey(nx.date)),(nx.date===today?'':nx.start+' · ')+u.name+' · '+nx.room,'go:tt'):tile('class','indigo','Next class','None','Nothing in the next 2 weeks','go:tt');}
   if(M&&M.next){var m=M.next();out+=tile('meal','amber',m.serving?'Now serving':'Next meal',m.name,(m.serving?'Until '+m.end:(m.tomorrow?'Tomorrow, ':'')+m.start+'–'+m.end)+' · '+m.venue,'go:mess');}
   if(O){var p=O.active(Dd.me);out+=p?tile('gate','teal','Gate pass',O.stateOf(p)==='pending'?'Waiting':p.code,O.countdown(p),'go:outpass'):tile('gate','teal','Gate pass','None','Book a day outing','go:outpass');}
-  return out?'<section class="sw-nowrow" aria-label="Right now">'+out+'</section>':'';
+  return out?'<section class="sw-nowrow" aria-label="Right now" data-car-id="now">'+out+'</section>'+carDots('now',['Next class','Next meal','Gate pass']):'';
 }
+/* Campus (batch 4): the notice board and events moved off Today; Today links to them in one line. */
+/* Phone carousels (batch 4): scroll-snap rows with a peek of the next card; the dots are real buttons. */
+function carDots(id,labels){return '<div class="car-dots" role="group" aria-label="Choose a card">'+labels.map(function(l,i){return '<button type="button" class="car-dot" data-act="carGo" data-car="'+id+'" data-i="'+i+'" aria-label="'+esc(l)+'"'+(i===0?' aria-current="true"':'')+'><i></i></button>';}).join('')+'</div>';}
+function carSync(row){var id=row.dataset.carId,kids=row.children,best=0,bd=1e9;for(var i=0;i<kids.length;i++){var d=Math.abs(kids[i].offsetLeft-row.offsetLeft-row.scrollLeft);if(d<bd){bd=d;best=i;}}document.querySelectorAll('[data-act="carGo"][data-car="'+id+'"]').forEach(function(b){if(+b.dataset.i===best)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
+document.addEventListener('scroll',function(e){var r=e.target;if(r&&r.dataset&&r.dataset.carId)carSync(r);},true);
+document.addEventListener('keydown',function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;var row=e.target.closest&&e.target.closest('[data-car-id]');if(!row||getComputedStyle(row).overflowX!=='auto')return;var kids=[].slice.call(row.children),i=kids.indexOf(e.target.closest('[data-car-id] > *'));var n=kids[i+(e.key==='ArrowRight'?1:-1)];if(n){e.preventDefault();var f=n.matches('button,a')?n:n.querySelector('button,a,[tabindex]');(f||n).focus({preventScroll:true});row.scrollTo({left:n.offsetLeft-row.offsetLeft,behavior:'auto'});}});
+function campusLink(){var Dd=window.DigiiData,N=window.DigiiNotices,M=window.DigiiMess,n=N&&Dd?N.visibleTo(Dd.me).length:0,ev=[];
+  if(N&&Dd){var today=Dd.dateKey(Dd.now());N.visibleTo(Dd.me).forEach(function(p){if(p.cat==='event'&&p.event&&p.event.date>=today)ev.push(p.title+' on '+Dd.fmtDay(Dd.fromKey(p.event.date)));});}
+  return '<section class="campus-link" data-campus-link aria-labelledby="cl-h"><div><h3 id="cl-h">Campus</h3><p>'+n+(n===1?' notice':' notices')+(ev.length?' · '+esc(ev[0]):'')+'</p></div><button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="campus">Open</button></section>';}
+function renderCampus(){var v=S.cpv;
+  return '<div class="mhead"><h2 class="sw-h2">Campus</h2></div>'+window.DigiiUI.segs('cpView',[['notices','Notices'],['events','Events']],v,'Campus sections')+
+    (v==='events'?'<section class="vz cp-events">'+swEvents()+'</section>':(modHook('notices','homeTop')||'<p>Nothing here right now.</p>'));}
 function swRequest(){
   var mine=S.tickets.filter(function(t){return visibleToStudent(t)&&isOpen(t)&&t.status!=='resolved';});
   var t=mine.filter(function(x){return x.raisedBy==='ananya'&&x.status==='in_progress';})[0]||mine[0];
@@ -1025,20 +1117,9 @@ function renderStudentHome(){
   var Dd=window.DigiiData, n=Dd?Dd.now():new Date(), hr=n.getHours();
   var greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   var h='<section class="sw-hero" aria-labelledby="sw-hello"><div class="sw-date">'+esc(Dd?Dd.fmtDay(n):'')+'</div><h2 id="sw-hello">'+greet+', '+esc(profile.name.split(' ')[0])+'</h2><p>'+esc(swSummary())+'</p></section>';
-  h+=swNow()+todoCard();
-  var tile=function(k,inner,cls){return '<div class="sw-tile'+(cls?' '+cls:'')+'" data-tile="'+k+'">'+inner+'</div>';};
-  var extra=MODS.filter(function(m){return m.hooks&&m.hooks.homeTop&&m.id!=='deadlines'&&m.id!=='notices';}).map(function(m){return m.hooks.homeTop('student')||'';}).join('')+hook('homeCards','student');
-  /* Two stacked columns when wide (7:5), one column in reading order when narrow (CSS order). */
-  return h+'<div class="sw-bento"><div class="sw-col">'+
-    tile('next',hasHook('homeAcademics')?hook('homeAcademics','student'):'<h3>Next class</h3><p>The timetable is not loaded.</p>')+
-    (modHook('timetable','homePulse')?tile('pulse',modHook('timetable','homePulse')):'')+
-    tile('news',modHook('notices','homeTop')||'<h3>Notice board</h3><p>Nothing here right now.</p>')+
-    '</div><div class="sw-col">'+
-    tile('due',modHook('deadlines','homeTop')||'<h3>Coming up</h3><p>Nothing due.</p>')+
-    tile('request',swRequest())+
-    (visibleUpdates().length?tile('place',swPlacement()):'')+
-    tile('events',swEvents())+
-    '</div>'+(extra?tile('more',extra,'wide'):'')+'</div>';
+  h+=swNow()+todoCard()+(modHook('deadlines','homeTop')||'')+campusLink();
+  var extraT=MODS.filter(function(m){return m.hooks&&m.hooks.homeTop&&m.id!=='deadlines'&&m.id!=='notices';}).map(function(m){return m.hooks.homeTop('student')||'';}).join('')+hook('homeCards','student');
+  return h+(extraT?'<div class="sw-extra">'+extraT+'</div>':'');
 }
 /* placements visibility: everyone, a company shortlist, or one student */
 function myRecord(){return PL.records.filter(function(r){return r.studentKey==='ananya';})[0]||null;}
@@ -1098,8 +1179,34 @@ function emptyState(kind,title,body,action){return '<div class="empty-st" data-e
 /* ---------- Private help (batch 3): sensitive concerns go to one chosen reader, never to the repair queue ---------- */
 var PC_TOPICS=[['unsafe','Feeling unsafe','warden'],['harassment','Harassment or ragging','ic'],['health','Health','warden'],['mental','Mental health','counsellor'],['other','Something else','counsellor']];
 var PC_TO=[['ic','Internal Committee','Handles harassment and ragging complaints.'],['counsellor','Student counsellor','For worries you want to talk through. Confidential.'],['warden','Warden on duty','For hostel safety and urgent room issues.']];
-function blankPC(){return {topic:'',to:'',anon:false,text:'',err:'',sent:''};}
-function seedConcerns(){return [{id:'PC-12',topic:'mental',to:'counsellor',anon:true,text:'I have been finding it hard to sleep before the mid-terms.',at:'Sat 28 Nov, 21:40',status:'Read by the counsellor',reply:'Thank you for telling us. Would a call on Tuesday afternoon work?',sample:true}];}
+function blankPC(pr){pr=pr||{};var to=pr.reader&&pr.reader!=='suggest'?pr.reader:'';return {topic:'',to:to,toSet:!!to,anon:!!pr.anon,text:'',err:'',sent:''};}
+function seedConcerns(){return [
+  {id:'PC-12',student:'ananya',topic:'mental',to:'counsellor',anon:true,text:'I have been finding it hard to sleep before the mid-terms.',at:'Sat 28 Nov, 21:40',state:'open',status:'Read by the counsellor',replies:[{by:'Student counsellor',text:'Thank you for telling us. Would a call on Tuesday afternoon work?'}],sample:true},
+  {id:'PC-11',student:'fatima',topic:'health',to:'warden',anon:false,text:'I have had a high fever for two days and the clinic is closed on Sunday.',at:'Sat 28 Nov, 19:05',state:'open',replies:[{by:'Dr. Meera Iyer (warden)',text:'I have asked the campus doctor to call you this evening.'}],sample:true},
+  {id:'PC-9',student:'neha',topic:'other',to:'warden',anon:true,text:'The corridor light outside Room 230 has been off for a week and it feels unsafe at night.',at:'Thu 26 Nov, 22:10',state:'new',replies:[],sample:true}];}
+function pcStatus(c){if(c.status&&c.sample&&c.student==='ananya')return c.status;if(c.state==='closed')return 'Resolved';if(c.replies&&c.replies.length)return 'Replied';return c.state==='open'?'Read by the '+pcName(PC_TO,c.to).toLowerCase():'Sent';}
+function staffNew(){return S.concerns.filter(function(c){return c.to==='warden'&&c.state==='new';}).length;}
+function staffName(c){if(c.anon&&!c.shared)return 'Name hidden by the student';var Dd=window.DigiiData,s=Dd&&Dd.student(c.student);return c.student==='ananya'?profile.name:(s?s.name:c.student);}
+/* Staff private inbox (batch 4): the warden sees only concerns sent to the warden on duty. */
+function renderStaffConcerns(){
+  var all=S.concerns.filter(function(c){return c.to==='warden';}), act=all.filter(function(c){return c.state!=='closed';}), cl=all.filter(function(c){return c.state==='closed';});
+  var list=S.pcf==='closed'?cl:act, sel=all.filter(function(c){return c.id===S.pcSel;})[0];
+  var h='<div class="mhead"><h3>Private concerns</h3></div><p class="help" style="margin:0">Only concerns sent to the warden on duty reach you. The Internal Committee and the counsellor have their own inboxes.</p>';
+  h+='<div class="sub" role="group" aria-label="Show">'+[['active','Open · '+act.length],['closed','Closed · '+cl.length]].map(function(x){return '<button type="button" class="mchip" data-act="pcFilter" data-v="'+x[0]+'" aria-pressed="'+(S.pcf===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  h+=list.length?'<div class="list">'+list.map(function(c){return '<button type="button" class="row" data-act="pcOpen" data-id="'+c.id+'" data-pcrow="'+c.id+'"'+(sel&&sel.id===c.id?' aria-current="true"':'')+'><span class="l1"><span class="mono muted" style="font-size:12px">'+c.id+'</span><span class="pill inline '+(c.state==='new'?'blue':c.state==='closed'?'gray':'sage')+'"><i aria-hidden="true"></i>'+(c.state==='new'?'New':c.state==='closed'?'Closed':(c.replies&&c.replies.length?'Replied':'Open'))+'</span></span><span class="t">'+esc(pcName(PC_TOPICS,c.topic))+'</span><span class="m">'+esc(staffName(c))+' · '+esc(c.at)+'</span></button>';}).join('')+'</div>':'<p class="muted" style="margin:0">Nothing here.</p>';
+  if(sel){
+    h+='<section class="box stack" id="pc-detail" aria-labelledby="pcd-h"><p class="pc-top"><span class="mono">'+sel.id+'</span> <span class="ctag">'+esc(pcName(PC_TOPICS,sel.topic))+'</span></p><h4 id="pcd-h">'+esc(staffName(sel))+'</h4><p class="help" style="margin:0">Sent '+esc(sel.at)+' to the warden on duty.</p><p class="pc-msg">'+esc(sel.text)+'</p>';
+    h+='<div class="notice amber"><strong>If someone may be in danger, act first.</strong> Call campus security, or 112.<div class="rowflex" style="margin-top:8px"><button type="button" class="btn btn-s" data-act="pcSample" data-v="Campus security">Call campus security</button><a class="btn btn-s pc-call" href="tel:112">Call 112</a></div></div>';
+    h+=(sel.replies||[]).map(function(r){return '<p class="pc-reply"><strong>'+esc(r.by)+':</strong> '+esc(r.text)+'</p>';}).join('');
+    if(sel.state!=='closed'){
+      h+='<div><label class="lbl" for="pc-reply">Reply</label><textarea id="pc-reply" class="inp" rows="3" data-pcr="1">'+esc(S.pcr)+'</textarea></div><div class="rowflex"><button type="button" class="btn btn-p" data-act="pcReply" data-id="'+sel.id+'">Send reply</button>'+(sel.anon&&!sel.shared&&!sel.nameAsked&&!sel.declined?'<button type="button" class="btn btn-s" data-act="pcAskName" data-id="'+sel.id+'">Ask for their name</button>':'')+'<button type="button" class="btn btn-s" data-act="pcResolve" data-id="'+sel.id+'">Mark as resolved</button></div>';
+      if(sel.nameAsked&&!sel.shared)h+='<p class="help" style="margin:0">You asked for their name. They decide whether to share it.</p>';
+      else if(sel.declined&&!sel.shared)h+='<p class="help" style="margin:0">The student chose to keep their name hidden. Please do not ask again.</p>';
+    }
+    h+='<p class="help" style="margin:0">Every open and reply is logged with your name and the time.</p></section>';
+  }
+  return h;
+}
 function pcName(list,k){var x=list.filter(function(y){return y[0]===k;})[0];return x?x[1]:'';}
 function renderPrivate(){
   var f=S.pc, sug=(PC_TOPICS.filter(function(t){return t[0]===f.topic;})[0]||[])[2]||'';
@@ -1112,7 +1219,10 @@ function renderPrivate(){
   h+='<label class="pc-anon" for="pc-anon"><input type="checkbox" id="pc-anon" data-pc="anon"'+(f.anon?' checked':'')+'><span><strong>Do not show my name</strong><span>They can still reply to you here without seeing who you are. If they need your name to act, they ask you first.</span></span></label>';
   h+='<div><label class="lbl" for="pc-text">What happened?</label><textarea id="pc-text" class="inp" rows="4" data-pc="text" placeholder="Write as much or as little as you want. You can add more later.">'+esc(f.text)+'</textarea></div>';
   h+='<div><button type="button" class="btn btn-p" data-act="pcSend">Send privately</button></div></section>';
-  h+='<section class="vz" aria-labelledby="pc-mine-h"><h3 id="pc-mine-h">My private concerns · '+S.concerns.length+'</h3>'+S.concerns.map(function(c){return '<div class="pc-item" data-concern="'+c.id+'"><p class="pc-top"><span class="mono">'+c.id+'</span> <span class="pill blue inline"><i aria-hidden="true"></i>'+esc(c.status)+'</span></p><p class="pm">To '+esc(pcName(PC_TO,c.to))+' · '+esc(pcName(PC_TOPICS,c.topic))+' · sent '+esc(c.at)+' · '+(c.anon?'name hidden':'your name shown')+'</p><p>'+esc(c.text)+'</p>'+(c.reply?'<p class="pc-reply"><strong>Reply:</strong> '+esc(c.reply)+'</p>':'')+'</div>';}).join('')+'<p class="vz-sub">Only you and the person you chose can see these.'+(S.concerns.some(function(c){return c.sample;})?' PC-12 is a sample conversation.':'')+'</p></section></div>';
+  var mineC=S.concerns.filter(function(c){return c.student==='ananya';});
+  h+='<section class="vz" aria-labelledby="pc-mine-h"><h3 id="pc-mine-h">My private concerns · '+mineC.length+'</h3>'+mineC.map(function(c){var who=pcName(PC_TO,c.to);return '<div class="pc-item" data-concern="'+c.id+'"><p class="pc-top"><span class="mono">'+c.id+'</span> <span class="pill blue inline"><i aria-hidden="true"></i>'+esc(pcStatus(c))+'</span></p><p class="pm">To '+esc(who)+' · '+esc(pcName(PC_TOPICS,c.topic))+' · sent '+esc(c.at)+' · '+(c.anon&&!c.shared?'name hidden':'your name shown')+'</p><p>'+esc(c.text)+'</p>'+
+    (c.replies||[]).map(function(r){return '<p class="pc-reply"><strong>'+esc(r.by)+':</strong> '+esc(r.text)+'</p>';}).join('')+
+    (c.nameAsked&&c.anon&&!c.shared?'<div class="pc-ask"><p><strong>The '+esc(who.toLowerCase())+' asked for your name.</strong> You decide. They can keep helping either way.</p><div class="rowflex"><button type="button" class="btn btn-s" data-act="pcShare" data-id="'+c.id+'">Share my name</button><button type="button" class="btn btn-s" data-act="pcKeep" data-id="'+c.id+'">Keep it hidden</button></div></div>':'')+'</div>';}).join('')+'<p class="vz-sub">Only you and the person you chose can see these.'+(mineC.some(function(c){return c.sample;})?' PC-12 is a sample conversation.':'')+'</p></section></div>';
   return h;
 }
 function renderMaintDash(){
@@ -1170,13 +1280,22 @@ function renderConfirm(t){
     '<div class="box"><h4>What happens next</h4><p style="margin:0">'+esc(next)+'</p></div>'+
     '<div class="rowflex"><button type="button" class="btn btn-p" data-act="open" data-portal="student" data-id="'+t.id+'">View ticket</button><button type="button" class="btn btn-s" data-act="tab" data-portal="student" data-v="home">Back to dashboard</button></div>';
 }
+function meSwitch(id,label,sub,on,locked){return '<label class="me-sw" for="'+id+'"><span><strong>'+label+'</strong><span>'+sub+'</span></span><input type="checkbox" role="switch" id="'+id+'" data-pref="'+id.slice(5)+'"'+(on?' checked':'')+(locked?' disabled':'')+'></label>';}
 function renderProfile(){
-  var h='<div style="font-size:16px;font-weight:600">Your profile</div>';
+  var p=S.prefs, N=window.DigiiNotices, U=window.DigiiUI;
+  var h='<div class="mhead"><h2 class="sw-h2">Me</h2></div><div class="me-cols"><div class="me-col"><section class="vz" aria-labelledby="me-p"><h3 id="me-p">Your profile</h3>';
   var preview=prof.photo==='none'?'<span class="avatar lg" aria-hidden="true">'+esc(initials(prof.name||profile.name))+'</span>':prof.photo?'<span class="avatar lg"><img src="'+prof.photo+'" alt="New photo preview"></span>':avatar('ananya','lg');
   h+='<div class="rowflex" style="gap:14px">'+preview+'<div class="stack" style="gap:6px"><label class="btn btn-s" style="display:inline-flex;align-items:center;cursor:pointer" for="avatarFile">'+(profile.photo||prof.photo?'Change photo':'Upload photo')+'</label><input id="avatarFile" type="file" accept="image/*" data-file="avatar" class="vh">'+((profile.photo||prof.photo)&&prof.photo!=='none'?'<button type="button" class="btn btn-t" data-act="avatarRemove">Remove photo</button>':'')+'</div></div>';
   h+='<div><label class="lbl" for="pname">Display name</label><input id="pname" class="inp" data-prof="name" value="'+esc(prof.name)+'" autocomplete="name" maxlength="60"><p class="help">Shown to faculty and maintenance on your tickets and placement record. Your registered name in college records stays the same.</p>'+(prof.err?'<p class="err" role="alert">'+esc(prof.err)+'</p>':'')+'</div>';
   h+='<dl class="facts"><div><dt>Registration ID</dt><dd class="mono">XBD2023014</dd></div><div><dt>Programme</dt><dd>PGDM 2025–27, Term 5 (XIME Bangalore)</dd></div><div><dt>Hostel</dt><dd>Hostel B, Room 214</dd></div></dl>';
-  h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="saveProfile"'+(prof.saving?' disabled':'')+'>'+(prof.saving?'Saving…':'Save profile')+'</button><button type="button" class="btn btn-s" data-act="resetProfileDraft">Cancel changes</button></div>';
+  h+='<div class="rowflex"><button type="button" class="btn btn-p" data-act="saveProfile"'+(prof.saving?' disabled':'')+'>'+(prof.saving?'Saving…':'Save profile')+'</button><button type="button" class="btn btn-s" data-act="resetProfileDraft">Cancel changes</button></div></section>';
+  h+='<section class="vz me-theme" aria-labelledby="me-a"><h3 id="me-a">Appearance</h3><div class="sw-seg" role="group" aria-label="Theme">'+[['light','Light'],['dark','Dark'],['system','System']].map(function(x){return '<button type="button" class="mchip" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(theme===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><p class="vz-sub">Motion follows your device. Turn on Reduce motion in your phone or computer settings for fades only.</p></section>';
+  h+='<section class="vz" aria-labelledby="me-ph"><h3 id="me-ph">Private help</h3>'+meSwitch('pref-anon','Hide my name by default','You can still change it on each concern.',p.anon)+
+    '<div><label class="lbl" for="pref-reader">Default reader</label><select id="pref-reader" class="inp" data-pref="reader">'+[['suggest','Suggest from the topic (recommended)'],['ic','Internal Committee'],['counsellor','Student counsellor'],['warden','Warden on duty']].map(function(o){return '<option value="'+o[0]+'"'+(p.reader===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div></section></div>';
+  h+='<div class="me-col"><section class="vz" aria-labelledby="me-n"><h3 id="me-n">Notifications</h3><p class="vz-sub">Changes save as you make them.</p>'+
+    meSwitch('pref-urgent','Urgent notices','Always on. The college uses these for safety and exams.',true,true)+meSwitch('pref-klass','Class changes','Moved, cancelled or added classes.',p.klass)+meSwitch('pref-req','Request updates','When a repair request moves on.',p.req)+meSwitch('pref-place','Placement updates','Shortlists, interviews and results.',p.place)+meSwitch('pref-mess','Mess changes','New times, venues and special meals.',p.mess);
+  if(N&&N.muted)h+='<span class="lbl" id="me-cat-l">Show these on Campus</span><div class="sub" role="group" aria-labelledby="me-cat-l">'+[['official','Official · always'],['news','News'],['achievement','Achievements'],['event','Events']].map(function(c){var on=c[0]==='official'||!N.muted(c[0]);return '<button type="button" class="mchip" data-act="meCat" data-v="'+c[0]+'" aria-pressed="'+on+'"'+(c[0]==='official'?' aria-disabled="true"':'')+'>'+c[1]+'</button>';}).join('')+'</div>';
+  h+='<span class="lbl" id="me-rem-l">Deadline reminders</span>'+U.chips('meRemind',[['1d','1 day before'],['2h','2 hours before'],['off','Off']],p.remind,'Deadline reminders')+'<p class="vz-sub">Prototype: reminders are saved but not sent yet.</p></section></div></div>';
   return h;
 }
 function renderStudentPlacements(){
@@ -1526,9 +1645,12 @@ function change(id,role,fn,notes,msg){
   if(t.status!==was)markStatus(id);
   (notes||[]).forEach(function(n){notify(n[0],n[1],id,role);});
   S.d[role]=blankDraft();
-  if(msg)flash(role,msg);
+  if(msg)flash(role,msg,true);
   renderBoard();
 }
+/* Toast (batch 4): slides up once, a hairline shows the 4.5s it stays, and a success check draws itself on a tap. */
+function toastHtml(role){var m=S.toastMeta[role]||{},age=Math.max(0,Date.now()-(m.at||Date.now())),d=' style="--age:-'+age+'ms"';
+  return '<div class="toast'+(age>260?' settled':'')+'" role="status" id="toast-'+role+'"'+d+'>'+(m.ok?'<svg class="toast-check'+(m.draw&&age<300?' draw':'')+'" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>':'')+'<span>'+esc(S.toast[role])+'</span><i class="toast-line" aria-hidden="true"></i></div>';}
 function fail(role,msg){S.d[role].err=msg;renderBoard();}
 function openTicket(role,id){
   if(role==='student'){
@@ -1560,17 +1682,28 @@ var A={
     var c=document.querySelector('#notif-panel [data-act="inboxClose"]');if(c)c.focus({preventScroll:true});
   },
   inboxClose:function(){closeInbox(ptrClick);},
+  carGo:function(el){var row=document.querySelector('[data-car-id="'+el.dataset.car+'"]'),k=row&&row.children[+el.dataset.i];if(!k)return;row.scrollTo({left:k.offsetLeft-row.offsetLeft,behavior:reduceMotion.matches?'auto':'smooth'});document.querySelectorAll('[data-act="carGo"][data-car="'+el.dataset.car+'"]').forEach(function(b){if(b===el)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});},
   hcView:function(el){S.hcv=el.dataset.v;S.pc.sent='';renderBoard();},
+  cpView:function(el){S.cpv=el.dataset.v;renderBoard();},
+  meCat:function(el){var N=window.DigiiNotices;if(!N||el.dataset.v==='official')return;N.muted(el.dataset.v,!N.muted(el.dataset.v));renderBoard();},
+  meRemind:function(el){S.prefs.remind=el.dataset.v;renderBoard();},
+  pcFilter:function(el){S.pcf=el.dataset.v;S.pcSel=null;renderBoard();},
+  pcOpen:function(el){var c=S.concerns.filter(function(x){return x.id===el.dataset.id;})[0];if(!c)return;S.pcSel=c.id;S.pcr='';if(c.state==='new'){c.state='open';}renderBoard();var d=document.getElementById('pcd-h');if(d&&!ptrClick)d.setAttribute('tabindex','-1'),d.focus();},
+  pcReply:function(el){var c=S.concerns.filter(function(x){return x.id===el.dataset.id;})[0],t=S.pcr.trim();if(!c)return;if(t.length<2){flash('faculty','Write a reply first.');renderBoard();return;}c.replies=(c.replies||[]).concat([{by:'Dr. Meera Iyer (warden)',text:t}]);c.state='open';S.pcr='';if(c.student==='ananya')notifyPortal('student','The warden replied to your private concern '+c.id,'go:maint:private');flash('faculty','Reply sent privately.',true);renderBoard();},
+  pcAskName:function(el){var c=S.concerns.filter(function(x){return x.id===el.dataset.id;})[0];if(!c)return;c.nameAsked=true;if(c.student==='ananya')notifyPortal('student','The warden asked whether you will share your name on '+c.id,'go:maint:private');flash('faculty','Asked. The student decides.');renderBoard();},
+  pcResolve:function(el){var c=S.concerns.filter(function(x){return x.id===el.dataset.id;})[0];if(!c)return;c.state='closed';S.pcSel=null;flash('faculty','Marked as resolved.',true);renderBoard();},
+  pcShare:function(el){var c=S.concerns.filter(function(x){return x.id===el.dataset.id;})[0];if(!c)return;c.shared=true;c.nameAsked=false;notifyPortal('faculty',c.id+': the student shared their name','go:concerns:'+c.id);renderBoard();},
+  pcKeep:function(el){var c=S.concerns.filter(function(x){return x.id===el.dataset.id;})[0];if(!c)return;c.nameAsked=false;c.declined=true;notifyPortal('faculty',c.id+': the student chose to keep their name hidden','go:concerns:'+c.id);renderBoard();},
   pcTopic:function(el){var t=PC_TOPICS.filter(function(x){return x[0]===el.dataset.v;})[0];S.pc.topic=t[0];if(!S.pc.toSet)S.pc.to=t[2];S.pc.err='';S.pc.sent='';renderBoard();},
   pcSample:function(el){flash('student',el.dataset.v+': campus numbers are samples in this prototype. In an emergency, call 112.');renderBoard();},
   pcSend:function(){var f=S.pc,t=f.text.trim();
     if(!f.topic){f.err='Choose what it is about.';renderBoard();return;}
     if(!f.to){f.err='Choose who should read it.';renderBoard();return;}
     if(t.length<10){f.err='Write at least 10 characters so they can help.';renderBoard();return;}
-    var Dd=window.DigiiData,id='PC-'+(13+S.concerns.length-1);
-    S.concerns.unshift({id:id,topic:f.topic,to:f.to,anon:f.anon,text:t,at:Dd?Dd.fmtDateTime(Dd.now()):now(),status:'Sent'});
-    if(f.to==='warden')notifyPortal('faculty','A student sent a private concern to the warden on duty. (Prototype: the warden’s private inbox is not built yet, so it cannot be opened here.)','go:home');
-    S.pc=blankPC();S.pc.sent='Sent privately to the '+pcName(PC_TO,S.concerns[0].to)+'. Only they can read it'+(S.concerns[0].anon?', and your name is hidden.':'.');renderBoard();},
+    var Dd=window.DigiiData,id='PC-'+(S.pcSeq++);
+    S.concerns.unshift({id:id,student:'ananya',topic:f.topic,to:f.to,anon:f.anon,text:t,at:Dd?Dd.fmtDateTime(Dd.now()):now(),state:'new',replies:[]});
+    if(f.to==='warden')notifyPortal('faculty','New private concern '+id+' for the warden on duty','go:concerns:'+id);
+    S.pc=blankPC(S.prefs);S.pc.sent='Sent privately to the '+pcName(PC_TO,S.concerns[0].to)+'. Only they can read it'+(S.concerns[0].anon?', and your name is hidden.':'.');renderBoard();},
   swSearch:function(){window.scrollTo(0,0);swCompact=false;var el=document.querySelector('.sw');if(el)el.classList.remove('compact');var g=document.getElementById('gsearch');if(g)g.focus();},
   evGo:function(el){var t=el.dataset.title;S.rsvp[t]=!S.rsvp[t];renderBoard();},
   evCal:function(el){var U=window.DigiiUI,Dd=window.DigiiData,d=Dd.fromKey(el.dataset.date),p=String(el.dataset.time).split(':');d.setHours(+p[0]||0,+p[1]||0,0,0);
@@ -1731,7 +1864,15 @@ document.addEventListener('keydown',function(e){
 /* Esc closes the More menu and returns focus to its button. */
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.p.student.more){S.p.student.more=false;renderBoard();var m=document.querySelector('[data-act="swMore"]');if(m)m.focus();}});
 /* ---------- events ---------- */
-document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var f=A[el.dataset.act];if(f){e.preventDefault();ptrClick=e.detail>0;f(el);ptrClick=false;}});
+var segFrom=null;
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var f=A[el.dataset.act];if(f){e.preventDefault();ptrClick=e.detail>0;
+  var sg=el.closest('.sw-seg');segFrom=null;if(sg&&ptrClick&&!reduceMotion.matches){var on=sg.querySelector('[aria-pressed="true"]');if(on&&on!==el)segFrom={label:sg.getAttribute('aria-label'),x:on.offsetLeft,y:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight};}
+  f(el);ptrClick=false;if(segFrom)slideSeg();}});
+/* The pressed tab's dark pill slides from the old tab to the new one (pointer only, 180ms). */
+function slideSeg(){var from=segFrom;segFrom=null;var sg=[].slice.call(document.querySelectorAll('.sw-seg')).filter(function(x){return x.getAttribute('aria-label')===from.label;})[0];if(!sg)return;var to=sg.querySelector('[aria-pressed="true"]');if(!to||(to.offsetLeft===from.x&&to.offsetTop===from.y))return;
+  var g=document.createElement('span');g.className='seg-ghost';g.setAttribute('aria-hidden','true');g.style.cssText='left:'+from.x+'px;top:'+from.y+'px;width:'+from.w+'px;height:'+from.h+'px';sg.appendChild(g);to.classList.add('seg-arrive');
+  requestAnimationFrame(function(){g.style.transform='translate('+(to.offsetLeft-from.x)+'px,'+(to.offsetTop-from.y)+'px) scaleX('+(to.offsetWidth/from.w)+')';});
+  setTimeout(function(){g.remove();to.classList.remove('seg-arrive');},220);}
 /* A click outside the notification popover closes it. */
 document.addEventListener('click',function(e){if(!S.p.student.inbox||!e.target.closest)return;if(e.target.closest('#notif-panel,[data-act="inbox"][data-portal="student"],.nt-scrim'))return;closeInbox(false,true);},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.p.student.inbox){e.preventDefault();closeInbox(false);}});
@@ -1744,6 +1885,7 @@ document.addEventListener('input',function(e){
   if(el.dataset.pf){PF[el.dataset.pf]=el.value;return;}
   if(el.dataset.pu){PU[el.dataset.pu]=el.type==='checkbox'?el.checked:el.value;PU.err='';return;}
   if(el.dataset.pc){if(el.dataset.pc==='to'){S.pc.to=el.value;S.pc.toSet=true;}else S.pc[el.dataset.pc]=el.type==='checkbox'?el.checked:el.value;return;}
+  if(el.dataset.pcr){S.pcr=el.value;return;}
   if(el.matches('[data-psearch]')){PFILTER.q=el.value;renderBoard();return;}
   if(el.dataset.draft){var r=el.dataset.portal;S.d[r][el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;if(el.type==='range'){var o=document.getElementById('pcto');if(o)o.textContent=el.value+'%';}}
 });
@@ -1755,6 +1897,7 @@ document.addEventListener('change',function(e){
   if(el.dataset.pf){PF[el.dataset.pf]=el.value;return;}
   if(el.dataset.pu){PU[el.dataset.pu]=el.type==='checkbox'?el.checked:el.value;return;}
   if(el.dataset.pc){if(el.dataset.pc==='to'){S.pc.to=el.value;S.pc.toSet=true;renderBoard();}else S.pc[el.dataset.pc]=el.type==='checkbox'?el.checked:el.value;return;}
+  if(el.dataset.pref){var k=el.dataset.pref;if(k!=='urgent')S.prefs[k]=el.type==='checkbox'?el.checked:el.value;if((k==='anon'||k==='reader')&&!S.pc.text.trim())S.pc=blankPC(S.prefs);renderBoard();return;}
   if(el.dataset.file==='ticket'){shrinkImage(el.files&&el.files[0],900,function(url,err){if(url)S.form.photoData=url;else flash('student',err);renderBoard();});return;}
   if(el.dataset.file==='avatar'){shrinkImage(el.files&&el.files[0],240,function(url,err){if(url)prof.photo=url;else prof.err=err;renderBoard();});return;}
   if(el.dataset.draft){var r=el.dataset.portal;S.d[r][el.dataset.draft]=el.type==='checkbox'?el.checked:el.value;}
@@ -1828,8 +1971,9 @@ function withModTabs(role,base){
 }
 function hasHook(name){return MODS.some(function(m){return m.hooks&&m.hooks[name];});}
 function hook(name,role){return MODS.map(function(m){return m.hooks&&m.hooks[name]?(m.hooks[name](role)||''):'';}).join('');}
-function go(role,tab,sub){if(role==='student'){closeOverlays();enterNext=ptrClick&&S.p.student.tab!==tab;}var st=S.p[role];st.tab=tab;st.inbox=false;if(role==='student'&&tab==='maint')st.mview='dash';if(role==='maint'&&tab==='queue')st.view='list';var m=modFor(role,tab);if(m&&m.go)m.go(role,sub);renderBoard();var b=document.getElementById('pb-'+role);if(b)b.scrollTop=0;}
-function notifyPortal(role,text,link){S.inbox[role]=[{text:text,id:link||'go:home',unread:D.alerts!=='toast'}].concat(S.inbox[role]).slice(0,10);if(D.alerts!=='toast')S.unread[role]=role==='student'?unreadCount():S.unread[role]+1;if(D.alerts!=='badge')flash(role,text);}
+function go(role,tab,sub){if(role==='student'){closeOverlays();enterNext=ptrClick&&S.p.student.tab!==tab;if(tab==='maint')S.hcv=sub==='private'?'private':'repairs';}if(role==='faculty'&&tab==='concerns'&&sub)S.pcSel=sub;var st=S.p[role];st.tab=tab;st.inbox=false;if(role==='student'&&tab==='maint')st.mview='dash';if(role==='maint'&&tab==='queue')st.view='list';var m=modFor(role,tab);if(m&&m.go)m.go(role,sub);renderBoard();var b=document.getElementById('pb-'+role);if(b)b.scrollTop=0;}
+function prefOk(role,text,link){if(role!=='student')return true;var p=S.prefs,l=String(link||'');if(/^Urgent/.test(text))return true;if(l==='go:tt'||/^go:tt/.test(l))return p.klass;if(/^HC-/.test(l))return p.req;if(l==='placements'||/^go:place/.test(l))return p.place;if(/^go:mess/.test(l))return p.mess;return true;}
+function notifyPortal(role,text,link){if(!prefOk(role,text,link))return;S.inbox[role]=[{text:text,id:link||'go:home',unread:D.alerts!=='toast'}].concat(S.inbox[role]).slice(0,10);if(D.alerts!=='toast')S.unread[role]=role==='student'?unreadCount():S.unread[role]+1;if(D.alerts!=='badge')flash(role,text);}
 var MODS=[];
 window.DigiiCore={
   register:function(m){var old=modById(m.id);if(old)MODS.splice(MODS.indexOf(old),1);MODS.push(m);Object.keys(m.actions||{}).forEach(function(k){A[k]=m.actions[k];});renderBoard();},
@@ -1838,7 +1982,7 @@ window.DigiiCore={
   state:function(){return S;}, tickets:function(){return S.tickets;}, profile:function(){return profile;},
   openTicket:function(id){S.p.student.tab='maint';openTicket('student',id);},
   visibleToStudent:visibleToStudent, label:label, markStatus:markStatus, emptyState:emptyState, placementUpdates:function(){return visibleUpdates();},
-  setTheme:setTheme, raise:function(cat){A.raise();if(cat){S.form.cat=cat;renderBoard();}}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}
+  carDots:carDots, setTheme:setTheme, raise:function(cat){A.raise();if(cat){S.form.cat=cat;renderBoard();}}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}
 };
 
 applyTheme();renderBoard();initDb();
