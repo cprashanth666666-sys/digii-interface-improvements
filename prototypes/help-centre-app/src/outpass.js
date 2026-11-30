@@ -265,7 +265,7 @@
   }
 
   window.DigiiOutpass = { rules: { first: hh(FIRST), last: hh(LAST), curfew: CURFEW, warden: WARDEN }, passes: function () { return passes; }, seatsLeft: function (date, slot) { return CAP - taken(date, slot); }, book: book, gate: gate, stateOf: stateOf, active: active, back: back, countdown: countdown, taken: taken,
-    pick: function (slot) { opv = 'book'; if (slot) { draft.slot = slot; draft.err = ''; scrub = parseInt(slot, 10); } },
+    pick: function (slot, date) { opv = 'book'; if (slot) { draft.date = date || today(); draft.slot = slot; draft.err = ''; scrub = parseInt(slot, 10); } },
     show: function (v) { opv = v; } };
   C.register({
     id: 'outpass',

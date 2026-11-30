@@ -1,5 +1,5 @@
 """Sprint 2: notice board (HOME-01/02), notification preferences (ADD-06), common search (SRCH-01), phone layout."""
-from helpers import a11y_issues, go, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane, search
 
 
 def open_faculty_notices(page):
@@ -74,19 +74,19 @@ def test_only_urgent_posts_notify(app):
 def test_search_groups_results_and_opens_a_ticket(app):
     page = app()
     s = pane(page, "student")
-    s.locator("#gsearch").fill("wi-fi")
-    txt = s.inner_text()
+    search(page, "wi-fi")
+    txt = page.locator("#ask-panel").inner_text()  # since ASK-01 results show in Ask Digii
     assert "Notices · 1" in txt
     assert "Maintenance tickets · 1" in txt
-    s.locator('[data-search-hit="HC-1038"]').click()
+    page.locator('[data-search-hit="HC-1038"]').click()
     assert "Wi-Fi keeps dropping in the reading room" in pane(page, "student").inner_text()
-    assert pane(page, "student").locator("#gsearch").input_value() == ""
+    assert page.locator("#ask-input").input_value() == ""
 
 
 def test_search_says_when_nothing_matches(app):
     page = app()
-    pane(page, "student").locator("#gsearch").fill("zebra crossing")
-    assert "No results for" in pane(page, "student").inner_text()
+    search(page, "zebra crossing")
+    assert "No results for" in page.locator("#ask-panel").inner_text()
 
 
 def test_new_screens_accessible_and_fit_phone(app):
@@ -95,11 +95,14 @@ def test_new_screens_accessible_and_fit_phone(app):
         layout(page, lay)
         student_home(page)
         pane(page, "student").locator('[data-act="ntPrefs"]').click()
-        pane(page, "student").locator("#gsearch").fill("hostel")
         assert a11y_issues(page) == []
         assert not overflows(page), lay
-        pane(page, "student").locator("#gsearch").fill("")
         page.keyboard.press("Escape")  # on phones the filters are a modal sheet (batch 3); close it first
+        search(page, "hostel")
+        assert a11y_issues(page) == []
+        assert not overflows(page), lay
+        page.keyboard.press("Escape")  # clears the box
+        page.keyboard.press("Escape")  # closes Ask Digii
     layout(page, "faculty")
     open_faculty_notices(page)
     assert a11y_issues(page) == []

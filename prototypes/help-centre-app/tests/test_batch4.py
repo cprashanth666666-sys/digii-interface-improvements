@@ -10,7 +10,7 @@ def student(app, width=1440, theme=None, **kw):
     page = app(width=width, **kw)
     layout(page, "student")
     if theme:
-        page.click(f'.sw-theme [data-v="{theme}"]')
+        page.click(f'#themeSeg [data-v="{theme}"]')
     return page
 
 

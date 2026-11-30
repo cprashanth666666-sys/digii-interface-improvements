@@ -2,7 +2,7 @@
 shrinking header, empty states, skeletons), Spaces booking and Private help. Sample data only."""
 import pytest
 
-from helpers import a11y_issues, go, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane, search
 from test_redesign import AUDIT_JS
 
 
@@ -10,7 +10,7 @@ def student(app, width=1440, theme=None, **kw):
     page = app(width=width, **kw)
     layout(page, "student")
     if theme:
-        page.click(f'.sw-theme [data-v="{theme}"]')
+        page.click(f'#themeSeg [data-v="{theme}"]')
     return page
 
 
@@ -102,18 +102,18 @@ def test_get_my_pass_sticks_above_the_dock_on_phones(app):
 
 # ---------------- shrinking header ----------------
 
-def test_header_shrinks_after_scrolling_down_on_phones(app):
+def test_student_header_is_compact_and_stays_pinned_on_phones(app):
+    """ASK-01: the student header no longer shrinks on scroll; on phones it is always title, Ask or search and bell."""
     page = student(app, width=390, height=844)
-    head = page.locator(".sw-head")
-    full = head.bounding_box()["height"]
-    page.evaluate("window.scrollTo(0, 900); window.dispatchEvent(new Event('scroll'))")
-    page.wait_for_function("document.querySelector('.sw').classList.contains('compact')")
-    small = head.bounding_box()
-    assert small["height"] <= 64 and small["height"] < full and small["y"] <= 1
-    assert page.locator(".sw-head .sw-title").inner_text() == "Today"
-    assert page.locator('.sw-head [data-act="inbox"]').is_visible()
-    page.evaluate("window.scrollTo(0, 0); window.dispatchEvent(new Event('scroll'))")
-    page.wait_for_function("!document.querySelector('.sw').classList.contains('compact')")
+    head = page.locator(".sw-stu .sw-head")
+    assert head.bounding_box()["height"] <= 64
+    for y in (900, 400, 1600):  # down, back up a little, down again: it never scrolls away
+        page.evaluate(f"window.scrollTo(0, {y}); window.dispatchEvent(new Event('scroll'))")
+        page.wait_for_timeout(50)
+        assert head.bounding_box()["y"] <= 1, y
+        assert page.locator(".sw-head .sw-title").inner_text() == "Today"
+        assert page.locator('.sw-head [data-act="inbox"]').is_visible()
+        assert page.locator('.sw-head [data-act="askOpen"]').is_visible()
 
 
 def test_header_does_not_shrink_on_pc(app):
@@ -144,11 +144,11 @@ def test_passes_empty_state(app):
 
 def test_search_empty_state_offers_suggestions(app):
     page = student(app)
-    page.locator("#gsearch").fill("projectorzz")
+    search(page, "projectorzz")
     e = page.locator('[data-empty="search"]')
     assert 'No results for "projectorzz"' in e.inner_text()
-    e.locator('[data-act="searchTry"][data-v="wi-fi"]').click()
-    assert page.locator("#gsearch").input_value() == "wi-fi"
+    e.locator('[data-act="askTry"][data-v="wi-fi"]').click()
+    assert page.locator("#ask-input").input_value() == "wi-fi"
     assert page.locator('[data-search-hit="ACT-raise-wifi"]').count() == 1
 
 
@@ -257,7 +257,7 @@ def test_private_concern_suggests_a_reader_and_stays_out_of_repairs(app):
     assert "name hidden" in item.inner_text()
     assert page.evaluate("DigiiCore.state().unread.maint") == maint_before
     assert page.evaluate("DigiiCore.tickets().every(t => !/Seniors in Hostel A/.test(t.desc))")
-    page.locator("#gsearch").fill("Seniors")
+    search(page, "Seniors")
     assert page.locator('[data-search-hit]').count() == 0
 
 

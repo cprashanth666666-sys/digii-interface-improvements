@@ -11,7 +11,7 @@ def student(app, width=1440, theme=None, **kw):
     page = app(width=width, **kw)
     layout(page, "student")
     if theme:
-        page.click(f'.sw-theme [data-v="{theme}"]')
+        page.click(f'#themeSeg [data-v="{theme}"]')
     return page
 
 
@@ -87,8 +87,9 @@ def test_workbench_header_scrolls_away_on_phones(app, width, pos):
 
 def test_phone_student_header_is_compact(app):
     page = student(app, width=375)
-    assert page.locator(".sw-head").bounding_box()["height"] <= 200
-    for sel in ['.sw-theme [data-v="dark"]', '[data-act="askOpen"]', '[data-act="inbox"]']:
+    assert page.locator(".sw-head").bounding_box()["height"] <= 64  # one row since ASK-01; the theme switch is on Me
+    assert not page.locator(".sw-head .sw-theme").is_visible()
+    for sel in ['[data-act="askOpen"]', '[data-act="inbox"]']:
         box = page.locator(".sw-head " + sel).bounding_box()
         assert box["width"] >= 44 and box["height"] >= 44, sel
 
@@ -364,7 +365,7 @@ def test_search_palette_has_no_animation(app):
     page.wait_for_timeout(700)
     page.keyboard.press("Control+k")
     page.keyboard.type("dark")
-    assert page.locator(".hits.palette").evaluate("e => getComputedStyle(e).animationName") == "none"
+    assert page.locator(".asst-sug").evaluate("e => getComputedStyle(e).animationName") == "none"
     assert page.evaluate(RUNNING) == []
 
 
@@ -503,9 +504,9 @@ def test_today_does_not_show_a_code_before_approval(app):
 def test_clicking_search_while_notifications_are_open_keeps_focus_there(app):
     page = student(app)
     page.click('.sw [data-act="inbox"]')
-    page.click("#gsearch")
+    page.click('.sw-stu [data-act="askOpen"]')
     assert page.locator("#notif-panel").count() == 0
-    assert page.evaluate("document.activeElement.id") == "gsearch"
+    assert page.evaluate("document.activeElement.id") == "ask-input"
 
 
 def test_reset_restores_sample_placements(app):
