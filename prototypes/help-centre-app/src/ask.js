@@ -49,7 +49,7 @@
     if (/\byesterday\b/.test(q)) return mk(-1);
     if (/\b(today|tonight|this (morning|afternoon|evening))\b/.test(q)) return mk(0);
     var m = q.match(/\b(sun|mon|tue|tues|wed|wednes|thu|thur|thurs|fri|sat|satur)(day)?\b/);
-    if (m) { var want = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[1].slice(0, 3)); return mk((want - n.getDay() + 7) % 7); }
+    if (m) { var want = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[1].slice(0, 3)); var off = (want - n.getDay() + 7) % 7; return mk(off === 0 && /\bnext\s+(sun|mon|tue|wed|thu|fri|sat)/.test(q) ? 7 : off); }
     return null;
   }
   function timeOf(q) {
@@ -88,7 +88,7 @@
     ['help', /\b(what can you( do)?|what do you know|how (do|does) (this|you) work|help me use)\b/],
     ['hello', /^(hi|hello|hey|hii+|good (morning|afternoon|evening)|thanks|thank you|ok thanks)\b/],
     ['theme', /\b(dark|light|system) (mode|theme)\b/],
-    ['brief', /\b(my day|plan for today|today'?s plan|what'?s (on|up)|summary|summari[sz]e|overview|brief( me)?|anything i should know|what should i (know|do)( today)?|how am i doing overall|dashboard)\b/],
+    ['brief', /\b(my day|plan for today|today'?s plan|brief me|anything i should know|what should i (know|do)( today)?|how am i doing overall|dashboard)\b/],
     ['raise', /\b(broken|not working|isn'?t working|doesn'?t work|leak(s|ing)?|damaged|stopped working|no (water|power|electricity|internet)|power cut|repair|needs fixing)\b/],
     ['attendance', /\b(attendance|attend|skip|skips|bunk|bunking|miss(ed)? (a |any )?(class|lecture)|absent|absence|short of)\b/],
     ['exams', /\b(exams?|end ?-?term|hall ticket|seat(ing)? (plan|number))\b/],
@@ -104,8 +104,10 @@
     ['spaces', /\b(book (a )?(room|pod|court|machine)|reading pods?|pods?|discussion rooms?|laundry|washing machines?|badminton|courts?|spaces?|study rooms?)\b/],
     ['holiday', /\b(holidays?|break|day off|off days?|vacation)\b/],
     ['profile', /\b(roll (no|number)|my (room|hostel|profile|details|programme|majors?|section)|who am i)\b/],
-    ['classes', /\b(class(es)?|lectures?|timetable|time table|schedule|periods?|room|where is|free (time|period|slot)|teach(es|er|ing)?|faculty|professor|prof|sir|ma'?am)\b/]
+    ['classes', /\b(class(es)?|lectures?|timetable|time table|schedule|periods?|room|where is|free (time|period|slot)|teach(es|er|ing)?|faculty|professor|prof|sir|ma'?am)\b/],
+    ['brief', /\b(what'?s (on|up)|summary|summari[sz]e|overview|brief)\b/]
   ];
+  var GREETING = /^((hi+|hello|hey|good (morning|afternoon|evening)|ok thanks|thanks|thank you)\b( there\b| digii\b)?\s*)+/;
   var PAGES = [
     ['go:home', 'Today', 'today home dashboard start'],
     ['go:tt', 'Timetable', 'timetable schedule classes week calendar lectures'],
@@ -235,6 +237,12 @@
         : A('I cannot find an end-term exam for ' + e.course.name + '.', { acts: acts, source: src });
     }
     if (!list.length) return A('No end-term exams are scheduled for you yet.', { acts: acts, source: src });
+    if (e.day) {
+      var on = list.filter(function (y) { return y.date === e.day.key; });
+      if (on.length) return A('You have ' + plural(on.length, 'end-term exam') + ' ' + dayWord(e.day.key) + '.', { points: warn.concat(on.map(function (x) { return { t: line(x) + ' · ' + x.room + ' (seat ' + x.seat + ')' }; })), acts: acts, source: src });
+      var nxt = list.filter(function (y) { return y.date > e.day.key; })[0];
+      return A('You have no end-term exam ' + dayWord(e.day.key) + '.' + (nxt ? ' The next one is ' + Dd.unit(nxt.unit).name + ' on ' + Dd.fmtDay(Dd.fromKey(nxt.date)) + ' at ' + nxt.start + '.' : ''), { acts: acts, source: src });
+    }
     var f = list[0];
     return A('You have ' + plural(list.length, 'end-term exam') + '. The first is ' + Dd.unit(f.unit).name + ' on ' + Dd.fmtDay(Dd.fromKey(f.date)) + ' at ' + f.start + ', ' + inDays(Dd.fromKey(f.date)) + ', in ' + f.room + ' (seat ' + f.seat + ').',
       { points: warn.concat(list.map(function (x) { return { t: line(x) }; })), acts: acts, source: src });
@@ -267,17 +275,19 @@
       var s = O.stateOf(p);
       return A((s === 'pending' ? 'Your pass request is waiting for the warden.' : 'You have a pass: code ' + p.code + '. ' + O.countdown(p) + '.') + ' Be back by ' + r.curfew + '.', { acts: [link('Show my pass', 'act:passes')], source: src });
     }
-    var t = timeOf(q), k = today(), n = Dd.now();
+    var t = timeOf(q), k = e.day ? e.day.key : today(), n = Dd.now(), day = dayWord(k), isToday = k === today();
+    if (e.day && (k < today() || k > Dd.dateKey(Dd.addDays(Dd.day0(n), 7)))) return A('Gate slots can be booked for today or within the next 7 days.', { acts: acts, source: src });
     if (t) {
+      var book = function (s) { return link('Book ' + s, 'act:book:' + s + ':' + k); };
       var slot = ('0' + t.h).slice(-2) + ':00', d = at(k, slot), firstH = parseInt(r.first, 10), lastH = parseInt(r.last, 10);
       if (t.h < firstH || t.h > lastH) return A('Day outings leave between ' + r.first + ' and ' + r.last + ', so ' + ('0' + t.h).slice(-2) + ':' + ('0' + t.m).slice(-2) + ' is outside the gate hours. Overnight leave needs approval from ' + r.warden + '.', { acts: acts, source: src });
-      if (d < new Date(n.getTime() - 30 * 60000)) return A('The ' + slot + ' gate slot has already passed today.', { acts: acts, source: src });
+      if (d < new Date(n.getTime() - 30 * 60000)) return A('The ' + slot + ' gate slot has already passed ' + day + '.', { acts: acts, source: src });
       var left = O.seatsLeft(k, slot);
       if (left <= 0) {
-        for (var h2 = t.h + 1; h2 <= lastH; h2++) { var s2 = ('0' + h2).slice(-2) + ':00', l2 = O.seatsLeft(k, s2); if (l2 > 0) return A('The ' + slot + ' gate slot is full today. The next one with room is ' + s2 + ', with ' + plural(l2, 'place') + ' left. Be back by ' + r.curfew + '.', { acts: [link('Book ' + s2, 'act:book:' + s2)].concat(acts), source: src }); }
-        return A('The ' + slot + ' gate slot is full today, and so are the later ones.', { acts: acts, source: src });
+        for (var h2 = t.h + 1; h2 <= lastH; h2++) { var s2 = ('0' + h2).slice(-2) + ':00', l2 = O.seatsLeft(k, s2); if (l2 > 0) return A('The ' + slot + ' gate slot is full ' + day + '. The next one with room is ' + s2 + ', with ' + plural(l2, 'place') + ' left. Be back by ' + r.curfew + '.', { acts: [book(s2)].concat(acts), source: src }); }
+        return A('The ' + slot + ' gate slot is full ' + day + ', and so are the later ones.', { acts: acts, source: src });
       }
-      return A('Yes. The ' + slot + ' gate slot today has ' + plural(left, 'place') + ' left. You get the pass code at once and must be back by ' + r.curfew + '.', { acts: [link('Book ' + slot, 'act:book:' + slot)].concat(acts), source: src });
+      return A('Yes. The ' + slot + ' gate slot ' + (isToday ? 'today' : day) + ' has ' + plural(left, 'place') + ' left. You get the pass code at once and must be back by ' + r.curfew + '.', { acts: [book(slot)].concat(acts), source: src });
     }
     return A('For a day outing, leave between ' + r.first + ' and ' + r.last + ' and be back by ' + r.curfew + '. Book a gate slot under Outpass and you get the pass code at once. Overnight leave needs approval from ' + r.warden + '.', { acts: acts, source: src, chips: ['Can I go out at 5 pm?'] });
   }
@@ -326,7 +336,7 @@
   }
 
   function raise(q) {
-    var cat = /wi-?fi|internet|network|router/.test(q) ? ['wifi', 'Wi-Fi'] : /tap|leak|water|flush|drain|pipe/.test(q) ? ['plumbing', 'plumbing'] : /fan|light|switch|socket|power|electric|ac\b/.test(q) ? ['electrical', 'electrical'] : /chair|table|bed|door|window|cupboard|furniture/.test(q) ? ['furniture', 'furniture'] : /projector|mic|speaker|screen/.test(q) ? ['av', 'classroom AV'] : /clean|dirty|garbage|smell/.test(q) ? ['cleaning', 'cleanliness'] : null;
+    var cat = /\b(wi-?fi|internet|network|router)\b/.test(q) ? ['wifi', 'Wi-Fi'] : /\b(taps?|leak(s|ing|y|age)?|water|flush(ing)?|drain(s|age)?|pipes?)\b/.test(q) ? ['plumbing', 'plumbing'] : /\b(fans?|lights?|switch(es)?|sockets?|power|electric(al|ity)?|ac)\b/.test(q) ? ['electrical', 'electrical'] : /\b(chairs?|tables?|beds?|doors?|windows?|cupboards?|furniture)\b/.test(q) ? ['furniture', 'furniture'] : /\b(projectors?|mics?|microphones?|speakers?|screens?)\b/.test(q) ? ['av', 'classroom AV'] : /\b(clean(ing|liness)?|dirty|garbage|smell(s|y|ing)?)\b/.test(q) ? ['cleaning', 'cleanliness'] : null;
     var open = C.tickets().filter(function (t) { return C.visibleToStudent(t) && C.isOpen(t) && cat && t.cat === cat[0]; })[0];
     return A('That sounds like it needs fixing. Raise a request and maintenance gets it straight away; you can follow every step.' + (open ? ' You already have ' + open.id + ' (' + open.title + ') open: ' + C.label(open, 'student') + '.' : ''),
       { acts: [link(cat ? 'Raise a ' + cat[1] + ' request' : 'Raise a request', 'act:raise' + (cat ? ':' + cat[0] : ''))].concat(open ? [link('Open ' + open.id, open.id)] : []), source: '' });
@@ -407,7 +417,8 @@
 
   /* The whole pipeline: navigation, intent, follow-up, clarification, then search as a fallback. */
   function answer(raw) {
-    var q = norm(raw);
+    var q = norm(raw), rest = q.replace(GREETING, '');
+    if (rest && rest !== q && (intentOf(rest) || courseOf(rest).one)) q = rest;
     var e = { day: dayOf(q), course: null }, cm = courseOf(q);
     e.course = cm.one;
     var intent = intentOf(q);
@@ -459,7 +470,9 @@
     var d = st.draft.trim(); if (!d) return [];
     var out = [{ kind: 'ask', t: 'Ask “' + d + '”', m: 'Get a direct answer' }];
     pagesFor(norm(d)).slice(0, 3).forEach(function (p) { out.push({ kind: 'page', head: 'Go to', t: p[1], m: 'Page', link: p[0] }); });
-    groups().forEach(function (g) { g.items.slice(0, 4).forEach(function (h, i) { if (out.length < 14) out.push({ kind: 'hit', head: i === 0 ? g.name + ' · ' + g.items.length : '', t: h.title, m: h.sub || '', link: h.link, key: h.key }); }); });
+    var gs = groups(), take = gs.map(function () { return 0; }), room = 14;
+    for (var round = 0; round < 4; round++) gs.forEach(function (g, j) { if (room > 0 && round < g.items.length) { take[j]++; room--; } });
+    gs.forEach(function (g, j) { g.items.slice(0, take[j]).forEach(function (h, i) { out.push({ kind: 'hit', head: i === 0 ? g.name + ' · ' + g.items.length : '', t: h.title, m: h.sub || '', link: h.link, key: h.key, more: i === take[j] - 1 && g.items.length > take[j] ? (g.items.length - take[j]) + ' more in ' + g.name + '. Add a word to narrow it down.' : '' }); }); });
     return out;
   }
 
@@ -521,7 +534,7 @@
       var lastHead = '';
       h += '<div class="asst-sug" id="asst-sug" role="listbox" aria-label="Suggestions">' + opts.map(function (o, i) {
         var head = o.head && o.head !== lastHead ? '<div class="sec-t" role="presentation">' + esc(o.head) + '</div>' : ''; if (o.head) lastHead = o.head;
-        return head + '<div class="asst-opt' + (o.kind === 'ask' ? ' ask' : '') + (i === sel ? ' on' : '') + '" id="asst-opt-' + i + '" role="option" aria-selected="' + (i === sel) + '" data-act="askPick" data-i="' + i + '"' + (o.key ? ' data-search-hit="' + esc(o.key) + '"' : '') + '>' + svg(o.kind === 'ask' ? 'ask' : o.kind === 'page' ? 'go' : 'search') + '<span class="tx"><span class="t">' + esc(o.t) + '</span>' + (o.m ? '<span class="m">' + esc(o.m) + '</span>' : '') + '</span></div>';
+        return head + '<div class="asst-opt' + (o.kind === 'ask' ? ' ask' : '') + (i === sel ? ' on' : '') + '" id="asst-opt-' + i + '" role="option" aria-selected="' + (i === sel) + '" data-act="askPick" data-i="' + i + '"' + (o.key ? ' data-search-hit="' + esc(o.key) + '"' : '') + '>' + svg(o.kind === 'ask' ? 'ask' : o.kind === 'page' ? 'go' : 'search') + '<span class="tx"><span class="t">' + esc(o.t) + '</span>' + (o.m ? '<span class="m">' + esc(o.m) + '</span>' : '') + '</span></div>' + (o.more ? '<div class="asst-more" role="presentation">' + esc(o.more) + '</div>' : '');
       }).join('') + '</div>';
       // a short, search-like entry with no match gets a hint; a full question just waits for Enter
       if (opts.length === 1 && st.draft.trim().length >= 2 && words(st.draft).length <= 2) h += '<div class="asst-none" data-empty="search"><p>No results for "' + esc(st.draft.trim()) + '". Press Enter to ask, or try:</p><div class="asst-chips" role="group" aria-label="Try instead">' + ['wi-fi', 'FRM', 'fees'].map(function (x) { return '<button type="button" class="mchip" data-act="askTry" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div></div>';
@@ -547,6 +560,10 @@
   document.addEventListener('keydown', function (e) {
     if (!st.open) return;
     var inInput = document.activeElement && document.activeElement.id === 'ask-input';
+    if (e.key === 'Escape') {
+      var box = document.getElementById('ask-panel');
+      if (box && box.getAttribute('aria-modal') !== 'true' && !box.contains(document.activeElement)) return;
+    }
     if (e.key === 'Escape') { e.preventDefault(); if (inInput && st.draft) { st.draft = ''; st.sel = -1; C.rerender(); focusInput(); } else close(); return; }
     if (inInput && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       var n = options().length; if (!n) return;

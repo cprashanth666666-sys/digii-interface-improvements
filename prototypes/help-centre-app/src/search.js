@@ -64,7 +64,7 @@
     if (link.indexOf('act:') === 0) {
       var a = link.split(':');
       if (a[1] === 'theme') C.setTheme(a[2]);
-      else if (a[1] === 'book') { C.go('student', 'outpass'); window.DigiiOutpass.pick(a[2] + ':' + a[3]); C.rerender(); }
+      else if (a[1] === 'book') { C.go('student', 'outpass'); window.DigiiOutpass.pick(a[2] + ':' + a[3], a[4]); C.rerender(); }
       else if (a[1] === 'passes') { C.go('student', 'outpass'); window.DigiiOutpass.show('mine'); C.rerender(); }
       else if (a[1] === 'course') C.go('student', 'tt', 'att');
       else C.raise(a[2]);
