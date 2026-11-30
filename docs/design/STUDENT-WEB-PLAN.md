@@ -315,6 +315,15 @@ Differences from the Figma batch 4:
 - Deadline reminders are saved but not sent.
 - The warden can ask for a hidden name once; after the student says no, the button goes away.
 
+**Redesign batch 5 is built** from the Figma page "Redesign · Batch 5" (faculty revamp, faculty week grid, placements funnel, help service dashboard, notice art, timetable fit). Tests: `tests/test_batch5.py`.
+
+Differences from the Figma batch 5:
+- Maintenance keeps the request queue as its first section; Dashboard is second.
+- Courses shows one card per course with marks status and the feedback reply rate; the question averages stay in Feedback (the existing summary there).
+- Approvals reuse the existing request detail (journey, approve or decline, messages) on the right instead of the shorter Figma panel; there is no ₹10,000 limit line.
+- The faculty week grid has no lunch band; the agenda is one tap away and is the default on phones.
+- Funnel steps show their counts and shares as text, so there is no hover tooltip.
+
 ## Next step
 
 P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.

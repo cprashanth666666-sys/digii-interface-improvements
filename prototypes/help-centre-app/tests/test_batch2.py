@@ -327,6 +327,6 @@ def test_calendar_file_uses_utc_stamp_and_folds_long_lines(app):
 def test_photo_opens_from_the_faculty_view(app):
     page = app()
     layout(page, "faculty")
-    page.evaluate("DigiiCore.state().p.faculty.view = 'detail'; DigiiCore.state().p.faculty.sel = 'HC-1043'; DigiiCore.rerender()")
+    page.evaluate("DigiiCore.state().p.faculty.tab = 'approvals'; DigiiCore.state().p.faculty.view = 'detail'; DigiiCore.state().p.faculty.sel = 'HC-1043'; DigiiCore.rerender()")
     pane(page, "faculty").locator('[data-act="photoOpen"]').click()
     assert page.locator("#photo-view").count() == 1

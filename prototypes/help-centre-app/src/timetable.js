@@ -13,7 +13,7 @@
   var SATURDAY = SAT_ALL.filter(function (s) { return s.id !== 'a5'; });
   var ACTIVE = { normal: 1, movedIn: 1, added: 1 };
   var overrides, added, log, view, fac, seq;
-  function blankFac() { return { open: null, mode: 'next', choice: '', pick: '', reason: '', err: '', addUnit: '', addSlot: '', addReason: '', addErr: '' }; }
+  function blankFac() { return { view: null, open: null, mode: 'next', choice: '', pick: '', reason: '', err: '', addUnit: '', addSlot: '', addReason: '', addErr: '' }; }
   function reset() { overrides = {}; added = []; log = []; seq = 1; view = { as: Dd.me, week: 0, day: null, mode: null, popup: null, miss: 1 }; fac = blankFac(); }
   reset();
 
@@ -209,7 +209,7 @@
     return '<tr data-day="' + k + '"' + (today ? ' class="today"' : '') + '>' + th + tds + '</tr>';
   }
   function gridTable(attr, label, days, sid, slots) {
-    return '<div class="scrollx tt-gridwrap"><table class="tt-grid" ' + attr + '><caption class="vh">' + esc(label) + '</caption><thead><tr><th scope="col" class="tt-day">Day</th>' +
+    return (attr === 'data-grid' ? '<div class="tt-scrollbtns"><button type="button" class="btn btn-s" data-act="ttScroll" data-v="-1" aria-label="Show earlier periods">← Earlier periods</button><button type="button" class="btn btn-s" data-act="ttScroll" data-v="1" aria-label="Show later periods">Later periods →</button></div>' : '') + '<div class="scrollx tt-gridwrap"><table class="tt-grid" ' + attr + '><caption class="vh">' + esc(label) + '</caption><thead><tr><th scope="col" class="tt-day">Day</th>' +
       slots.map(function (s) { return '<th scope="col">' + s.start + '–' + s.end + '</th>'; }).join('') + '</tr></thead><tbody>' + days.map(function (d) { return gridRow(d, sid, slots); }).join('') + '</tbody></table></div>';
   }
   function keyList(sid) {
@@ -328,10 +328,36 @@
   function slotValue(s) { return s.date + '|' + s.start + '|' + s.end; }
   function slotText(s) { return Dd.fmtDay(Dd.fromKey(s.date)) + ', ' + s.start + '–' + s.end; }
   function parseSlot(v) { var p = String(v || '').split('|'); return p.length === 3 ? { date: p[0], start: p[1], end: p[2] } : null; }
+  /* Batch 5: a week grid for faculty on wide screens; phones and narrow panes get the agenda list. */
+  function facWide() { var el = document.getElementById('pb-faculty'), cq = el && el.closest('.sw-cq'); if (cq) return cq.clientWidth >= 1000; return C.state().layout === 'faculty' && window.innerWidth - 32 >= 1000; }
+  var facWideNow = null;
+  function facMode() { if (fac.view) return fac.view; if (facWideNow === null) facWideNow = facWide(); return facWideNow ? 'grid' : 'list'; }
+  function facGrid(list) {
+    var n = Dd.now(), mon = Dd.addDays(Dd.day0(n), 7 * (fac.week || 0) - ((n.getDay() + 6) % 7)), today = Dd.dateKey(n), S0 = 9 * 60, S1 = 19 * 60, PX = 1.1;
+    var days = [0, 1, 2, 3, 4, 5].map(function (i) { return Dd.addDays(mon, i); });
+    var h = '<section class="fg" data-fgrid aria-label="Your classes, week of ' + esc(Dd.fmtDay(mon)) + '"><div class="fg-head"><span></span>' + days.map(function (d) { var k = Dd.dateKey(d); return '<div class="fg-dh' + (k === today ? ' on' : '') + '" data-gday="' + k + '">' + esc(Dd.fmtDay(d).replace(/ [A-Z][a-z]{2}$/, '')) + (k === today ? ' · Today' : '') + '</div>'; }).join('') + '</div>';
+    h += '<div class="fg-body" style="height:' + Math.round((S1 - S0) * PX) + 'px"><div class="fg-times" aria-hidden="true">' + [9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map(function (x) { return '<span style="top:' + Math.round((x * 60 - S0) * PX) + 'px">' + (x < 10 ? '0' : '') + x + ':00</span>'; }).join('') + '</div>';
+    h += days.map(function (d) {
+      var k = Dd.dateKey(d), mine = list.filter(function (o) { return o.date === k; }).sort(function (x, y) { return mins(x.start) - mins(y.start); });
+      var now = k === today ? n.getHours() * 60 + n.getMinutes() : null;
+      return '<div class="fg-col' + (k === today ? ' on' : '') + '">' + mine.map(function (o, i) {
+        var a = mins(o.start), b = mins(o.end), top = Math.round((Math.max(a, S0) - S0) * PX), ht = Math.max(48, Math.round((Math.min(b, S1) - Math.max(a, S0)) * PX)), off = !ACTIVE[o.state], nx = mine[i + 1];
+        if (nx) ht = Math.min(ht, Math.round((Math.max(mins(nx.start), S0) - S0) * PX) - top - 2); /* never cover the next class */
+        return '<button type="button" class="fg-b' + (off ? ' off' : '') + '" style="top:' + top + 'px;height:' + ht + 'px" data-act="ttFacOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit) + '" data-date="' + o.date + '" aria-expanded="' + (fac.open === o.key) + '" aria-label="' + esc(unitLabel(o.unit) + ', ' + Dd.fmtDay(d) + ', ' + o.start + ' to ' + o.end + ', ' + o.room + (off ? ', ' + o.state : '') + '. Change this class') + '"><span class="mono">' + o.start + '–' + o.end + '</span><b>' + esc(unitLabel(o.unit)) + '</b>' + (ht >= 110 ? '<span>' + esc(o.room) + '</span>' : '') + '</button>';
+      }).join('') + (now && now > S0 && now < S1 ? '<i class="fg-now" style="top:' + Math.round((now - S0) * PX) + 'px" aria-hidden="true"></i>' : '') + '</div>';
+    }).join('');
+    return h + '</div></section>';
+  }
   function facultyTab() {
-    var fid = Dd.persona(), list = occurrencesFor(fid), mineUnits = Dd.unitsTaughtBy(fid);
-    var h = '<div class="mhead"><h3>Your classes · next 2 weeks</h3></div>' + U.personaSelect();
-    h += '<p class="help" style="margin:0">A change reaches only the students in that course group. A free slot is one where no section has a class, outside lunch, holidays and Sundays.</p>';
+    var fid = Dd.persona(), list = occurrencesFor(fid), mineUnits = Dd.unitsTaughtBy(fid), mode = facMode();
+    var h = '<div class="mhead"><h2 class="sw-h2">Timetable</h2></div>' + U.segs('ttFacView', [['grid', 'Week grid'], ['list', 'Agenda']], mode, 'How to show your classes') + U.personaSelect();
+    if (mode === 'grid' && mineUnits.length) {
+      h += '<div class="rowflex">' + U.chips('ttFacWeek', [['0', 'This week'], ['1', 'Next week']], String(fac.week || 0), 'Which week') + '</div><p class="help" style="margin:0">' + (fac.week ? 'Next week.' : 'This week.') + ' Select a class to move or cancel it. A change reaches only the students in that course group.</p>' + facGrid(list);
+      var sel = fac.open && find(fac.open);
+      if (sel) h += '<section class="box stack" aria-label="Selected class"><p class="mono" style="margin:0">' + esc(Dd.fmtDay(Dd.fromKey(fac.openDate || sel.date || Dd.dateKey(Dd.now())))) + '</p>' + facPanel(sel) + '</section>';
+      return h + addBox(fid, mineUnits);
+    }
+    h += '<h3 class="sec-h">Your classes · next 2 weeks</h3><p class="help" style="margin:0">A change reaches only the students in that course group. A free slot is one where no section has a class, outside lunch, holidays and Sundays.</p>';
     if (!mineUnits.length) return h + '<p class="muted" style="margin:0">No Term 5 classes for this faculty member.</p>';
     var byDay = {};
     list.forEach(function (o) { (byDay[o.date] = byDay[o.date] || []).push(o); });
@@ -341,6 +367,10 @@
           '<div><button type="button" class="btn btn-s" data-act="ttFacOpen" data-key="' + esc(o.key) + '" data-unit="' + esc(o.unit) + '" data-date="' + o.date + '" aria-expanded="' + (fac.open === o.key) + '">Reschedule or cancel</button></div></div>' + (fac.open === o.key ? facPanel(o) : '');
       }).join('') + '</section>';
     }).join('') + '</div>';
+    return h + addBox(fid, mineUnits);
+  }
+  function addBox(fid, mineUnits) {
+    var h = '';
     var unit = fac.addUnit && Dd.teaches(fid, fac.addUnit) ? fac.addUnit : mineUnits[0].id, free = freeSlots(null, 20, Dd.dateKey(Dd.now()), '00:00');
     h += '<section class="box stack" aria-labelledby="tta-h"><h4 id="tta-h">Add a session</h4>' + U.err(fac.addErr);
     h += U.field('tt-add-unit', 'Course group', U.select('tt-add-unit', 'timetable', 'addUnit', mineUnits.map(function (u) { return [u.id, u.label]; }), unit));
@@ -374,7 +404,7 @@
       err = move(fac.open, target, fac.reason);
     }
     if (err) { fac.err = err; return C.rerender(); }
-    fac = Object.assign(blankFac(), { addUnit: fac.addUnit });
+    fac = Object.assign(blankFac(), { addUnit: fac.addUnit, view: fac.view, week: fac.week });
     C.flash('faculty', 'Saved. Students in ' + unitLabel(o.unit) + ' were told.'); C.rerender();
   }
 
@@ -404,7 +434,7 @@
   var wide = null;
   function measureWide() { var el = document.querySelector('.sw .sw-cq'); if (el) return el.clientWidth >= 1000; return C.state().layout === 'student' && window.innerWidth - 32 >= 1000; }
   function curMode() { if (view.mode) return view.mode; if (wide === null) wide = measureWide(); return wide ? 'grid' : 'list'; }
-  function checkWidth() { if (view.mode) return; var w = measureWide(); if (w !== wide) { wide = w; if (C.state().p.student.tab === 'tt') C.rerender(); } }
+  function checkWidth() { var f = facWide(); if (!fac.view && f !== facWideNow) { facWideNow = f; if (C.state().p.faculty.tab === 'tt') return C.rerender(); } if (view.mode) return; var w = measureWide(); if (w !== wide) { wide = w; if (C.state().p.student.tab === 'tt') C.rerender(); } }
   window.addEventListener('resize', checkWidth);
 
   /* ---------- popup open/close, Esc and focus trap ---------- */
@@ -450,7 +480,10 @@
       ttAtt: function () { view.popup = null; view.popupDate = null; view.popupState = null; view.mode = 'att'; C.rerender(); var h = document.getElementById('attc-h'); if (h) h.scrollIntoView({ block: 'start' }); },
       ttOpen: openPopup,
       ttClose: closePopup,
-      ttFacOpen: function (el) { var k = el.dataset.key; fac = Object.assign(blankFac(), { addUnit: fac.addUnit, open: fac.open === k ? null : k }); C.rerender(); },
+      ttFacOpen: function (el) { var k = el.dataset.key; fac = Object.assign(blankFac(), { addUnit: fac.addUnit, view: fac.view, week: fac.week, open: fac.open === k ? null : k, openDate: el.dataset.date }); C.rerender(); },
+      ttFacView: function (el) { fac.view = el.dataset.v; C.rerender(); },
+      ttFacWeek: function (el) { fac.week = +el.dataset.v; fac.open = null; C.rerender(); },
+      ttScroll: function (el) { var w = el.parentElement.nextElementSibling; if (w) w.scrollBy({ left: 320 * (+el.dataset.v), behavior: 'auto' }); },
       ttFacClose: function () { fac.open = null; fac.err = ''; C.rerender(); },
       ttFacMode: function (el) { fac.mode = el.dataset.v; fac.err = ''; C.rerender(); },
       ttChoose: function (el) { fac.choice = el.dataset.v; fac.err = ''; C.rerender(); },

@@ -52,9 +52,16 @@
   function shownToMe() { return visibleTo(Dd.me).filter(function (p) { return p.cat === 'official' || !view.muted[p.cat]; }); }
   function norm(t) { return String(t).toLowerCase().replace(/\s+/g, ' ').trim(); }
 
+  /* Batch 5: drawn art for events, achievements and news (graphite lines, one rose accent). Never photos of real people. */
+  var ART = {
+    event: '<rect x="98" y="26" width="128" height="88" rx="8"/><path d="M98 50h128M126 18v16M198 18v16M122 70h16M154 70h16M186 70h16M122 92h16M154 92h16"/><circle class="r" cx="194" cy="92" r="7"/>',
+    achievement: '<path d="M138 30h48v22c0 14-11 25-24 25s-24-11-24-25z"/><path d="M138 38h-12c0 12 6 20 15 21M186 38h12c0 12-6 20-15 21M162 77v16M146 102h32M150 93h24v9h-24z"/><path class="r" d="M162 42l3.5 7 7.5 1-5.5 5.5 1.3 7.5-6.8-3.6-6.8 3.6 1.3-7.5-5.5-5.5 7.5-1z"/><path d="M92 36l6 6M232 32l-6 6M98 88l-8 4M226 88l8 4"/>',
+    news: '<path d="M162 42c-16-8-34-8-48-2v58c14-6 32-6 48 2 16-8 34-8 48-2V40c-14-6-32-6-48 2zM162 42v58M124 54c8-2 18-2 28 2M124 66c8-2 18-2 28 2M172 56c10-4 20-4 28-2M172 68c10-4 20-4 28-2"/><path class="r" d="M188 40v22l6-5 6 5V38"/>'
+  };
+  function art(cat) { return ART[cat] ? '<div class="nt-art ' + cat + '" data-art aria-hidden="true"><svg viewBox="0 0 324 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + ART[cat] + '</svg></div>' : ''; }
   function postHtml(p) {
     var ev = p.event ? '<p class="pm"><strong>When:</strong> ' + esc(Dd.fmtDay(Dd.fromKey(p.event.date))) + ', ' + esc(p.event.time) + ' · <strong>Where:</strong> ' + esc(p.event.place) + '</p>' : '';
-    return '<article class="post"><div class="ph"><span class="ctag ' + p.cat + '">' + catLabel(p.cat) + '</span>' + (p.urgent ? '<span class="ctag urgent">Urgent</span>' : '') + '<span class="pm">' + esc(p.publisher) + ' · ' + esc(Dd.fmtDateTime(p.postedAt)) + '</span></div><div class="pt">' + esc(p.title) + '</div><p>' + esc(p.body) + '</p>' + ev + '</article>';
+    return '<article class="post" data-cat="' + p.cat + '">' + (p.urgent ? '' : art(p.cat)) + '<div class="ph"><span class="ctag ' + p.cat + '">' + catLabel(p.cat) + '</span>' + (p.urgent ? '<span class="ctag urgent">Urgent</span>' : '') + '<span class="pm">' + esc(p.publisher) + ' · ' + esc(Dd.fmtDateTime(p.postedAt)) + '</span></div><div class="pt">' + esc(p.title) + '</div><p>' + esc(p.body) + '</p>' + ev + '</article>';
   }
 
   function homeCard() {

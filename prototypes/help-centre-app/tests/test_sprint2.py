@@ -3,7 +3,7 @@ from helpers import a11y_issues, go, layout, overflows, pane
 
 
 def open_faculty_notices(page):
-    page.click('nav [data-portal="faculty"][data-v="notices"]')
+    go(page, "faculty", "notices")  # batch 5: under More when the faculty pane is narrow
 
 
 def publish(page, cat, title, body, audience="all", urgent=False):

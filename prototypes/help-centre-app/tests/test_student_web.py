@@ -66,7 +66,7 @@ def test_wide_portal_has_a_rail_with_every_section(app):
 def test_narrow_portal_has_a_dock_of_four_sections_and_more(app, width, lay):
     page = app(width=width)
     layout(page, lay)
-    nav = page.locator(".sw-nav")
+    nav = page.locator('.sw-nav[aria-label="Student sections"]')
     visible = [b for b in nav.locator('[data-act="tab"]').all() if b.is_visible()]
     assert [b.get_attribute("data-v") for b in visible] == ["home", "tt", "maint", "profile"]
     for b in visible + [nav.locator('[data-act="swMore"]')]:
@@ -154,7 +154,8 @@ def test_today_fits_and_reads_well(app, width, theme):
 
 def test_all_three_layout_still_fits(app):
     page = app(width=1440)
-    assert page.locator(".sw").count() == 1
+    assert page.locator(".sw:not(.sw-staff)").count() == 1  # batch 5: faculty and maintenance use the shell too
+    assert page.locator(".sw-staff").count() == 2
     assert a11y_issues(page) == []
     assert not overflows(page)
     assert page.evaluate(FIT_JS) == []
