@@ -87,6 +87,8 @@ In dark mode two pairs sit at ΔE 7.3 for colour-blind readers, which is why the
 - Segmented tabs (batch 4): on a pointer press the dark pill slides from the old tab to the new one in 180ms.
 - Pull to refresh (batch 4, phones): at the top of Today and Help the arrow turns with the pull; past 72px it reads "Release to check for updates". The browser's own pull to refresh is off on phones.
 - Carousels (batch 4, phones): Right Now and the meals scroll-snap with an 85% card and a peek of the next; the dots are 44px buttons and arrow keys move between cards.
+- Staff shells (batch 5): faculty and maintenance use the same rail and dock as students; a dock label may be shorter than its rail label (Private concerns → Concerns).
+- Charts (batch 5): one hue per chart (indigo for counts, teal for packages and the heatmap), values written as text, and a Show as table button on every chart. Drawn notice art uses graphite lines with one rose accent and is hidden from screen readers.
 - New items enter with a 120ms opacity fade. The Today stagger is the only staggered reveal; no marketing reveals in a work tool.
 
 ## 7. Anti-Patterns (Banned)

@@ -47,8 +47,10 @@ def layout(page, v):
 
 
 def go(page, portal, v):
-    """Open a portal section. In a narrow student view, Results, Mess and Outpass sit under More."""
+    """Open a portal section. In a narrow view some sections sit under More; faculty Marks and Feedback sit in Courses."""
     sel = f'nav [data-portal="{portal}"][data-v="{v}"]'
+    if portal == "faculty" and v in ("results", "feedback") and not page.locator(sel).first.is_visible():
+        go(page, "faculty", "courses")  # batch 5: Marks and Feedback sit inside Courses
     more = page.locator(f'nav [data-act="swMore"][data-portal="{portal}"]')
     if not page.locator(sel).first.is_visible() and more.count() and more.is_visible():
         more.click()
