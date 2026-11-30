@@ -588,7 +588,7 @@ td .btn-t{min-height:36px}
   .sw.compact .sw-head{position:sticky;top:0;z-index:12;flex-wrap:nowrap;padding:4px 16px;background:var(--surface)}
   .sw.compact .sw-id,.sw.compact .sw-theme,.sw.compact .sw-askbtn{display:none}
   .sw.compact .sw-title{display:block}
-  .sw.compact.srch-gone .sw-srch{display:inline-flex}
+  .sw.compact .sw-srch{display:inline-flex}
 }
 .sw-title{display:none;flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-srch{display:none;order:2}
@@ -857,7 +857,7 @@ function fresh(){return {
 };}
 
 var S=fresh();
-var ptrClick=false, enterNext=false, swCompact=false, swSrchGone=false, lastY=0;
+var ptrClick=false, enterNext=false, swCompact=false, lastY=0;
 /* Batch 3: on phones the student header shrinks to title, search and bell after scrolling down, and comes back on scrolling up. */
 /* Pull to refresh (batch 4): on phones, at the top of Today or Help; the arrow turns with the pull. */
 var ptr=null;
@@ -873,11 +873,7 @@ document.addEventListener('touchcancel',ptrStop);
 var swLock=0; /* the browser re-anchors the scroll when the header changes height; ignore that echo briefly */
 window.addEventListener('scroll',function(){var y=window.scrollY,phone=window.matchMedia&&window.matchMedia('(max-width:719px)').matches,want=swCompact,t=Date.now();
   if(!phone||y<=160)want=false;else if(t<swLock){lastY=y;return;}else if(y>lastY+4)want=true;else if(y<lastY-4)want=false;lastY=y;
-  if(want!==swCompact){swCompact=want;swLock=t+300;var el=document.querySelector('.sw');if(el)el.classList.toggle('compact',want);}
-  srchSync();},{passive:true});
-/* The shrunk header offers a search icon only once the search box itself has scrolled under it: one search control on screen at a time. */
-function srchSync(){var sw=document.querySelector('.sw:not(.sw-staff)'),g=document.getElementById('gsearch'),h=sw&&sw.querySelector('.sw-head');if(!sw||!h)return;
-  var gone=!g||g.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom+4;if(gone!==swSrchGone){swSrchGone=gone;}sw.classList.toggle('srch-gone',gone);}
+  if(want!==swCompact){swCompact=want;swLock=t+300;var el=document.querySelector('.sw');if(el)el.classList.toggle('compact',want);}},{passive:true});
 var D=Object.freeze(Object.assign({},DEFAULTS)), db=null;
 var PL={ready:false,records:[],updates:[],seenUpdates:null};
 var PF=blankPF(), PU=blankPU(), PFILTER={q:'',status:'all'};
@@ -1078,7 +1074,7 @@ function renderStudentShell(){
   var P=people('student'), st=S.p.student;
   var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
   var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['campus','Campus','',5],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
-  var h='<section class="portal sw'+(swCompact?' compact':'')+(swSrchGone?' srch-gone':'')+'" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-title" aria-hidden="true">'+esc(SW_LABEL[st.tab]||(list.filter(function(x){return x[0]===st.tab;})[0]||['',''])[1])+'</div><button type="button" class="sw-icon sw-srch" data-act="swSearch" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
+  var h='<section class="portal sw'+(swCompact?' compact':'')+'" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-title" aria-hidden="true">'+esc(SW_LABEL[st.tab]||(list.filter(function(x){return x[0]===st.tab;})[0]||['',''])[1])+'</div><button type="button" class="sw-icon sw-srch" data-act="swSearch" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
   h+=swNav(list)+'<div class="p-body" id="pb-student">';
   if(S.toast.student)h+=toastHtml('student');
   h+=hook('top','student');
