@@ -236,15 +236,8 @@ def test_browser_pull_to_refresh_is_off_on_phones(app):
 
 # ---------------- phone carousels ----------------
 
-def test_right_now_is_a_carousel_on_phones(app):
-    page = student(app, width=390, height=844)
-    row = page.locator(".sw-nowrow")
-    assert row.evaluate("e => getComputedStyle(e).scrollSnapType").startswith("x")
-    dots = page.locator('[data-act="carGo"][data-car="now"]')
-    assert dots.count() == 3
-    dots.nth(2).click()
-    page.wait_for_function("document.querySelector('.sw-nowrow').scrollLeft > 100")
-    page.wait_for_function("document.querySelector('[data-act=\"carGo\"][data-car=\"now\"][data-i=\"2\"]').getAttribute('aria-current') === 'true'")
+# Right Now is no longer a carousel on phones: all three tiles show at once (test_glance_fixes.py).
+# The Mess meals carousel below still covers the carousel and its dots.
 
 
 def test_no_carousel_dots_on_pc(app):
