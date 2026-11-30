@@ -1,5 +1,5 @@
 """Fixes for the final whole-branch review (Important findings, plus two minors re-graded by effect)."""
-from helpers import go, pane
+from helpers import go, pane, search
 
 
 def raise_ticket(page):
@@ -95,7 +95,7 @@ def test_keyboard_focus_stays_on_the_pressed_button(app):
 
 def test_search_results_are_announced_in_a_persistent_live_region(app):
     page = app()
-    pane(page, "student").locator("#gsearch").fill("wi-fi")
+    search(page, "wi-fi")
     live = page.locator("#sr-live")
     assert live.count() == 1 and live.get_attribute("aria-live") == "polite"
     # 2 matches plus the batch 2 action "Raise a Wi-Fi request".

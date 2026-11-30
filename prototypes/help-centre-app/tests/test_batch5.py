@@ -15,7 +15,7 @@ def faculty(app, width=1440, theme=None, **kw):
     page = app(width=width, **kw)
     if theme:
         layout(page, "student")
-        page.click(f'.sw-theme [data-v="{theme}"]')
+        page.click(f'#themeSeg [data-v="{theme}"]')
     layout(page, "faculty")
     return page
 

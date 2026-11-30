@@ -216,7 +216,6 @@ td .btn-t{min-height:36px}
 .sw-theme{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .sw-theme button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font-size:14px;font-weight:500}
 .sw-theme button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.sw-askbtn{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:0;border-radius:999px;background:var(--ink);color:var(--surface);font-size:14px;font-weight:600}
 .sw .p-body{grid-area:body;padding:16px;gap:20px}
 .sw .pm,.sw .post .pm,.sw .help,.sw .hit .m,.sw .tile .k,.sw .row .m,.sw .status-line{font-size:14px}
 .sw .pill{font-size:14px;height:28px}
@@ -266,30 +265,99 @@ td .btn-t{min-height:36px}
 .sw-tile[data-tile="events"] h3,.sw-tile[data-tile="events"] .sw-ev-m{color:var(--social-ink)}
 .sw-ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .sw-ev-t{font-weight:600;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
-/* Ask Digii */
+/* ---------- Ask Digii: one place to ask or search (PRD ASK-01 to ASK-04) ----------
+   The student header is pinned at every width. On a wide portal the assistant docks beside the page;
+   narrower, it slides over the page; on a phone it fills the screen. */
+.sw-stu .sw-head{position:sticky;top:var(--top-h,0px);z-index:12;background:var(--surface);border-radius:12px 12px 0 0}
+@container (max-width:719px){
+  .sw-stu .sw-head{flex-wrap:nowrap;gap:8px;padding:6px 8px 6px 16px}
+  .sw-stu .sw-title{display:block}
+  .sw-stu .sw-id,.sw-stu .sw-head .sw-theme{display:none}
+  .sw-stu .sw-tools{flex-wrap:nowrap;flex:none}
+}
+@container (min-width:720px){
+  .sw-stu .sw-tools{flex:1 1 auto;justify-content:flex-end}
+}
+/* launcher: a search-like field on wide screens, an icon on narrow ones */
+.asst-launch{order:-1;min-height:44px;display:inline-flex;align-items:center;gap:10px;padding:0 10px 0 14px;border:1px solid var(--muted);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:16px;font-weight:400;text-align:left;flex:0 1 380px;min-width:0}
+.asst-launch .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asst-launch kbd{font-family:var(--mono);font-size:14px;color:var(--ink-2);background:var(--fog);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.asst-launch[aria-expanded="true"]{border-color:var(--ink);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.asst-launch:hover{border-color:var(--ink);color:var(--ink)}}
+@container (max-width:719px){
+  .asst-launch{flex:none;width:44px;padding:0;justify-content:center;border-color:var(--line);border-radius:22px}
+  .asst-launch .t,.asst-launch kbd{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* panel */
 .sw-scrim{position:absolute;inset:0;z-index:20;background:rgba(9,9,11,.6)}
-.sw-ask{position:absolute;top:0;right:0;bottom:0;z-index:21;width:min(460px,100%);display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--line);border-radius:0 12px 12px 0}
+.sw-ask{position:absolute;top:0;right:0;bottom:0;z-index:21;width:min(440px,100%);display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--line);border-radius:0 12px 12px 0}
 .board.one .sw-scrim,.board.one .sw-ask{position:fixed}
 .board.one .sw-ask{border-radius:0}
-.sw-ask-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
-.sw-ask-h h2{font-size:20px;font-weight:700}
+@container (max-width:519px){.sw-ask{width:100%;border-left:0}}
+/* docked: a third grid column beside the page, no backdrop, the page stays usable */
+@container (min-width:1100px){
+  .sw-stu.asst-on .sw-in{grid-template-columns:208px minmax(0,1fr) 400px;grid-template-areas:"nav head asst" "nav body asst"}
+  .sw-stu.asst-on .sw-scrim{display:none}
+  .sw-stu .sw-ask{grid-area:asst;position:sticky;top:var(--top-h,0px);width:auto;height:calc(100vh - var(--top-h,0px));max-height:100%;align-self:start;z-index:11;border-radius:0 12px 12px 0}
+  .board.one .sw-stu .sw-ask{position:sticky}
+  .board.all .sw-stu .sw-ask{height:100%}
+}
+.sw-ask-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 12px 12px 20px;border-bottom:1px solid var(--line)}
+.sw-ask-h h2{font-size:20px;font-weight:700;line-height:1.3}
 .sw-ask-h p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.sw-ask-h .acts{display:flex;gap:4px;flex:none}
 .sw-icon{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.sw-ask-log{flex:1;min-height:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+/* the box and its suggestions */
+.asst-f{position:relative;padding:12px 16px 4px}
+.asst-f .sw-field{border-radius:12px;padding-right:4px}
+.asst-f .sw-field{min-height:52px}
+.sw .asst-f .sw-field input{min-height:44px}
+.asst-f .sw-field .sw-icon{border:0;width:44px;height:44px;border-radius:8px;background:var(--ink);color:var(--surface)}
+.asst-f .sw-field .sw-icon:disabled{background:var(--fog);color:var(--muted)}
+.asst-sug{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-height:min(52vh,440px);overflow:auto}
+.asst-sug>*{flex-shrink:0}
+.asst-sug .sec-t{padding:8px 10px 2px}
+.asst-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.asst-opt svg{flex:none;color:var(--ink-2)}
+.asst-opt .tx{display:flex;flex-direction:column;min-width:0}
+.asst-opt .t{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.asst-opt .m{font-size:14px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.asst-opt.on,.asst-opt:hover{background:var(--fog)}
+.asst-opt.ask .t{font-weight:600}
+.asst-none{display:flex;flex-direction:column;gap:8px;padding:10px 4px 0}
+.asst-none p{margin:0;font-size:14px;color:var(--ink-2)}
+/* conversation */
+.sw-ask-log{flex:1;min-height:0;overflow:auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:16px}
+.sw-ask-log>*{flex-shrink:0}
 .sw-ask-log p{margin:0;font-size:16px;line-height:1.55}
-.sw-suggest{display:flex;flex-direction:column;gap:8px}
-.sw-suggest .btn{text-align:left;font-weight:500;height:auto;padding:10px 14px}
+.asst-sec{display:flex;flex-direction:column;gap:8px}
+.asst-sec>h3{font-size:14px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
+.asst-ins{display:flex;flex-direction:column;gap:8px}
+.asst-in{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--fog);color:var(--ink);text-align:left;border:0;width:100%;min-height:44px}
+.asst-in i{flex:none;width:8px;height:8px;margin-top:9px;border-radius:4px;background:var(--dotc,var(--viz-indigo))}
+.asst-in .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.asst-in b{font-size:16px;font-weight:600;line-height:1.4}
+.asst-in span{font-size:14px;line-height:1.45;color:var(--ink-2)}
+.asst-in .go{font-weight:600;color:var(--accent-ink)}
+.asst-chips{display:flex;flex-wrap:wrap;gap:8px}
+.asst-chips .mchip{height:auto;min-height:44px;padding:8px 14px;text-align:left;white-space:normal}
 .sw-q{align-self:flex-end;max-width:85%;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--surface);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.sw-a{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--fog)}
-.sw-a .sw-kick{color:var(--ink-2)}
-.sw-a .btn{align-self:flex-start}
-.sw-ask-log .sw-src{font-size:14px;font-weight:600;color:var(--accent-ink)}
+.sw-a{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:16px;background:var(--fog)}
+.sw-a .lead{font-size:16px;line-height:1.55}
+.asst-pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.asst-pts li{display:flex;gap:10px;align-items:baseline;font-size:16px;line-height:1.45}
+.asst-pts li::before{content:"";flex:none;width:6px;height:6px;border-radius:3px;background:var(--ink-2);transform:translateY(-3px)}
+.asst-pts li.warn::before{background:var(--accent)}
+.asst-acts{display:flex;flex-wrap:wrap;gap:8px}
+.sw-a .sw-src{font-size:14px;color:var(--ink-2)}
+.asst-turn{display:flex;flex-direction:column;gap:8px}
+.asst-old{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.asst-old>h3{font-size:14px;font-weight:600;color:var(--ink-2)}
 .sw-ask-log .sw-note{font-size:14px;color:var(--muted)}
-.sw-ask-raise{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.sw-ask-f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
-.sw-ask-f .inp{flex:1;min-width:0;border-color:var(--muted);font-size:16px}
-/* The search palette opens with no animation: it is a keyboard action used many times a day. */
-@media (prefers-reduced-motion:no-preference){.sw-ask{animation:swIn .2s var(--ease-out)}.sw-scrim{animation:swFade .16s var(--ease-out)}}
+.sw-ask-raise{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+@media (prefers-reduced-motion:no-preference){.sw-ask{animation:swIn .2s var(--ease-out)}.sw-scrim{animation:swFade .16s var(--ease-out)}.asst-turn.fresh{animation:swRise .18s var(--ease-out)}}
+@container (min-width:1100px){.sw-stu .sw-ask{animation:none}}
+@keyframes swRise{from{transform:translateY(6px);opacity:0}}
 @keyframes swIn{from{transform:translateX(16px);opacity:0}}
 @keyframes swFade{from{opacity:0}}
 /* wide portal: left rail */
@@ -433,8 +501,8 @@ td .btn-t{min-height:36px}
   .nt-grab::before{content:"";position:absolute;left:12px;right:12px;top:14px;height:5px;border-radius:3px;background:var(--line)}
 }
 /* ---------- motion (DESIGN.md section 6): transform and opacity only; nothing on keyboard actions ---------- */
-.btn,.mchip,.chip,.sw-ni,.sw-askbtn,.bell,.sw-theme button,.sw-icon,.sw-now,.tt-dp,.nt-i,.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn{transition:transform 120ms var(--ease-out)}
-:is(.btn,.mchip,.chip,.sw-ni,.sw-askbtn,.bell,.sw-theme button,.sw-icon,.tt-dp):active{transform:scale(.97)}
+.btn,.mchip,.chip,.sw-ni,.asst-launch,.bell,.sw-theme button,.sw-icon,.sw-now,.tt-dp,.nt-i,.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn{transition:transform 120ms var(--ease-out)}
+:is(.btn,.mchip,.chip,.sw-ni,.asst-launch,.bell,.sw-theme button,.sw-icon,.tt-dp):active{transform:scale(.97)}
 :is(.sw-now,.nt-i,button.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn):active{transform:scale(.985)}
 @keyframes swRise{from{opacity:0;transform:translateY(8px)}}
 @keyframes vzGrowX{from{transform:scaleX(.02)}}
@@ -459,7 +527,7 @@ td .btn-t{min-height:36px}
 }
 @media (prefers-reduced-motion:reduce){
   #board *,#board *::before,#board *::after{transition-duration:0s!important}
-  :is(.btn,.mchip,.chip,.sw-ni,.sw-askbtn,.bell,.sw-theme button,.sw-icon,.tt-dp,.sw-now,.nt-i,button.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn):active{transform:none}
+  :is(.btn,.mchip,.chip,.sw-ni,.asst-launch,.bell,.sw-theme button,.sw-icon,.tt-dp,.sw-now,.nt-i,button.vz-row,.hit,.tt-p,.tt-c,.stat,.slotbtn):active{transform:none}
   .sw-enter,.sw-enter.home>*,.vz-grow,.nt-panel,.nt-scrim,.op-full-bg{animation:swFade 140ms linear}
   .nt-panel.out,.nt-scrim.out{opacity:0}
 }
@@ -586,12 +654,10 @@ td .btn-t{min-height:36px}
   .op-actbar{position:sticky;bottom:var(--dock-h,64px);z-index:3;margin:0 -12px -12px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(24,24,27,.08)}
   /* shrinking header */
   .sw.compact .sw-head{position:sticky;top:0;z-index:12;flex-wrap:nowrap;padding:4px 16px;background:var(--surface)}
-  .sw.compact .sw-id,.sw.compact .sw-theme,.sw.compact .sw-askbtn{display:none}
+  .sw.compact .sw-id,.sw.compact .sw-theme{display:none}
   .sw.compact .sw-title{display:block}
-  .sw.compact .sw-srch{display:inline-flex}
 }
 .sw-title{display:none;flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sw-srch{display:none;order:2}
 .sw.compact .sw-tools{order:3}
 .nt-fhead,.nt-ffoot{display:none}
 .nt-filters{display:flex;flex-direction:column;gap:10px}
@@ -873,7 +939,7 @@ document.addEventListener('touchcancel',ptrStop);
 var swLock=0; /* the browser re-anchors the scroll when the header changes height; ignore that echo briefly */
 window.addEventListener('scroll',function(){var y=window.scrollY,phone=window.matchMedia&&window.matchMedia('(max-width:719px)').matches,want=swCompact,t=Date.now();
   if(!phone||y<=160)want=false;else if(t<swLock){lastY=y;return;}else if(y>lastY+4)want=true;else if(y<lastY-4)want=false;lastY=y;
-  if(want!==swCompact){swCompact=want;swLock=t+300;var el=document.querySelector('.sw');if(el)el.classList.toggle('compact',want);}},{passive:true});
+  if(want!==swCompact){swCompact=want;swLock=t+300;var el=document.querySelector('.sw-staff');if(el)el.classList.toggle('compact',want);}},{passive:true});
 var D=Object.freeze(Object.assign({},DEFAULTS)), db=null;
 var PL={ready:false,records:[],updates:[],seenUpdates:null};
 var PF=blankPF(), PU=blankPU(), PFILTER={q:'',status:'all'};
@@ -1011,6 +1077,7 @@ function renderBoard(){
   if(btnSel){var nb=b.querySelector(btnSel);if(nb&&nb!==document.activeElement)nb.focus({preventScroll:true});}
   bindPads();
   if(S.p.student.inbox)placeInbox();
+  var tb=document.querySelector('.top');document.documentElement.style.setProperty('--top-h',(tb&&getComputedStyle(tb).position==='sticky'?tb.offsetHeight:0)+'px');
   var dock=document.querySelector('.sw-nav');if(dock)document.documentElement.style.setProperty('--dock-h',(getComputedStyle(dock).position==='sticky'?dock.offsetHeight:0)+'px');
   MODS.forEach(function(m){if(m.afterRender)m.afterRender();});
 }
@@ -1074,13 +1141,13 @@ function renderStudentShell(){
   var P=people('student'), st=S.p.student;
   var act=S.tickets.filter(function(t){return visibleToStudent(t)&&needsMe(t);}).length;
   var list=withModTabs('student',[['home','Home','',0],['maint','Maintenance',act?' <span class="dot" aria-label="'+act+' need your action"></span>':'',40],['campus','Campus','',5],['place','Placements',PL.updates.length&&isLive()?' <span class="live"><i></i><span class="vh">live</span></span>':'',60],['profile','Profile','',90]]);
-  var h='<section class="portal sw'+(swCompact?' compact':'')+'" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-title" aria-hidden="true">'+esc(SW_LABEL[st.tab]||(list.filter(function(x){return x[0]===st.tab;})[0]||['',''])[1])+'</div><button type="button" class="sw-icon sw-srch" data-act="swSearch" aria-label="Search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
+  var h='<section class="portal sw sw-stu'+(window.DigiiAsk&&window.DigiiAsk.isOpen()?' asst-on':'')+'" aria-label="'+P.tag+'"><div class="sw-cq"><div class="sw-in"><header class="sw-head"><div class="sw-title" aria-hidden="true">'+esc(SW_LABEL[st.tab]||(list.filter(function(x){return x[0]===st.tab;})[0]||['',''])[1])+'</div><div class="sw-id">'+avatar('ananya')+'<div><div class="p-tag">'+P.tag+'</div><div class="p-name">'+esc(P.name)+'</div><div class="p-sub">'+esc(P.sub)+'</div></div></div><div class="sw-tools">'+swTheme()+bell('student')+hook('head','student')+'</div></header>';
   h+=swNav(list)+'<div class="p-body" id="pb-student">';
   if(S.toast.student)h+=toastHtml('student');
   h+=hook('top','student');
   var owner=modFor('student',st.tab), enter=enterNext;enterNext=false;
   h+='<div class="sw-page'+(enter?' sw-enter'+(st.tab==='home'?' home':''):'')+'">'+(owner?'<div class="stack" data-mod="'+owner.id+'">'+owner.render('student',st.tab)+'</div>':renderStudent())+'</div>';
-  return h+'</div></div></div>'+hook('overlay','student')+notifPanel()+'</section>';
+  return h+'</div>'+hook('side','student')+'</div></div>'+hook('overlay','student')+notifPanel()+'</section>';
 }
 /* ---------- student notifications (FIX-06): a popover on PC, a bottom sheet on phones ---------- */
 function notifPanel(){
@@ -1874,7 +1941,6 @@ var A={
     S.concerns.unshift({id:id,student:'ananya',topic:f.topic,to:f.to,anon:f.anon,text:t,at:Dd?Dd.fmtDateTime(Dd.now()):now(),state:'new',replies:[]});
     if(f.to==='warden')notifyPortal('faculty','New private concern '+id+' for the warden on duty','go:concerns:'+id);
     S.pc=blankPC(S.prefs);S.pc.sent='Sent privately to the '+pcName(PC_TO,S.concerns[0].to)+'. Only they can read it'+(S.concerns[0].anon?', and your name is hidden.':'.');renderBoard();},
-  swSearch:function(){window.scrollTo(0,0);swCompact=false;var el=document.querySelector('.sw');if(el)el.classList.remove('compact');var g=document.getElementById('gsearch');if(g)g.focus();},
   evGo:function(el){var t=el.dataset.title;S.rsvp[t]=!S.rsvp[t];renderBoard();},
   evCal:function(el){var U=window.DigiiUI,Dd=window.DigiiData,d=Dd.fromKey(el.dataset.date),p=String(el.dataset.time).split(':');d.setHours(+p[0]||0,+p[1]||0,0,0);
     U.download(el.dataset.title.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'.ics',U.ics([{title:el.dataset.title,start:d,mins:90,place:el.dataset.place,note:'From the Digii student portal prototype (sample data).'}]),'text/calendar');},
@@ -2023,13 +2089,13 @@ var A={
 };
 
 function setTheme(v){theme=v;try{localStorage.setItem('hc-theme',theme);}catch(e){}applyTheme();renderBoard();}
-/* Command palette: Ctrl+K (Cmd+K) anywhere, or "/" when not typing, focuses the search field. */
+/* Ctrl+K (Cmd+K) anywhere, or "/" when not typing, opens Ask Digii with the cursor in its box (or puts it back there). */
 document.addEventListener('keydown',function(e){
   var t=e.target,typing=t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable);
   var combo=(e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='k';
   if(!combo&&!(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey))return;
-  var g=document.getElementById('gsearch');if(!g)return;
-  e.preventDefault();if(document.getElementById('ask-panel'))return;if(S.p.student.more){S.p.student.more=false;renderBoard();g=document.getElementById('gsearch');}g.focus();
+  if(!document.querySelector('.sw-stu')||!A.askOpen)return;
+  e.preventDefault();var i=document.getElementById('ask-input');if(i){i.focus();i.select();return;}A.askOpen();
 });
 /* Esc closes the More menu and returns focus to its button. */
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.p.student.more){S.p.student.more=false;renderBoard();var m=document.querySelector('[data-act="swMore"]');if(m)m.focus();}});
@@ -2150,6 +2216,7 @@ window.DigiiCore={
   modules:function(){return MODS.slice();},
   rerender:function(){renderBoard();}, decisions:function(){return Object.assign({},D);}, flash:flash, notify:notifyPortal, go:go, esc:esc, fmtDate:fmtDate,
   state:function(){return S;}, tickets:function(){return S.tickets;}, profile:function(){return profile;},
+  placementRecord:function(){return myRecord();}, needsMe:function(t){return needsMe(t);}, currentStep:function(t){return currentStep(t,'student');}, isOpen:function(t){return isOpen(t);},
   openTicket:function(id){S.p.student.tab='maint';openTicket('student',id);},
   visibleToStudent:visibleToStudent, label:label, markStatus:markStatus, emptyState:emptyState, placementUpdates:function(){return visibleUpdates();},
   carDots:carDots, setTheme:setTheme, raise:function(cat){A.raise();if(cat){S.form.cat=cat;renderBoard();}}, closeOverlays:closeOverlays, vzGrow:vzGrow, pointer:function(){return ptrClick;}

@@ -232,12 +232,12 @@
     if (c) readout(row, x ? segText(c, x) : rowText(c));
   });
 
-  window.DigiiResults = { all: function () { return courses; }, course: byId, totals: totals, grade: grade, tgpa: tgpa, queries: function () { return queries.slice(); } };
+  window.DigiiResults = { exams: function () { return EXAMS.filter(function (e) { return Dd.enrolled(Dd.me, e[0]); }).map(function (e) { return { unit: e[0], date: e[1], start: e[2], end: e[3], room: '1st Batch Hall', seat: 'B-14' }; }); }, all: function () { return courses; }, course: byId, totals: totals, grade: grade, tgpa: tgpa, queries: function () { return queries.slice(); } };
   C.register({
     id: 'results',
     tabs: { student: [['results', 'Results', 20]], faculty: [['results', 'Results', 57]] },
     render: function (role) { return role === 'faculty' ? facultyTab() : studentTab(); },
-    go: function (role, sub) { if (role === 'student') view.sub = sub === 'feedback' ? 'feedback' : 'marks'; },
+    go: function (role, sub) { if (role === 'student') view.sub = sub === 'feedback' || sub === 'exams' ? sub : 'marks'; },
     actions: {
       rsSub: function (el) { view.sub = el.dataset.v; C.rerender(); },
       rsView: function (el) { view.chart = el.dataset.v; C.rerender(); },

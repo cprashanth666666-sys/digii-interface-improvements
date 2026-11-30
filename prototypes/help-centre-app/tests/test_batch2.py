@@ -2,7 +2,7 @@
 what-ifs and smart actions, step-by-step feedback, event RSVPs with calendar files, and Fees. Sample data only."""
 import pytest
 
-from helpers import a11y_issues, go, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane, search
 from test_redesign import AUDIT_JS
 
 
@@ -10,7 +10,7 @@ def student(app, width=1440, theme=None, **kw):
     page = app(width=width, **kw)
     layout(page, "student")
     if theme:
-        page.click(f'.sw-theme [data-v="{theme}"]')
+        page.click(f'#themeSeg [data-v="{theme}"]')
     return page
 
 
@@ -176,7 +176,7 @@ def test_feedback_keyboard_choice_waits_for_next(app):
 
 def test_palette_offers_to_book_the_next_open_slot(app):
     page = student(app)
-    page.locator("#gsearch").fill("out")
+    search(page, "out")
     hit = page.locator('[data-search-hit="ACT-book-16:00"]')
     assert "11 seats left" in hit.inner_text()
     hit.click()
@@ -186,7 +186,7 @@ def test_palette_offers_to_book_the_next_open_slot(app):
 
 def test_palette_raises_a_wifi_request(app):
     page = student(app)
-    page.locator("#gsearch").fill("wi-fi")
+    search(page, "wi-fi")
     page.locator('[data-search-hit="ACT-raise-wifi"]').click()
     s = pane(page, "student")
     assert "What is wrong?" in s.inner_text()
@@ -195,7 +195,7 @@ def test_palette_raises_a_wifi_request(app):
 
 def test_palette_jumps_to_a_course(app):
     page = student(app)
-    page.locator("#gsearch").fill("FRM")
+    search(page, "FRM")
     hit = page.locator('[data-search-hit="ACT-course-FRM G1"]')
     assert "88.9%" in hit.inner_text() and "39.33" in hit.inner_text()
     hit.click()

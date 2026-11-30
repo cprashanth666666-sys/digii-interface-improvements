@@ -1,10 +1,10 @@
-/* Sprint 2: one search bar across the student portal (SRCH-01).
+/* Sprint 2: one search across the student portal (SRCH-01). Since ASK-01 the box itself lives in Ask Digii
+   (src/ask.js): this module keeps the matching (hits) and the opening of a result (open).
    Every module may add search(q) -> [{group, key, title, sub, link}]; link is a ticket id or "go:<tab>:<sub>".
    Results are grouped with counts, so a student can see where a match lives before opening it. */
 (function () {
   'use strict';
   var C = window.DigiiCore, U = window.DigiiUI, esc = U.esc;
-  var q = '';
   var ORDER = ['Notices', 'Timetable', 'Results', 'Mess', 'Outpass', 'Maintenance tickets', 'Placements', 'Actions'];
   /* Palette actions (student web plan, section 5.5): matched by any of their words. */
   var ACTIONS = [
@@ -60,54 +60,18 @@
     all.forEach(function (h) { (groups[h.group] = groups[h.group] || []).push(h); });
     return Object.keys(groups).sort(function (a, b) { var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).map(function (g) { return { name: g, items: groups[g] }; });
   }
-  function bar(role) {
-    if (role !== 'student') return '';
-    var h = '<div class="srch sw-search" data-mod="search" role="search"><label class="vh" for="gsearch">Search notices, tickets, timetable, mess, results and outpass, or run an action. Shortcut: Control K or slash.</label><div class="sw-field"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gsearch" type="search" autocomplete="off" data-m="search" placeholder="Search or jump to…" value="' + esc(q) + '"><kbd aria-hidden="true">Ctrl K</kbd></div>';
-    if (q.trim().length >= 2) {
-      var g = hits(q);
-      h += '<div class="hits palette" aria-live="polite">' + (g.length ? g.map(function (grp) {
-        return '<div><div class="sec-t">' + esc(grp.name) + ' · ' + grp.items.length + '</div>' + grp.items.slice(0, 5).map(function (it) {
-          return '<button type="button" class="hit" data-act="searchOpen" data-link="' + esc(it.link) + '" data-search-hit="' + esc(it.key) + '"><span class="t">' + esc(it.title) + '</span><span class="m">' + esc(it.sub) + '</span></button>';
-        }).join('') + (grp.items.length > 5 ? '<p class="help">' + (grp.items.length - 5) + ' more. Add a word to narrow it down.</p>' : '') + '</div>';
-      }).join('') : (C.emptyState ? C.emptyState('search', 'No results for "' + q.trim() + '"', 'Try a course name, a room or a ticket number.', '<div class="rowflex" role="group" aria-label="Try instead">' + ['wi-fi', 'FRM', 'fees'].map(function (s) { return '<button type="button" class="mchip" data-act="searchTry" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>') : '<p class="muted" style="margin:0">No results for “' + esc(q.trim()) + '”.</p>')) + '</div>';
+  function open(link) {
+    if (link.indexOf('act:') === 0) {
+      var a = link.split(':');
+      if (a[1] === 'theme') C.setTheme(a[2]);
+      else if (a[1] === 'book') { C.go('student', 'outpass'); window.DigiiOutpass.pick(a[2] + ':' + a[3]); C.rerender(); }
+      else if (a[1] === 'passes') { C.go('student', 'outpass'); window.DigiiOutpass.show('mine'); C.rerender(); }
+      else if (a[1] === 'course') C.go('student', 'tt', 'att');
+      else C.raise(a[2]);
     }
-    return h + '</div>';
+    else if (link.indexOf('go:') === 0) { var p = link.split(':'); C.go('student', p[1], p[2]); }
+    else C.openTicket(link);
   }
-  window.DigiiSearch = { hits: hits };
-  /* Esc from the field or any result clears the palette and returns focus to the field; a click outside closes it. */
-  document.addEventListener('keydown', function (e) {
-    var a = document.activeElement;
-    if (e.key !== 'Escape' || !q || !a || !a.closest || !a.closest('.sw-search,[data-mod="search"]')) return;
-    e.preventDefault(); q = ''; C.rerender();
-    var g = document.getElementById('gsearch'); if (g) g.focus();
-  });
-  document.addEventListener('click', function (e) {
-    if (!q || (e.target.closest && e.target.closest('[data-mod="search"]'))) return;
-    q = ''; C.rerender();
-  }, true);
-  C.register({
-    id: 'search',
-    hooks: { top: bar },
-    actions: {
-      searchTry: function (el) { q = el.dataset.v; C.rerender(); var g = document.getElementById('gsearch'); if (g) { g.value = q; g.focus(); } },
-      searchOpen: function (el) {
-        var link = el.dataset.link; q = '';
-        if (link.indexOf('act:') === 0) {
-          var a = link.split(':');
-          if (a[1] === 'theme') C.setTheme(a[2]);
-          else if (a[1] === 'book') { C.go('student', 'outpass'); window.DigiiOutpass.pick(a[2] + ':' + a[3]); C.rerender(); }
-          else if (a[1] === 'passes') { C.go('student', 'outpass'); window.DigiiOutpass.show('mine'); C.rerender(); }
-          else if (a[1] === 'course') C.go('student', 'tt', 'att');
-          else C.raise(a[2]);
-        }
-        else if (link.indexOf('go:') === 0) { var p = link.split(':'); C.go('student', p[1], p[2]); }
-        else C.openTicket(link);
-      }
-    },
-    input: function (el) {
-      q = el.value; C.rerender();
-      if (q.trim().length >= 2) { var g = hits(q), n = g.reduce(function (a, x) { return a + x.items.length; }, 0); U.announce(n ? n + (n === 1 ? ' result' : ' results') + ' in ' + g.length + (g.length === 1 ? ' group' : ' groups') + ' for ' + q.trim() : 'No results for ' + q.trim()); }
-    },
-    reset: function () { q = ''; }
-  });
+  window.DigiiSearch = { hits: hits, open: open };
+  C.register({ id: 'search' });
 })();

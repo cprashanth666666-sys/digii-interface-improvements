@@ -63,3 +63,10 @@ def tab(page, portal, v):
 
 def pane(page, portal):
     return page.locator(f"#pb-{portal}")
+
+
+def search(page, text):
+    """Type into Ask Digii's box, the portal's one search since ASK-01, opening the panel first if it is closed."""
+    if page.locator("#ask-input").count() == 0:
+        page.locator('.sw-stu [data-act="askOpen"]').click()
+    page.fill("#ask-input", text)

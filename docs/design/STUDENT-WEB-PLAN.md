@@ -324,6 +324,16 @@ Differences from the Figma batch 5:
 - The faculty week grid has no lunch band; the agenda is one tap away and is the default on phones.
 - Funnel steps show their counts and shares as text, so there is no hover tooltip.
 
+**Ask Digii as the one place to ask or search is built** (ASK-01 to ASK-04, proposed by the team after batch 5, not from a Figma page). Tests: `tests/test_ask_digii.py`.
+
+What changed from P1:
+- The student header stays pinned at every width. On a PC: name, an "Ask or search" box (Ctrl+K or /), the theme switch and the bell. On a phone: page title, an Ask icon and the bell; the theme switch is on Me. The header no longer shrinks on scroll (staff headers still do).
+- The separate search box on Today is gone. Search lives in Ask Digii: typing shows "Ask", matching pages and matching items with group counts; Enter gives a direct answer.
+- At 1100 px or more the panel docks as a third column beside the page (not modal) and stays open while the student moves around. Narrower it slides over the page; on a phone it fills the screen.
+- Answers are rules over the student's own sample data, each with its source and a button to the page. With nothing typed, the panel shows up to 4 insights ranked by urgency, then suggested questions.
+- Still no AI model (risk R3). A real model would need a server, a key and privacy rules for student data; that is a Lane B decision.
+- To check in the usability test (research guide, section 3): do students find the Ask icon on a phone, do they type questions or page names, and do they trust answers that name their source?
+
 ## Next step
 
 P2 (Timetable and Help Centre) and P3 (Campus, Placements and Profile) in code, after the owner reviews P1.

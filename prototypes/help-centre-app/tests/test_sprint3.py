@@ -1,5 +1,5 @@
 """Sprint 3: timetable auto-update (TT-01), holidays (TT-02), attendance (ADD-03), mess (MESS-01/02)."""
-from helpers import a11y_issues, go, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane, search
 
 
 def reschedule(page, key, action="move", date="", start="", end="", room="", reason=""):
@@ -83,10 +83,10 @@ def test_special_event_shows_time_and_place(app):
 def test_search_finds_a_class_and_a_meal(app):
     page = app()
     s = pane(page, "student")
-    s.locator("#gsearch").fill("marketing analytics")
-    assert "Timetable · " in s.inner_text()
-    s.locator("#gsearch").fill("paneer")
-    assert "Mess · " in pane(page, "student").inner_text()
+    search(page, "marketing analytics")
+    assert "Timetable · " in page.locator("#ask-panel").inner_text()
+    search(page, "paneer")
+    assert "Mess · " in page.locator("#ask-panel").inner_text()
 
 
 def test_new_screens_accessible_and_fit_phone(app):

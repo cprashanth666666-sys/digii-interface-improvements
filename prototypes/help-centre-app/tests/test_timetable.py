@@ -1,6 +1,6 @@
 """Personal timetable from the Term 5 sheet: own periods only, tap-for-details popup, changes, notifications,
 and faculty rescheduling to the next free slot. Demo clock: Monday 30 Nov 2026, 09:30 IST."""
-from helpers import a11y_issues, go, layout, overflows, pane
+from helpers import a11y_issues, go, layout, overflows, pane, search
 
 
 def tt_grid(page):
@@ -232,8 +232,8 @@ def test_home_next_class_and_search(app):
     page = app()
     txt = pane(page, "student").inner_text()
     assert "Next class" in txt and "11:45" in txt and "Marketing Analytics" in txt
-    pane(page, "student").locator("#gsearch").fill("marketing analytics")
-    assert "Timetable · " in pane(page, "student").inner_text()
+    search(page, "marketing analytics")
+    assert "Timetable · " in page.locator("#ask-panel").inner_text()
 
 
 def test_timetable_screens_accessible_and_fit_phone(app):
